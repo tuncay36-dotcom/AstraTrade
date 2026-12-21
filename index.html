@@ -3,60 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AstraMine Sim</title>
+<title>AstraMine Pro</title>
 <style>
-  *{box-sizing:border-box;font-family:system-ui,sans-serif;margin:0;padding:0}
-  body{background:linear-gradient(135deg,#0f172a,#1e3a8a,#3b82f6);color:#fff;min-height:100vh;padding-bottom:75px}
-  .warn{background:#f59e0b;color:#111;text-align:center;font-size:12px;font-weight:700;padding:8px}
+  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;margin:0;padding:0}
+  body{background:linear-gradient(135deg,#e0f2fe 0%,#f0fdf4 50%,#fef3c7 100%);color:#1e293b;min-height:100vh;padding-bottom:85px}
+  .warn{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#111;text-align:center;font-size:11px;font-weight:800;padding:7px;letter-spacing:.3px}
   .wrap{max-width:460px;margin:auto;padding:16px}
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-  .card{background:rgba(255,255,255,0.12);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:18px;margin-bottom:14px}
-  .grad1{background:linear-gradient(135deg,#06b6d4,#2563eb)}
-  .grad2{background:linear-gradient(135deg,#10b981,#059669)}
-  .grad3{background:linear-gradient(135deg,#8b5cf6,#ec4899)}
-  input,select,button{width:100%;padding:11px;border-radius:10px;border:none;margin-top:8px;font-size:14px}
-  input,select{background:rgba(255,255,255,0.92);color:#111}
-  button{background:#facc15;color:#111;font-weight:700;cursor:pointer}
-  button.sec{background:rgba(255,255,255,0.2);color:#fff}
-  button.ok{background:#22c55e;color:#fff;width:auto;padding:6px 10px;font-size:12px}
-  button.no{background:#ef4444;color:#fff;width:auto;padding:6px 10px;font-size:12px}
-  .big{font-size:26px;font-weight:800;letter-spacing:.5px;margin:8px 0;font-variant-numeric:tabular-nums}
+  .top{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px 16px;border-radius:18px;box-shadow:0 8px 20px rgba(14,165,233,0.12);margin-bottom:16px}
+  .logo{font-size:18px;font-weight:900;background:linear-gradient(90deg,#0284c7,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .card{background:#fff;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 10px 25px rgba(15,23,42,0.07);border:1px solid rgba(255,255,255,0.8)}
+  .hero{background:linear-gradient(135deg,#0ea5e9 0%,#6366f1 55%,#ec4899 100%);color:#fff;position:relative;overflow:hidden}
+  .wallet{background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff}
+  .plan{background:linear-gradient(135deg,#f97316 0%,#db2777 100%);color:#fff}
+  .spin-box{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .turbine{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;animation:spin 3s linear infinite;box-shadow:0 0 15px rgba(255,255,255,0.4)}
+  @keyframes spin{100%{transform:rotate(360deg)}}
+  .badge{background:#22c55e;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;text-transform:uppercase}
+  .big{font-size:27px;font-weight:900;letter-spacing:.5px;margin:10px 0;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,0.15)}
+  .bar-bg{background:rgba(255,255,255,0.25);height:8px;border-radius:10px;overflow:hidden;margin:10px 0 14px}
+  .bar-fill{background:#fde047;height:100%;width:65%;border-radius:10px;transition:width .4s}
+  input,select{width:100%;padding:12px 14px;border-radius:12px;border:2px solid #e2e8f0;margin-top:8px;font-size:14px;background:#f8fafc;color:#0f172a;outline:none}
+  input:focus,select:focus{border-color:#0ea5e9;background:#fff}
+  button{width:100%;padding:13px;border-radius:14px;border:none;margin-top:10px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .1s,box-shadow .2s}
+  button:active{transform:scale(0.98)}
+  .btn-main{background:linear-gradient(90deg,#facc15,#f59e0b);color:#111;box-shadow:0 6px 15px rgba(245,158,11,0.35)}
+  .btn-blue{background:linear-gradient(90deg,#0284c7,#4f46e5);color:#fff;box-shadow:0 6px 15px rgba(79,70,229,0.3)}
+  .btn-glass{background:rgba(255,255,255,0.22);color:#fff;backdrop-filter:blur(4px)}
+  .btn-sm{width:auto;margin:0;padding:7px 12px;font-size:12px;border-radius:10px}
+  .ok{background:#16a34a;color:#fff}.no{background:#dc2626;color:#fff}
   .hide{display:none!important}
-  .nav{position:fixed;bottom:0;left:0;right:0;background:#0f172a;display:flex;border-top:1px solid rgba(255,255,255,0.15)}
-  .nav button{margin:0;border-radius:0;background:none;color:#94a3b8;padding:14px 4px;font-size:12px}
-  .nav button.act{color:#facc15;border-top:2px solid #facc15}
-  .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.1);font-size:13px}
+  .nav{position:fixed;bottom:10px;left:12px;right:12px;max-width:436px;margin:auto;background:#fff;display:flex;border-radius:20px;box-shadow:0 10px 30px rgba(15,23,42,0.15);padding:4px}
+  .nav button{margin:0;background:none;color:#64748b;padding:10px 4px;font-size:12px;border-radius:16px}
+  .nav button.act{background:linear-gradient(135deg,#e0f2fe,#ede9fe);color:#4f46e5}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .stat-box{background:#fff;padding:14px;border-radius:18px;box-shadow:0 6px 15px rgba(15,23,42,0.05);text-align:center}
 </style>
 </head>
 <body>
-<div class="warn">SİMÜLASYON PLATFORMU: Tüm bakiyeler sanaldır ve gerçek maddi değeri yoktur.</div>
+<div class="warn">⚠ SİMÜLASYON PLATFORMU: Tüm bakiyeler sanaldır ve gerçek maddi değeri yoktur.</div>
 <div class="wrap">
   <div class="top">
-    <b>⚡ AstraMine</b>
-    <button class="sec" style="width:auto;margin:0;padding:6px 12px" onclick="openAdmin()">⚙ Admin</button>
+    <div class="logo">⚡ AstraMine Pro</div>
+    <div style="display:flex;gap:6px">
+      <button id="outBtn" class="btn-sm hide" style="background:#fee2e2;color:#dc2626" onclick="logout()">Çıkış</button>
+      <button class="btn-sm" style="background:#ede9fe;color:#6d28d9" onclick="openAdmin()">⚙ Admin</button>
+    </div>
   </div>
 
   <!-- GİRİŞ / KAYIT -->
   <div id="authView" class="card">
-    <h3>Hesap Girişi / Kayıt</h3>
-    <input id="uName" placeholder="Kullanıcı adı">
-    <input id="uPass" type="password" placeholder="Şifre">
-    <button onclick="doAuth()">Giriş Yap / Kaydol</button>
+    <h2 style="margin-bottom:4px">Hoş Geldiniz 👋</h2>
+    <p style="font-size:13px;color:#64748b;margin-bottom:10px">Bulut madenciliği simülasyonuna giriş yapın</p>
+    <input id="uName" placeholder="Kullanıcı adınız">
+    <input id="uPass" type="password" placeholder="Şifreniz">
+    <button class="btn-blue" onclick="doAuth()">🚀 Giriş Yap / Hesap Oluştur</button>
   </div>
 
   <!-- ANA UYGULAMA -->
   <div id="appView" class="hide">
     <!-- ANA EKRAN -->
     <div id="tabHome" class="view">
-      <div class="card grad1">
-        <small>Aktif Kazım Düğümü (<span id="rateLbl">10</span> MH/s)</small>
+      <div class="card hero">
+        <div class="spin-box">
+          <div class="turbine">⚙️</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <b>Bulut Kazım Motoru</b> <span class="badge">● Aktif</span>
+            </div>
+            <small style="opacity:.9">Kullanıcı: <b id="userLbl"></b> • Hız: <b id="rateLbl">10</b> MH/s</small>
+          </div>
+        </div>
         <div class="big"><span id="mineVal">0.0000000010</span> SUN</div>
-        <button onclick="collectMine()">💰 Cüzdana Aktar</button>
+        <div class="bar-bg"><div class="bar-fill"></div></div>
+        <button class="btn-main" onclick="collectMine()">💰 Kazımı Cüzdana Aktar</button>
       </div>
-      <div class="card grad2">
-        <small>Cüzdan Bakiyesi</small>
+
+      <div class="stats">
+        <div class="stat-box">
+          <small style="color:#64748b">Saniye Kazancı</small>
+          <div style="font-weight:800;color:#0284c7;margin-top:4px" id="secRate">0.0000001500</div>
+        </div>
+        <div class="stat-box">
+          <small style="color:#64748b">Aylık Plan Getirisi</small>
+          <div style="font-weight:800;color:#16a34a;margin-top:4px">%68 / Ay</div>
+        </div>
+      </div>
+
+      <div class="card wallet">
+        <small style="opacity:.9">Kullanılabilir Cüzdan Bakiyesi</small>
         <div class="big"><span id="walVal">100.00</span> SUN</div>
-        <button class="sec" onclick="go('tabOut',2)">Çekim Talebi →</button>
+        <button class="btn-glass" onclick="go('tabOut',2)">📤 Çekim Talebi Oluştur →</button>
       </div>
     </div>
 
@@ -64,14 +101,15 @@
     <div id="tabIn" class="view hide">
       <div class="card">
         <h3>📥 Sanal Bakiye Yükle</h3>
+        <p style="font-size:13px;color:#64748b;margin:4px 0 10px">Simülasyon hızını test etmek için sanal bakiye ekleyin.</p>
         <select id="inType" onchange="updAddr()">
-          <option value="faucet">⚡ Ücretsiz Test Musluğu</option>
-          <option value="usdt">USDT (TRC20 Test)</option>
-          <option value="ton">TON Cüzdan (Test)</option>
+          <option value="faucet">⚡ Ücretsiz Test Musluğu (Anında)</option>
+          <option value="usdt">💎 USDT (TRC20 Simülasyon)</option>
+          <option value="ton">💠 TON Cüzdan (Simülasyon)</option>
         </select>
-        <div id="addrBox" class="hide" style="margin-top:8px;font-size:12px;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;word-break:break-all"></div>
+        <div id="addrBox" class="hide" style="margin-top:10px;font-size:12px;background:#f1f5f9;border:1px dashed #94a3b8;padding:10px;border-radius:10px;word-break:break-all;font-weight:700;color:#334155"></div>
         <input id="inAmt" type="number" value="100" placeholder="Miktar (SUN)">
-        <button onclick="addBal()">✅ Sanal Bakiye Ekle</button>
+        <button class="btn-blue" onclick="addBal()">✅ Sanal Bakiye Ekle</button>
       </div>
     </div>
 
@@ -79,52 +117,52 @@
     <div id="tabOut" class="view hide">
       <div class="card">
         <h3>📤 Çekim Simülasyonu</h3>
-        <small>Kullanılabilir: <b id="outAvail">100.00</b> SUN</small>
-        <input id="outAddr" placeholder="Test Cüzdan Adresi">
-        <input id="outAmt" type="number" placeholder="Çekilecek Miktar">
-        <button onclick="reqOut()">🚀 Talep Gönder</button>
+        <p style="font-size:13px;color:#64748b;margin:4px 0 10px">Çekilebilir Bakiye: <b style="color:#16a34a" id="outAvail">100.00</b> SUN</p>
+        <input id="outAddr" placeholder="Test Cüzdan Adresi (TRC20 / TON)">
+        <input id="outAmt" type="number" placeholder="Çekilecek Miktar (SUN)">
+        <button class="btn-main" onclick="reqOut()">🚀 Çekim Talebi Gönder</button>
       </div>
       <div class="card">
         <h4>📋 İşlem Geçmişi</h4>
-        <div id="txList"></div>
+        <div id="txList" style="margin-top:8px"></div>
       </div>
     </div>
 
     <!-- AYLIK PLAN -->
     <div id="tabPlan" class="view hide">
-      <div class="card grad3">
-        <h3>📈 %68 Aylık Plan</h3>
-        <p style="font-size:13px;margin:6px 0">Günlük %2.2667 getiri simülasyonu</p>
+      <div class="card plan">
+        <h3>📈 %68 Aylık Kazanç Planı</h3>
+        <p style="font-size:13px;opacity:.9;margin:6px 0">Günlük %2.2667 simülasyon getirisi hesaplanır.</p>
         <div class="big">+<span id="dailyVal">2.2667</span> SUN</div>
-        <button onclick="claimDaily()">🎁 Günlük Getiriyi Al</button>
+        <button class="btn-main" onclick="claimDaily()">🎁 Günlük Getiriyi Topla</button>
       </div>
     </div>
 
     <!-- ADMİN PANELİ -->
     <div id="tabAdmin" class="view hide">
       <div class="card">
-        <h3>⚙ Yönetici Kontrolü</h3>
-        <label style="font-size:12px">Kazım Hızı (MH/s)</label>
+        <h3>⚙ Yönetici Kontrol Merkezi</h3>
+        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">Kazım Hızı (MH/s)</label>
         <input id="admRate" type="number">
-        <label style="font-size:12px">USDT Test Adresi</label>
+        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">USDT (TRC20) Test Adresi</label>
         <input id="admUsdt">
-        <label style="font-size:12px">TON Test Adresi</label>
+        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">TON Test Adresi</label>
         <input id="admTon">
-        <button onclick="saveAdm()">Ayarları Kaydet</button>
+        <button class="btn-blue" onclick="saveAdm()">💾 Ayarları Kaydet</button>
       </div>
       <div class="card">
-        <h4>Bekleyen Çekim Onayları</h4>
-        <div id="admReqs"></div>
+        <h4>⏳ Bekleyen Çekim Talepleri</h4>
+        <div id="admReqs" style="margin-top:8px"></div>
       </div>
     </div>
   </div>
 </div>
 
 <div id="navBar" class="nav hide">
-  <button class="act" onclick="go('tabHome',0)">🏠 Ana</button>
-  <button onclick="go('tabIn',1)">📥 Yatır</button>
-  <button onclick="go('tabOut',2)">📤 Çek</button>
-  <button onclick="go('tabPlan',3)">📈 Plan</button>
+  <button class="act" onclick="go('tabHome',0)">🏠<br>Ana Sayfa</button>
+  <button onclick="go('tabIn',1)">📥<br>Yatır</button>
+  <button onclick="go('tabOut',2)">📤<br>Çek</button>
+  <button onclick="go('tabPlan',3)">📈<br>Plan</button>
 </div>
 
 <script>
@@ -136,21 +174,29 @@ let st = JSON.parse(localStorage.getItem("am_sim") || "null") || {
 const save = () => localStorage.setItem("am_sim", JSON.stringify(st));
 
 function render() {
-  if (!st.user) { authView.classList.remove("hide"); appView.classList.add("hide"); navBar.classList.add("hide"); return; }
-  authView.classList.add("hide"); appView.classList.remove("hide"); navBar.classList.remove("hide");
+  if (!st.user) {
+    authView.classList.remove("hide"); appView.classList.add("hide");
+    navBar.classList.add("hide"); outBtn.classList.add("hide"); return;
+  }
+  authView.classList.add("hide"); appView.classList.remove("hide");
+  navBar.classList.remove("hide"); outBtn.classList.remove("hide");
+  userLbl.textContent = st.user;
   rateLbl.textContent = st.rate;
+  secRate.textContent = (st.rate * 0.000000015).toFixed(10) + " SUN";
   mineVal.textContent = st.mined.toFixed(10);
   walVal.textContent = st.bal.toFixed(2);
   outAvail.textContent = st.bal.toFixed(2);
   dailyVal.textContent = (st.bal * 0.68 / 30).toFixed(4);
-  txList.innerHTML = st.txs.map(t => `<div class="row"><span>${t.amt} SUN (${t.addr})</span><b>${t.status}</b></div>`).join("") || "<small>Kayıt yok</small>";
-  admReqs.innerHTML = st.txs.map((t, i) => t.status === "Bekliyor" ? `<div class="row"><span>${t.amt} SUN</span><div><button class="ok" onclick="setTx(${i},'Onaylandı')">Onayla</button> <button class="no" onclick="setTx(${i},'Reddedildi')">Reddet</button></div></div>` : "").join("") || "<small>Bekleyen talep yok</small>";
+  txList.innerHTML = st.txs.map(t => `<div class="row"><span><b>${t.amt} SUN</b><br><small style="color:#64748b">${t.addr}</small></span><span style="font-weight:700;color:${t.status==='Onaylandı'?'#16a34a':t.status==='Reddedildi'?'#dc2626':'#d97706'}">${t.status}</span></div>`).join("") || "<small style='color:#94a3b8'>Henüz işlem kaydı yok</small>";
+  admReqs.innerHTML = st.txs.map((t, i) => t.status === "Bekliyor" ? `<div class="row"><span><b>${t.amt} SUN</b><br><small>${t.addr}</small></span><div style="display:flex;gap:4px"><button class="btn-sm ok" onclick="setTx(${i},'Onaylandı')">Onayla</button><button class="btn-sm no" onclick="setTx(${i},'Reddedildi')">Reddet</button></div></div>` : "").join("") || "<small style='color:#94a3b8'>Onay bekleyen talep yok</small>";
 }
 
 function doAuth() {
-  if (!uName.value.trim()) return alert("Kullanıcı adı girin");
+  if (!uName.value.trim()) return alert("Lütfen bir kullanıcı adı girin.");
   st.user = uName.value.trim(); save(); render();
 }
+
+function logout() { st.user = null; save(); render(); }
 
 function go(id, idx) {
   document.querySelectorAll(".view").forEach(v => v.classList.add("hide"));
@@ -159,25 +205,25 @@ function go(id, idx) {
 }
 
 function openAdmin() {
-  if (prompt("Admin Şifresi:") !== ADMIN_PASS) return alert("Hatalı şifre!");
+  if (prompt("Yönetici Şifresi:") !== ADMIN_PASS) return alert("Hatalı şifre!");
   admRate.value = st.rate; admUsdt.value = st.usdt; admTon.value = st.ton;
   go("tabAdmin", -1);
 }
 
 function saveAdm() {
   st.rate = Number(admRate.value) || 10; st.usdt = admUsdt.value; st.ton = admTon.value;
-  save(); render(); alert("Kaydedildi!");
+  save(); render(); alert("Yönetici ayarları güncellendi!");
 }
 
 function updAddr() {
   const v = inType.value;
   addrBox.classList.toggle("hide", v === "faucet");
-  addrBox.textContent = v === "usdt" ? st.usdt : st.ton;
+  addrBox.textContent = v === "usdt" ? "USDT Adresi: " + st.usdt : "TON Adresi: " + st.ton;
 }
 
 function addBal() {
   const a = Number(inAmt.value);
-  if (a > 0) { st.bal += a; save(); render(); alert("Sanal bakiye eklendi!"); }
+  if (a > 0) { st.bal += a; save(); render(); alert(a + " SUN sanal bakiyenize eklendi!"); }
 }
 
 function collectMine() {
@@ -186,9 +232,9 @@ function collectMine() {
 
 function reqOut() {
   const a = Number(outAmt.value), ad = outAddr.value.trim();
-  if (!ad || a <= 0 || a > st.bal) return alert("Geçersiz miktar veya adres");
+  if (!ad || a <= 0 || a > st.bal) return alert("Geçerli bir adres ve bakiye girin.");
   st.bal -= a; st.txs.unshift({ amt: a, addr: ad, status: "Bekliyor" });
-  save(); render(); alert("Talep yönetici onayına gönderildi!");
+  save(); render(); alert("Çekim talebi yönetici onayına gönderildi!");
 }
 
 function setTx(i, s) {
@@ -197,7 +243,7 @@ function setTx(i, s) {
 }
 
 function claimDaily() {
-  st.bal += (st.bal * 0.68 / 30); save(); render(); alert("Günlük getiri cüzdana eklendi!");
+  st.bal += (st.bal * 0.68 / 30); save(); render(); alert("Günlük %68 plan getirisi cüzdanınıza eklendi!");
 }
 
 setInterval(() => {
