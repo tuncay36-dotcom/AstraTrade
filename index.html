@@ -1,26 +1,25 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AstraMine Pro — Bulut Madencilik Simülasyonu</title>
+    <title>AstraMine Pro — Cloud Mining Simulator</title>
     <link href="https://googleapis.com" rel="stylesheet">
     <script src="https://jsdelivr.net"></script>
     <style>
         :root {
-            --bg-main: #f4f7fb;
+            --bg-main: #f1f5f9;
             --bg-card: #ffffff;
             --text-primary: #0f172a;
-            --text-secondary: #64748b;
+            --text-secondary: #475569;
             --accent-blue: #2563eb;
             --accent-blue-light: #eff6ff;
-            --accent-green: #10b981;
+            --accent-green: #059669;
             --accent-green-light: #ecfdf5;
-            --accent-amber: #f59e0b;
+            --accent-amber: #d97706;
             --accent-amber-light: #fffbeb;
-            --border-color: #e2e8f0;
-            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
-            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+            --border-color: #cbd5e1;
+            --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
         }
 
         * {
@@ -34,25 +33,24 @@
         body {
             background-color: var(--bg-main);
             color: var(--text-primary);
-            padding-bottom: 95px;
+            padding-bottom: 105px;
             min-height: 100vh;
+            font-size: 16px;
         }
 
-        /* Üst Simülasyon Uyarı Bandı */
         .sim-banner {
-            background: linear-gradient(90deg, #fef3c7, #fde68a);
+            background: #fef3c7;
             color: #92400e;
-            font-size: 11px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 700;
             text-align: center;
-            padding: 7px 12px;
+            padding: 10px 14px;
             border-bottom: 1px solid #fcd34d;
         }
 
-        /* Üst Navigasyon */
         .topbar {
             background: var(--bg-card);
-            padding: 14px 18px;
+            padding: 16px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -65,348 +63,127 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             font-weight: 800;
-            font-size: 18px;
+            font-size: 22px;
             color: var(--accent-blue);
         }
 
         .brand-icon {
-            width: 32px;
-            height: 32px;
+            width: 38px;
+            height: 38px;
             background: linear-gradient(135deg, #2563eb, #06b6d4);
-            border-radius: 10px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            font-size: 16px;
+            font-size: 20px;
         }
 
-        .status-pills {
+        .top-controls {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
 
-        .pill {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .pill-speed {
-            background: var(--accent-amber-light);
-            color: #d97706;
-            border: 1px solid #fde68a;
+        .lang-btn {
+            background: var(--accent-blue-light);
+            color: var(--accent-blue);
+            border: 1.5px solid #bfdbfe;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
         }
 
         .avatar-btn {
-            width: 34px;
-            height: 34px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            background: var(--accent-blue);
             color: white;
-            font-weight: 700;
-            font-size: 14px;
+            font-weight: 800;
+            font-size: 17px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             user-select: none;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
         }
 
-        /* Ana Konteyner */
         .container {
-            max-width: 520px;
+            max-width: 540px;
             margin: 0 auto;
-            padding: 16px;
+            padding: 18px;
         }
 
-        .screen {
-            display: none;
-            animation: fadeIn 0.25s ease;
-        }
-
-        .screen.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Kart Yapısı */
         .card {
             background: var(--bg-card);
-            border-radius: 20px;
-            padding: 18px;
-            margin-bottom: 14px;
+            border-radius: 22px;
+            padding: 22px;
+            margin-bottom: 18px;
             border: 1px solid var(--border-color);
-            box-shadow: var(--shadow-sm);
-        }
-
-        /* Hoş Geldin & Seviye Kartı */
-        .welcome-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .welcome-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--text-primary);
-        }
-
-        .welcome-sub {
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-
-        .lvl-badge {
-            background: var(--accent-blue-light);
-            color: var(--accent-blue);
-            font-weight: 800;
-            font-size: 12px;
-            padding: 5px 12px;
-            border-radius: 12px;
-        }
-
-        .xp-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            color: var(--text-secondary);
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-
-        .progress-track {
-            width: 100%;
-            height: 8px;
-            background: #e2e8f0;
-            border-radius: 99px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #2563eb, #06b6d4);
-            border-radius: 99px;
-            transition: width 0.4s ease;
-        }
-
-        /* Canlı Kazım Kartı */
-        .mining-card {
-            background: linear-gradient(145deg, #ffffff, #f0f7ff);
-            border: 1px solid #dbeafe;
             box-shadow: var(--shadow-md);
         }
 
-        .live-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
+        /* Auth Screen */
+        .auth-wrapper {
+            max-width: 460px;
+            margin: 30px auto;
+            padding: 0 18px;
         }
 
-        .card-label {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.6px;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-        }
-
-        .live-indicator {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--accent-green);
-            background: var(--accent-green-light);
-            padding: 4px 10px;
-            border-radius: 20px;
-        }
-
-        .pulse-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--accent-green);
-            border-radius: 50%;
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
-            70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-        }
-
-        .mining-amount {
-            font-size: 30px;
-            font-weight: 800;
-            color: var(--text-primary);
-            font-variant-numeric: tabular-nums;
-            margin: 6px 0;
-        }
-
-        .mining-amount span {
-            font-size: 15px;
-            color: var(--accent-blue);
-            font-weight: 700;
-        }
-
-        .hashrate-info {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-bottom: 16px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .btn {
-            width: 100%;
-            border: none;
-            border-radius: 14px;
-            padding: 14px 16px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn:active {
-            transform: scale(0.98);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
-        }
-
-        .btn-warning {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-            color: white;
-            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
-        }
-
-        .btn:disabled {
-            background: #cbd5e1;
-            color: #64748b;
-            box-shadow: none;
-            cursor: not-allowed;
-        }
-
-        /* Grafik Alanı */
-        .chart-container {
-            position: relative;
-            height: 170px;
-            width: 100%;
-            margin-top: 10px;
-        }
-
-        /* 2'li İstatistik Grid */
-        .stats-grid {
+        .auth-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 14px;
+            gap: 8px;
+            background: #e2e8f0;
+            padding: 6px;
+            border-radius: 16px;
+            margin-bottom: 20px;
         }
 
-        .stat-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 18px;
-            padding: 15px;
-            box-shadow: var(--shadow-sm);
-            cursor: pointer;
-            transition: transform 0.15s ease;
-        }
-
-        .stat-box:active {
-            transform: scale(0.98);
-        }
-
-        .stat-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            margin-bottom: 10px;
-        }
-
-        .icon-gold { background: #fef3c7; color: #d97706; }
-        .icon-green { background: #dcfce7; color: #16a34a; }
-        .icon-blue { background: #dbeafe; color: #2563eb; }
-        .icon-purple { background: #f3e8ff; color: #9333ea; }
-
-        .stat-title {
-            font-size: 12px;
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
-
-        .stat-val {
-            font-size: 17px;
+        .auth-tab {
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
             font-weight: 800;
-            color: var(--text-primary);
-            margin: 4px 0;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-secondary);
         }
 
-        .stat-sub {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--accent-green);
+        .auth-tab.active {
+            background: #ffffff;
+            color: var(--accent-blue);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         }
 
-        /* Form Elemanları */
         .form-group {
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
 
         .form-label {
             display: block;
-            font-size: 12px;
+            font-size: 15px;
             font-weight: 700;
             color: var(--text-secondary);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .form-control {
             width: 100%;
-            padding: 12px 14px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
+            padding: 15px 16px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-color);
             background: #f8fafc;
             color: var(--text-primary);
-            font-size: 14px;
+            font-size: 17px;
             font-weight: 600;
             outline: none;
-            transition: border-color 0.2s;
         }
 
         .form-control:focus {
@@ -414,80 +191,170 @@
             background: #ffffff;
         }
 
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--accent-blue); color: white; }
+        .btn-success { background: var(--accent-green); color: white; }
+        .btn-warning { background: var(--accent-amber); color: white; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+
+        /* Dashboard Elements */
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .welcome-title { font-size: 22px; font-weight: 800; }
+        .welcome-sub { font-size: 14px; color: var(--text-secondary); font-weight: 600; }
+
+        .lvl-badge {
+            background: var(--accent-blue-light);
+            color: var(--accent-blue);
+            font-weight: 800;
+            font-size: 15px;
+            padding: 8px 14px;
+            border-radius: 14px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            transition: width 0.4s ease;
+        }
+
+        .mining-card {
+            background: linear-gradient(145deg, #ffffff, #eff6ff);
+            border: 1.5px solid #bfdbfe;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--accent-green);
+            background: var(--accent-green-light);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 1.4s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.6); }
+            70% { box-shadow: 0 0 0 10px rgba(5, 150, 105, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+        }
+
+        .mining-amount {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 12px 0;
+            font-variant-numeric: tabular-nums;
+            word-break: break-all;
+        }
+
+        .mining-amount span { font-size: 18px; color: var(--accent-blue); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .stat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 18px;
+            cursor: pointer;
+        }
+
+        .stat-title { font-size: 14px; color: var(--text-secondary); font-weight: 700; }
+        .stat-val { font-size: 20px; font-weight: 800; margin: 6px 0; }
+        .stat-sub { font-size: 13px; font-weight: 700; color: var(--accent-green); }
+
+        .chart-container { height: 190px; width: 100%; margin-top: 12px; }
+
         .wallet-box {
             background: #f8fafc;
-            border: 1.5px dashed #94a3b8;
-            border-radius: 14px;
-            padding: 14px;
-            margin-bottom: 14px;
+            border: 2px dashed #94a3b8;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
         }
 
         .wallet-code {
             font-family: monospace;
-            font-size: 13px;
-            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 700;
             background: #ffffff;
-            padding: 8px 10px;
-            border-radius: 8px;
+            padding: 12px;
+            border-radius: 10px;
             border: 1px solid var(--border-color);
             word-break: break-all;
-            margin: 8px 0;
+            margin: 10px 0;
         }
 
-        .btn-copy {
-            background: var(--accent-blue-light);
-            color: var(--accent-blue);
-            border: none;
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        /* İşlem Geçmişi */
         .tx-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 0;
+            padding: 14px 0;
             border-bottom: 1px solid var(--border-color);
         }
 
-        .tx-item:last-child {
-            border-bottom: none;
-        }
+        .tx-title { font-size: 16px; font-weight: 700; }
+        .tx-date { font-size: 13px; color: var(--text-secondary); }
+        .tx-amount { font-size: 16px; font-weight: 800; }
 
-        .tx-title {
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .tx-date {
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
-
-        .tx-amount {
-            font-weight: 800;
-            font-size: 14px;
-        }
-
-        .tx-plus { color: var(--accent-green); }
-        .tx-minus { color: #ef4444; }
-
-        /* Alt Menü */
         .bottom-nav {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
+            background: #ffffff;
             border-top: 1px solid var(--border-color);
             display: flex;
             justify-content: space-around;
-            padding: 10px 6px 14px;
+            padding: 12px 8px 16px;
             z-index: 100;
         }
 
@@ -496,13 +363,12 @@
             flex-direction: column;
             align-items: center;
             gap: 4px;
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 14px;
+            font-weight: 800;
             color: var(--text-secondary);
             cursor: pointer;
-            padding: 4px 12px;
-            border-radius: 12px;
-            transition: all 0.2s;
+            padding: 6px 14px;
+            border-radius: 14px;
         }
 
         .nav-item.active {
@@ -510,498 +376,680 @@
             background: var(--accent-blue-light);
         }
 
-        .nav-icon {
-            font-size: 18px;
-        }
+        .nav-icon { font-size: 22px; }
 
-        /* Bildirim Toast */
         .toast {
             position: fixed;
-            top: 70px;
+            top: 76px;
             left: 50%;
             transform: translateX(-50%) translateY(-20px);
             background: #0f172a;
             color: white;
-            padding: 10px 18px;
+            padding: 12px 22px;
             border-radius: 99px;
-            font-size: 13px;
-            font-weight: 600;
+            font-size: 15px;
+            font-weight: 700;
             opacity: 0;
             pointer-events: none;
-            transition: all 0.3s ease;
-            z-index: 200;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-            white-space: nowrap;
+            transition: all 0.3s;
+            z-index: 300;
+            text-align: center;
+            max-width: 90%;
         }
 
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
 
-    <div class="sim-banner">
-        ⚠️ SİMÜLASYON PLATFORMU: Tüm bakiyeler (SUN / USDT-TEST) sanaldır, gerçek maddi değeri yoktur.
+    <div class="sim-banner" data-i18n="simBanner">
+        ⚠️ SIMULATION PLATFORM: All balances (SUN / USDT-TEST) are virtual and have no real monetary value.
     </div>
 
-    <div id="toast" class="toast">İşlem başarılı!</div>
+    <div id="toast" class="toast"></div>
 
     <header class="topbar">
         <div class="brand">
             <div class="brand-icon">⚡</div>
             <span>AstraMine</span>
         </div>
-        <div class="status-pills">
-            <div class="pill pill-speed" id="topHashrate">⚡ 10.0 MH/s</div>
-            <div class="avatar-btn" id="profileBtn" title="Profil (Yönetici erişimi için 5 kez dokunun)">T</div>
+        <div class="top-controls">
+            <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">RU</button>
+            <div class="avatar-btn" id="profileBtn" style="display: none;">U</div>
         </div>
     </header>
 
-    <main class="container">
+    <!-- AUTH SCREEN (LOGIN / REGISTER) -->
+    <div id="authContainer" class="auth-wrapper">
+        <div class="card">
+            <h2 style="font-size: 26px; font-weight: 800; margin-bottom: 6px;" data-i18n="authTitle">Welcome to AstraMine</h2>
+            <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 20px;" data-i18n="authSub">Sign in or create a cloud mining account</p>
 
-        <!-- 1. ANA SAYFA -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')" data-i18n="loginBtn">Sign In</button>
+                <button class="auth-tab" id="tabRegister" onclick="setAuthMode('register')" data-i18n="registerBtn">Register</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" data-i18n="usernameLabel">Username</label>
+                <input type="text" id="authUsername" class="form-control" placeholder="miner01">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" data-i18n="passwordLabel">Password</label>
+                <input type="password" id="authPassword" class="form-control" placeholder="••••••••">
+            </div>
+
+            <button class="btn btn-primary" id="authSubmitBtn" onclick="handleAuth()" data-i18n="loginBtn">Sign In</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <main id="appContainer" class="container" style="display: none;">
+
+        <!-- 1. HOME -->
         <section id="screen-home" class="screen active">
             <div class="card">
                 <div class="welcome-header">
                     <div>
-                        <div class="welcome-sub">Tekrar hoş geldin,</div>
-                        <div class="welcome-title">tuncay36 👋</div>
+                        <div class="welcome-sub" data-i18n="welcomeBack">Welcome back,</div>
+                        <div class="welcome-title" id="displayUsername">miner01</div>
                     </div>
-                    <div class="lvl-badge" id="lvlBadge">LVL 13</div>
+                    <div class="lvl-badge" id="lvlBadge">LVL 1</div>
                 </div>
-                <div class="xp-meta">
-                    <span>Donanım Verimliliği & Deneyim</span>
-                    <span id="xpText">90 / 100 XP</span>
+                <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--text-secondary);">
+                    <span data-i18n="hwEfficiency">Hardware Efficiency</span>
+                    <span id="xpText">0 / 100 XP</span>
                 </div>
                 <div class="progress-track">
-                    <div class="progress-fill" id="xpBar" style="width: 90%;"></div>
+                    <div class="progress-fill" id="xpBar" style="width: 0%;"></div>
                 </div>
             </div>
 
-            <!-- Canlı Madencilik Kartı (Hızlı Dürtü Kaldırıldı) -->
             <div class="card mining-card">
-                <div class="live-header">
-                    <span class="card-label">Biriken Kazım Havuzu</span>
-                    <div class="live-indicator">
-                        <span class="pulse-dot"></span> Aktif Düğüm
-                    </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 14px; font-weight: 800; color: var(--text-secondary);" data-i18n="miningPool">MINING POOL</span>
+                    <div class="live-badge"><span class="pulse-dot"></span> <span data-i18n="activeNode">Active Node</span></div>
                 </div>
                 <div class="mining-amount">
-                    <span id="minedBalance" style="font-size: 30px; color: var(--text-primary);">0.00000000</span> <span>SUN</span>
+                    <span id="minedBalance">0.00000000</span> <span>SUN</span>
                 </div>
-                <div class="hashrate-info">
-                    <span>Anlık Üretim: <strong id="perSecRate" style="color: var(--accent-green);">0.00000150 /sn</strong></span>
-                    <span>Ağ Zorluğu: <strong>Düşük</strong></span>
+                <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; color: var(--text-secondary); margin-bottom: 18px;">
+                    <span><span data-i18n="speedLabel">Speed:</span> <strong id="topHashrate" style="color: var(--accent-amber);">10.0 MH/s</strong></span>
+                    <span id="perSecRate" style="color: var(--accent-green);">0.00000150 /s</span>
                 </div>
-                <button class="btn btn-primary" onclick="claimMined()">
-                    💰 Kazancı Cüzdana Aktar
+                <button class="btn btn-primary" onclick="claimMined()" data-i18n="claimBtn">
+                    💰 Transfer to Wallet
                 </button>
             </div>
 
-            <!-- Canlı Performans Grafiği -->
             <div class="card">
-                <div class="live-header">
-                    <span class="card-label">Canlı Kazım Performansı (MH/s)</span>
-                    <span style="font-size: 11px; font-weight: 700; color: var(--accent-blue);">Son 15 Saniye</span>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 15px; font-weight: 800;" data-i18n="liveChartTitle">Live Hashrate (MH/s)</span>
+                    <span style="font-size: 13px; font-weight: 700; color: var(--accent-blue);" data-i18n="last15s">Real-time</span>
                 </div>
                 <div class="chart-container">
                     <canvas id="miningChart"></canvas>
                 </div>
             </div>
 
-            <!-- Özet Kutuları -->
             <div class="stats-grid">
                 <div class="stat-box" onclick="switchTab('withdraw')">
-                    <div class="stat-icon icon-gold">🪙</div>
-                    <div class="stat-title">Cüzdan Bakiyesi</div>
-                    <div class="stat-val" id="walletBalance">100.0003 SUN</div>
-                    <div class="stat-sub">Çekime & Plana Hazır →</div>
+                    <div class="stat-title" data-i18n="walletBalTitle">Wallet Balance</div>
+                    <div class="stat-val" id="walletBalance">100.00 SUN</div>
+                    <div class="stat-sub" data-i18n="readyWithdraw">Withdraw →</div>
                 </div>
                 <div class="stat-box" onclick="switchTab('yield')">
-                    <div class="stat-icon icon-green">📈</div>
-                    <div class="stat-title">Aylık %68 Plan</div>
+                    <div class="stat-title" data-i18n="monthlyPlanTitle">68% Monthly Plan</div>
                     <div class="stat-val" id="monthlyEst">+68.00 SUN</div>
-                    <div class="stat-sub">Aktif Getiri Havuzu →</div>
+                    <div class="stat-sub" data-i18n="viewPlan">Daily Yield →</div>
                 </div>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-box" onclick="switchTab('deposit')">
-                    <div class="stat-icon icon-blue">📥</div>
-                    <div class="stat-title">Test Bakiyesi Yükle</div>
-                    <div class="stat-val" style="font-size: 14px;">USDT / TON Test</div>
-                    <div class="stat-sub" style="color: var(--accent-blue);">Hızlı Yükleme →</div>
-                </div>
-                <div class="stat-box" onclick="switchTab('withdraw')">
-                    <div class="stat-icon icon-purple">📤</div>
-                    <div class="stat-title">Bakiye Çekimi</div>
-                    <div class="stat-val" style="font-size: 14px;">Talep Oluştur</div>
-                    <div class="stat-sub" style="color: #9333ea;">Çekim Ekranı →</div>
-                </div>
-            </div>
+            <button class="btn btn-danger" style="margin-top: 8px;" onclick="logoutUser()" data-i18n="logoutBtn">
+                🚪 Sign Out
+            </button>
         </section>
 
-        <!-- 2. YATIRMA MENÜSÜ -->
+        <!-- 2. DEPOSIT -->
         <section id="screen-deposit" class="screen">
             <div class="card">
-                <h3 style="margin-bottom: 6px; font-size: 18px;">📥 Test Bakiyesi Yükle</h3>
-                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
-                    Simülasyon hızınızı test etmek için sanal bakiye tanımlayabilirsiniz.
+                <h3 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;" data-i18n="depositTitle">📥 Load Test Balance</h3>
+                <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 18px;" data-i18n="depositSub">
+                    Add virtual SUN funds to test simulation speed.
                 </p>
 
                 <div class="form-group">
-                    <label class="form-label">Yöntem Seçin</label>
+                    <label class="form-label" data-i18n="selectMethod">Select Method</label>
                     <select class="form-control" id="depositMethod" onchange="toggleDepositMode()">
-                        <option value="instant">⚡ Ücretsiz Test Bakiyesi (Anında Yükle)</option>
-                        <option value="trc20">USDT (TRC20 Ağı - Simülasyon)</option>
-                        <option value="ton">TON Cüzdan (Simülasyon)</option>
+                        <option value="instant" data-i18n="optInstant">⚡ Free Test Faucet (Instant)</option>
+                        <option value="trc20">USDT (TRC20 Simulation)</option>
+                        <option value="ton">TON Wallet (Simulation)</option>
                     </select>
                 </div>
 
                 <div id="testAddressBox" class="wallet-box" style="display: none;">
-                    <div style="font-size: 11px; font-weight: 700; color: #dc2626;">
-                        ⚠️ DİKKAT: Gerçek borsalardan bu adrese kesinlikle kripto göndermeyin!
+                    <div style="font-size: 14px; font-weight: 800; color: #dc2626;" data-i18n="cryptoWarn">
+                        ⚠️ WARNING: Do NOT send real crypto to this test address!
                     </div>
-                    <div class="wallet-code" id="simWalletText">TEST-TRC20-SIMULASYON-ADRESI-000000</div>
-                    <button class="btn-copy" onclick="copySimAddress()">📋 Test Adresini Kopyala</button>
+                    <div class="wallet-code" id="simWalletText">TEST-TRC20-SIMULATION-ADDRESS-0000</div>
+                    <button class="btn btn-primary" style="padding: 12px; font-size: 15px;" onclick="copySimAddress()" data-i18n="copyAddr">📋 Copy Test Address</button>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Yüklenecek Sanal Tutar (SUN)</label>
-                    <input type="number" id="depositAmount" class="form-control" placeholder="Örn: 250" value="100">
+                    <label class="form-label" data-i18n="amountSun">Virtual Amount (SUN)</label>
+                    <input type="number" id="depositAmount" class="form-control" value="100">
                 </div>
 
-                <button class="btn btn-success" onclick="processDeposit()">
-                    ✅ Sanal Bakiye Tanımla
+                <button class="btn btn-success" onclick="processDeposit()" data-i18n="confirmDeposit">
+                    ✅ Add Virtual Balance
                 </button>
             </div>
         </section>
 
-        <!-- 3. ÇEKME MENÜSÜ -->
+        <!-- 3. WITHDRAW -->
         <section id="screen-withdraw" class="screen">
             <div class="card">
-                <h3 style="margin-bottom: 6px; font-size: 18px;">📤 Para Çekme Simülasyonu</h3>
-                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
-                    Mevcut cüzdan bakiyeniz: <strong id="withdrawAvail">100.0003 SUN</strong>
+                <h3 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;" data-i18n="withdrawTitle">📤 Withdraw Simulation</h3>
+                <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 18px;">
+                    <span data-i18n="availableBal">Available:</span> <strong id="withdrawAvail">100.00 SUN</strong>
                 </p>
 
                 <div class="form-group">
-                    <label class="form-label">Çekim Ağı</label>
-                    <select class="form-control">
-                        <option>USDT (TRC20 Ağı - Simülasyon)</option>
-                        <option>TON Ağı (Simülasyon)</option>
-                    </select>
+                    <label class="form-label" data-i18n="destWallet">Test Wallet Address</label>
+                    <input type="text" id="withdrawAddress" class="form-control" placeholder="TEST-WALLET-...">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Alıcı Test Cüzdan Adresi</label>
-                    <input type="text" id="withdrawAddress" class="form-control" placeholder="Test cüzdan adresinizi girin">
+                    <label class="form-label" data-i18n="withdrawAmt">Amount to Withdraw (SUN)</label>
+                    <input type="number" id="withdrawAmount" class="form-control" placeholder="50">
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label">Çekilecek Tutar (SUN)</label>
-                    <input type="number" id="withdrawAmount" class="form-control" placeholder="Örn: 50">
-                </div>
-
-                <button class="btn btn-warning" onclick="processWithdraw()">
-                    🚀 Çekim Talebi Oluştur
+                <button class="btn btn-warning" onclick="processWithdraw()" data-i18n="submitWithdraw">
+                    🚀 Submit Request
                 </button>
             </div>
 
             <div class="card">
-                <h4 style="margin-bottom: 10px; font-size: 15px;">📋 İşlem Geçmişiniz</h4>
-                <div id="txHistory">
-                    <div class="tx-item">
-                        <div>
-                            <div class="tx-title">Hoş Geldin Bonusu</div>
-                            <div class="tx-date">Onaylandı • Sistem</div>
-                        </div>
-                        <div class="tx-amount tx-plus">+100.0000 SUN</div>
-                    </div>
-                </div>
+                <h4 style="font-size: 18px; font-weight: 800; margin-bottom: 12px;" data-i18n="txHistoryTitle">📋 Transaction History</h4>
+                <div id="txHistory"></div>
             </div>
         </section>
 
-        <!-- 4. GELİR PLANI (%68) -->
+        <!-- 4. YIELD -->
         <section id="screen-yield" class="screen">
             <div class="card">
-                <h3 style="margin-bottom: 6px; font-size: 18px;">📅 Aylık Getiri Planı (%68)</h3>
-                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
-                    Bakiyenize göre aylık <strong>%68</strong> (günlük <strong>%2.26</strong>) simülasyon kâr hesaplaması.
+                <h3 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;" data-i18n="yieldTitle">📅 68% Monthly Plan</h3>
+                <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 18px;" data-i18n="yieldSub">
+                    Simulated 68% monthly yield (2.26% daily share).
                 </p>
 
-                <div class="stats-grid">
-                    <div class="stat-box" style="cursor: default;">
-                        <div class="stat-title">Ana Bakiye</div>
-                        <div class="stat-val" id="yieldMainBal">100.00 SUN</div>
-                    </div>
-                    <div class="stat-box" style="cursor: default;">
-                        <div class="stat-title">Aylık Tahmini Kâr</div>
-                        <div class="stat-val" style="color: var(--accent-green);" id="yieldMonthlyProfit">+68.00 SUN</div>
-                    </div>
+                <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 16px; padding: 18px; margin-bottom: 18px;">
+                    <div style="font-size: 15px; color: #065f46; font-weight: 700;" data-i18n="dailyShareLabel">Claimable Daily Share (2.26%):</div>
+                    <div style="font-size: 26px; font-weight: 800; color: #047857; margin-top: 6px;" id="dailyClaimable">+2.2667 SUN</div>
                 </div>
 
-                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 14px; margin-bottom: 16px;">
-                    <div style="font-size: 12px; color: #166534; font-weight: 600;">Bugün Toplanabilir Günlük Pay (%2.26):</div>
-                    <div style="font-size: 22px; font-weight: 800; color: #15803d; margin-top: 4px;" id="dailyClaimable">+2.2667 SUN</div>
-                </div>
-
-                <button class="btn btn-primary" id="claimYieldBtn" onclick="claimDailyYield()">
-                    🎁 Günlük Getiri Payını Bakiyeye Aktar
+                <button class="btn btn-primary" id="claimYieldBtn" onclick="claimDailyYield()" data-i18n="claimYieldBtn">
+                    🎁 Claim Daily Yield
                 </button>
             </div>
         </section>
 
-        <!-- 5. GİZLİ ADMİN PANELİ -->
+        <!-- 5. HIDDEN ADMIN PANEL (5 clicks on Avatar) -->
         <section id="screen-admin" class="screen">
             <div class="card">
-                <h3 style="margin-bottom: 6px; font-size: 18px;">⚙️ Geliştirici & Simülasyon Ayarları</h3>
-                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
-                    Simülasyon hızını ve seviye değerlerini buradan test edebilirsiniz.
-                </p>
+                <h3 style="font-size: 22px; font-weight: 800; margin-bottom: 12px;">⚙️ Admin Control</h3>
                 <div class="form-group">
-                    <label class="form-label">Madencilik Hızı (MH/s)</label>
+                    <label class="form-label">Hashrate (MH/s)</label>
                     <input type="number" id="adminHashInput" class="form-control" value="10">
                 </div>
-                <button class="btn btn-primary" onclick="saveAdminSettings()">Ayarları Uygula</button>
+                <button class="btn btn-primary" onclick="saveAdminSettings()">Save Settings</button>
             </div>
         </section>
 
     </main>
 
-    <!-- Alt Navigasyon (Admin gizlendi) -->
-    <nav class="bottom-nav">
+    <!-- BOTTOM NAV -->
+    <nav id="bottomNav" class="bottom-nav" style="display: none;">
         <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
             <span class="nav-icon">🏠</span>
-            <span>Ana Sayfa</span>
+            <span data-i18n="navHome">Home</span>
         </div>
         <div class="nav-item" id="nav-deposit" onclick="switchTab('deposit')">
             <span class="nav-icon">📥</span>
-            <span>Yatırma</span>
+            <span data-i18n="navDeposit">Deposit</span>
         </div>
         <div class="nav-item" id="nav-withdraw" onclick="switchTab('withdraw')">
             <span class="nav-icon">📤</span>
-            <span>Çekme</span>
+            <span data-i18n="navWithdraw">Withdraw</span>
         </div>
         <div class="nav-item" id="nav-yield" onclick="switchTab('yield')">
             <span class="nav-icon">📈</span>
-            <span>Gelir %68</span>
+            <span data-i18n="navYield">Yield</span>
         </div>
     </nav>
 
-    <script>
-        // Durum Değişkenleri
-        let state = {
-            walletBalance: 100.0003,
-            minedBalance: 0.00000110,
-            hashrate: 10.0,
-            level: 13,
-            xp: 90,
-            yieldClaimedToday: false
+    <!-- FIREBASE MODULE -->
+    <script type="module">
+        import { initializeApp } from "https://gstatic.com";
+        import { getDatabase, ref, get, set, update, push } from "https://gstatic.com";
+
+        // BURAYA KENDI FIREBASE BILGILERINIZI GIRIN (gamelevel-5ce18)
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "firebaseapp.com",
+            databaseURL: "https://firebaseio.com",
+            projectId: "gamelevel-5ce18",
+            storageBucket: "appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
         };
 
-        // Toast Bildirim Fonksiyonu
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2800);
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // STRICTLY ENGLISH & RUSSIAN DICTIONARY ONLY
+        const i18n = {
+            en: {
+                simBanner: "⚠️ SIMULATION PLATFORM: All balances (SUN / USDT-TEST) are virtual and have no real monetary value.",
+                authTitle: "Welcome to AstraMine",
+                authSub: "Sign in or create a cloud mining account",
+                loginBtn: "Sign In",
+                registerBtn: "Register",
+                usernameLabel: "Username",
+                passwordLabel: "Password",
+                welcomeBack: "Welcome back,",
+                hwEfficiency: "Hardware Efficiency",
+                miningPool: "MINING POOL",
+                activeNode: "Active Node",
+                speedLabel: "Speed:",
+                claimBtn: "💰 Transfer to Wallet",
+                liveChartTitle: "Live Hashrate (MH/s)",
+                last15s: "Real-time",
+                walletBalTitle: "Wallet Balance",
+                readyWithdraw: "Withdraw →",
+                monthlyPlanTitle: "68% Monthly Plan",
+                viewPlan: "Daily Yield →",
+                logoutBtn: "🚪 Sign Out",
+                depositTitle: "📥 Load Test Balance",
+                depositSub: "Add virtual SUN funds to test simulation speed.",
+                selectMethod: "Select Method",
+                optInstant: "⚡ Free Test Faucet (Instant)",
+                cryptoWarn: "⚠️ WARNING: Do NOT send real crypto to this test address!",
+                copyAddr: "📋 Copy Test Address",
+                amountSun: "Virtual Amount (SUN)",
+                confirmDeposit: "✅ Add Virtual Balance",
+                withdrawTitle: "📤 Withdraw Simulation",
+                availableBal: "Available:",
+                destWallet: "Test Wallet Address",
+                withdrawAmt: "Amount to Withdraw (SUN)",
+                submitWithdraw: "🚀 Submit Request",
+                txHistoryTitle: "📋 Transaction History",
+                yieldTitle: "📅 68% Monthly Plan",
+                yieldSub: "Simulated 68% monthly yield (2.26% daily share).",
+                dailyShareLabel: "Claimable Daily Share (2.26%):",
+                claimYieldBtn: "🎁 Claim Daily Yield",
+                navHome: "Home",
+                navDeposit: "Deposit",
+                navWithdraw: "Withdraw",
+                navYield: "Yield",
+                errFill: "Please enter username and password",
+                errUserExists: "Username already exists",
+                errInvalid: "Invalid username or password",
+                msgSaved: "Synced with Firebase!",
+                msgCopied: "Test address copied!"
+            },
+            ru: {
+                simBanner: "⚠️ СИМУЛЯТОР: Все балансы (SUN / USDT-TEST) виртуальны и не имеют реальной денежной стоимости.",
+                authTitle: "Добро пожаловать в AstraMine",
+                authSub: "Войдите или создайте аккаунт облачного майнинга",
+                loginBtn: "Войти",
+                registerBtn: "Регистрация",
+                usernameLabel: "Имя пользователя",
+                passwordLabel: "Пароль",
+                welcomeBack: "С возвращением,",
+                hwEfficiency: "Эффективность оборудования",
+                miningPool: "ПУЛ МАЙНИНГА",
+                activeNode: "Активный узел",
+                speedLabel: "Скорость:",
+                claimBtn: "💰 Перевести на кошелек",
+                liveChartTitle: "Хешрейт в реальном времени (MH/s)",
+                last15s: "Онлайн",
+                walletBalTitle: "Баланс кошелька",
+                readyWithdraw: "Вывод →",
+                monthlyPlanTitle: "План 68% в месяц",
+                viewPlan: "Ежедневный доход →",
+                logoutBtn: "🚪 Выйти из аккаунта",
+                depositTitle: "📥 Пополнить тестовый баланс",
+                depositSub: "Добавьте виртуальные SUN для проверки скорости.",
+                selectMethod: "Выберите метод",
+                optInstant: "⚡ Бесплатный тестовый кран (Мгновенно)",
+                cryptoWarn: "⚠️ ВНИМАНИЕ: НЕ отправляйте реальную криптовалюту на этот адрес!",
+                copyAddr: "📋 Копировать тестовый адрес",
+                amountSun: "Виртуальная сумма (SUN)",
+                confirmDeposit: "✅ Добавить виртуальный баланс",
+                withdrawTitle: "📤 Симуляция вывода",
+                availableBal: "Доступно:",
+                destWallet: "Тестовый адрес кошелька",
+                withdrawAmt: "Сумма вывода (SUN)",
+                submitWithdraw: "🚀 Создать заявку",
+                txHistoryTitle: "📋 История операций",
+                yieldTitle: "📅 План доходности 68%",
+                yieldSub: "Симуляция доходности 68% в месяц (2.26% в день).",
+                dailyShareLabel: "Доступная дневная доля (2.26%):",
+                claimYieldBtn: "🎁 Забрать дневной доход",
+                navHome: "Главная",
+                navDeposit: "Пополнить",
+                navWithdraw: "Вывод",
+                navYield: "Доход",
+                errFill: "Введите имя пользователя и пароль",
+                errUserExists: "Имя пользователя уже занято",
+                errInvalid: "Неверное имя пользователя или пароль",
+                msgSaved: "Синхронизировано с Firebase!",
+                msgCopied: "Тестовый адрес скопирован!"
+            }
+        };
+
+        let currentLang = localStorage.getItem('astra_lang') || 'en';
+        let authMode = 'login';
+        let currentUser = null;
+        let userData = {
+            balance: 100.0000,
+            mined: 0.00000000,
+            hashrate: 10.0,
+            level: 1,
+            xp: 0,
+            history: []
+        };
+
+        function applyLanguage() {
+            document.documentElement.lang = currentLang;
+            document.getElementById('langToggle').textContent = currentLang === 'en' ? 'RU' : 'EN';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) {
+                    el.textContent = i18n[currentLang][key];
+                }
+            });
         }
 
-        // Sekme Geçişleri
-        function switchTab(tabName) {
+        window.toggleLanguage = function() {
+            currentLang = currentLang === 'en' ? 'ru' : 'en';
+            localStorage.setItem('astra_lang', currentLang);
+            applyLanguage();
+        };
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2800);
+        }
+
+        window.setAuthMode = function(mode) {
+            authMode = mode;
+            document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+            document.getElementById('authSubmitBtn').setAttribute('data-i18n', mode === 'login' ? 'loginBtn' : 'registerBtn');
+            applyLanguage();
+        };
+
+        window.handleAuth = async function() {
+            const username = document.getElementById('authUsername').value.trim().toLowerCase();
+            const password = document.getElementById('authPassword').value.trim();
+
+            if (!username || !password) {
+                showToast(i18n[currentLang].errFill);
+                return;
+            }
+
+            const userRef = ref(db, `astramine_users/${username}`);
+            const snap = await get(userRef);
+
+            if (authMode === 'register') {
+                if (snap.exists()) {
+                    showToast(i18n[currentLang].errUserExists);
+                    return;
+                }
+                userData = {
+                    password: password,
+                    balance: 100.0000,
+                    mined: 0,
+                    hashrate: 10.0,
+                    level: 1,
+                    xp: 0,
+                    history: [{ title: "Welcome Bonus", amount: "+100.0000 SUN", positive: true, time: new Date().toLocaleTimeString() }]
+                };
+                await set(userRef, userData);
+                loginSuccess(username, userData);
+            } else {
+                if (!snap.exists() || snap.val().password !== password) {
+                    showToast(i18n[currentLang].errInvalid);
+                    return;
+                }
+                loginSuccess(username, snap.val());
+            }
+        };
+
+        function loginSuccess(username, data) {
+            currentUser = username;
+            userData = {
+                balance: Number(data.balance) || 100,
+                mined: Number(data.mined) || 0,
+                hashrate: Number(data.hashrate) || 10,
+                level: Number(data.level) || 1,
+                xp: Number(data.xp) || 0,
+                history: data.history || []
+            };
+            localStorage.setItem('astra_session', username);
+
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('bottomNav').style.display = 'flex';
+            document.getElementById('profileBtn').style.display = 'flex';
+            document.getElementById('profileBtn').textContent = username.charAt(0).toUpperCase();
+            document.getElementById('displayUsername').textContent = username;
+            updateUI();
+        }
+
+        window.logoutUser = function() {
+            localStorage.removeItem('astra_session');
+            location.reload();
+        };
+
+        async function syncFirebase() {
+            if (!currentUser) return;
+            await update(ref(db, `astramine_users/${currentUser}`), {
+                balance: userData.balance,
+                mined: userData.mined,
+                hashrate: userData.hashrate,
+                level: userData.level,
+                xp: userData.xp,
+                history: userData.history
+            });
+        }
+
+        window.switchTab = function(tabName) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-
             document.getElementById('screen-' + tabName).classList.add('active');
             const navEl = document.getElementById('nav-' + tabName);
             if (navEl) navEl.classList.add('active');
             updateUI();
-        }
+        };
 
-        // Gizli Admin Erişimi (Profil ikonuna 5 kez tıklama)
-        let adminClicks = 0;
+        let adminTaps = 0;
         document.getElementById('profileBtn').addEventListener('click', () => {
-            adminClicks++;
-            if (adminClicks >= 5) {
-                adminClicks = 0;
+            adminTaps++;
+            if (adminTaps >= 5) {
+                adminTaps = 0;
                 switchTab('admin');
-                showToast('⚙️ Geliştirici ayarları açıldı');
             }
         });
 
-        // Arayüz Güncelleme
         function updateUI() {
-            const perSec = (state.hashrate * 0.00000015);
-            document.getElementById('topHashrate').textContent = `⚡ ${state.hashrate.toFixed(1)} MH/s`;
-            document.getElementById('perSecRate').textContent = `${perSec.toFixed(8)} /sn`;
-            document.getElementById('walletBalance').textContent = `${state.walletBalance.toFixed(4)} SUN`;
-            document.getElementById('withdrawAvail').textContent = `${state.walletBalance.toFixed(4)} SUN`;
-            
-            const monthlyProfit = state.walletBalance * 0.68;
-            const dailyProfit = monthlyProfit / 30;
-            document.getElementById('monthlyEst').textContent = `+${monthlyProfit.toFixed(2)} SUN`;
-            document.getElementById('yieldMainBal').textContent = `${state.walletBalance.toFixed(2)} SUN`;
-            document.getElementById('yieldMonthlyProfit').textContent = `+${monthlyProfit.toFixed(2)} SUN`;
-            document.getElementById('dailyClaimable').textContent = `+${dailyProfit.toFixed(4)} SUN`;
+            const perSec = userData.hashrate * 0.00000015;
+            document.getElementById('topHashrate').textContent = `${userData.hashrate.toFixed(1)} MH/s`;
+            document.getElementById('perSecRate').textContent = `${perSec.toFixed(8)} /s`;
+            document.getElementById('walletBalance').textContent = `${userData.balance.toFixed(4)} SUN`;
+            document.getElementById('withdrawAvail').textContent = `${userData.balance.toFixed(4)} SUN`;
 
-            document.getElementById('lvlBadge').textContent = `LVL ${state.level}`;
-            document.getElementById('xpText').textContent = `${state.xp} / 100 XP`;
-            document.getElementById('xpBar').style.width = `${state.xp}%`;
+            const monthly = userData.balance * 0.68;
+            const daily = monthly / 30;
+            document.getElementById('monthlyEst').textContent = `+${monthly.toFixed(2)} SUN`;
+            document.getElementById('dailyClaimable').textContent = `+${daily.toFixed(4)} SUN`;
+
+            document.getElementById('lvlBadge').textContent = `LVL ${userData.level}`;
+            document.getElementById('xpText').textContent = `${userData.xp} / 100 XP`;
+            document.getElementById('xpBar').style.width = `${userData.xp}%`;
+
+            const histEl = document.getElementById('txHistory');
+            histEl.innerHTML = userData.history.map(item => `
+                <div class="tx-item">
+                    <div>
+                        <div class="tx-title">${item.title}</div>
+                        <div class="tx-date">${item.time}</div>
+                    </div>
+                    <div class="tx-amount" style="color: ${item.positive ? '#059669' : '#dc2626'}">${item.amount}</div>
+                </div>
+            `).join('');
         }
 
-        // Canlı Madencilik Döngüsü (Otomatik Akış)
+        // Auto Mining Loop (No boost button)
         setInterval(() => {
-            const increment = (state.hashrate * 0.00000015) / 10;
-            state.minedBalance += increment;
-            document.getElementById('minedBalance').textContent = state.minedBalance.toFixed(8);
+            if (!currentUser) return;
+            userData.mined += (userData.hashrate * 0.00000015) / 10;
+            document.getElementById('minedBalance').textContent = userData.mined.toFixed(8);
         }, 100);
 
-        // Kazancı Cüzdana Aktar
-        function claimMined() {
-            if (state.minedBalance < 0.000001) {
-                showToast('⏳ Aktarılacak yeterli kazım birikmedi');
-                return;
-            }
-            const claimed = state.minedBalance;
-            state.walletBalance += claimed;
-            state.minedBalance = 0;
-            state.xp += 10;
+        window.claimMined = async function() {
+            if (userData.mined < 0.000001) return;
+            const claimed = userData.mined;
+            userData.balance += claimed;
+            userData.mined = 0;
+            userData.xp += 10;
 
-            if (state.xp >= 100) {
-                state.level += 1;
-                state.xp = 0;
-                state.hashrate += 2.5;
-                showToast(`🎉 Seviye Atladın! Yeni Hız: ${state.hashrate.toFixed(1)} MH/s`);
-            } else {
-                showToast(`✅ +${claimed.toFixed(6)} SUN cüzdana aktarıldı!`);
+            if (userData.xp >= 100) {
+                userData.level += 1;
+                userData.xp = 0;
+                userData.hashrate += 2.5;
             }
 
-            addHistory('Kazım Havuzu Aktarımı', `+${claimed.toFixed(6)} SUN`, true);
+            userData.history.unshift({
+                title: "Mining Transfer",
+                amount: `+${claimed.toFixed(6)} SUN`,
+                positive: true,
+                time: new Date().toLocaleTimeString()
+            });
+
             updateUI();
-        }
+            await syncFirebase();
+            showToast(i18n[currentLang].msgSaved);
+        };
 
-        // Yatırma İşlemleri
-        function toggleDepositMode() {
-            const method = document.getElementById('depositMethod').value;
+        window.toggleDepositMode = function() {
+            const m = document.getElementById('depositMethod').value;
             const box = document.getElementById('testAddressBox');
-            const addrText = document.getElementById('simWalletText');
-
-            if (method === 'instant') {
-                box.style.display = 'none';
-            } else if (method === 'trc20') {
+            const txt = document.getElementById('simWalletText');
+            if (m === 'instant') box.style.display = 'none';
+            else {
                 box.style.display = 'block';
-                addrText.textContent = 'TEST-TRC20-SIMULASYON-ADRESI-000000';
-            } else {
-                box.style.display = 'block';
-                addrText.textContent = 'TEST-TON-SIMULASYON-ADRESI-000000';
+                txt.textContent = m === 'trc20' ? 'TEST-TRC20-SIMULATION-0000' : 'TEST-TON-SIMULATION-0000';
             }
-        }
+        };
 
-        function copySimAddress() {
-            const text = document.getElementById('simWalletText').textContent;
-            navigator.clipboard.writeText(text);
-            showToast('⚠️ Test adresi kopyalandı (Gerçek kripto göndermeyin)');
-        }
+        window.copySimAddress = function() {
+            navigator.clipboard.writeText(document.getElementById('simWalletText').textContent);
+            showToast(i18n[currentLang].msgCopied);
+        };
 
-        function processDeposit() {
-            const amount = parseFloat(document.getElementById('depositAmount').value);
-            if (!amount || amount <= 0) {
-                showToast('❌ Geçerli bir tutar girin');
-                return;
-            }
-            state.walletBalance += amount;
-            addHistory('Test Bakiyesi Yükleme', `+${amount.toFixed(4)} SUN`, true);
-            showToast(`✅ +${amount} SUN test bakiyesi eklendi!`);
+        window.processDeposit = async function() {
+            const amt = parseFloat(document.getElementById('depositAmount').value);
+            if (!amt || amt <= 0) return;
+            userData.balance += amt;
+            userData.history.unshift({
+                title: "Virtual Deposit",
+                amount: `+${amt.toFixed(4)} SUN`,
+                positive: true,
+                time: new Date().toLocaleTimeString()
+            });
+            await push(ref(db, 'astramine_requests'), {
+                user: currentUser,
+                type: 'deposit',
+                amount: amt,
+                timestamp: Date.now()
+            });
             updateUI();
+            await syncFirebase();
+            showToast(i18n[currentLang].msgSaved);
             switchTab('home');
-        }
+        };
 
-        // Çekim İşlemleri
-        function processWithdraw() {
+        window.processWithdraw = async function() {
             const addr = document.getElementById('withdrawAddress').value.trim();
-            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const amt = parseFloat(document.getElementById('withdrawAmount').value);
+            if (!addr || !amt || amt <= 0 || amt > userData.balance) return;
 
-            if (!addr) {
-                showToast('❌ Lütfen bir test cüzdan adresi girin');
-                return;
-            }
-            if (!amount || amount <= 0 || amount > state.walletBalance) {
-                showToast('❌ Yetersiz veya geçersiz tutar');
-                return;
-            }
-
-            state.walletBalance -= amount;
-            addHistory(`Çekim (${addr.slice(0, 8)}...)`, `-${amount.toFixed(4)} SUN`, false);
+            userData.balance -= amt;
+            userData.history.unshift({
+                title: `Withdraw (${addr.slice(0, 8)}...)`,
+                amount: `-${amt.toFixed(4)} SUN`,
+                positive: false,
+                time: new Date().toLocaleTimeString()
+            });
+            await push(ref(db, 'astramine_requests'), {
+                user: currentUser,
+                type: 'withdraw',
+                address: addr,
+                amount: amt,
+                timestamp: Date.now()
+            });
             document.getElementById('withdrawAmount').value = '';
-            showToast('🚀 Simülasyon çekim talebi oluşturuldu!');
             updateUI();
-        }
+            await syncFirebase();
+            showToast(i18n[currentLang].msgSaved);
+        };
 
-        // Günlük %68 Plan Payı Toplama (Gerçekçi Cooldown)
-        function claimDailyYield() {
-            if (state.yieldClaimedToday) return;
-            const dailyProfit = (state.walletBalance * 0.68) / 30;
-            state.walletBalance += dailyProfit;
-            state.yieldClaimedToday = true;
+        let claimedToday = false;
+        window.claimDailyYield = async function() {
+            if (claimedToday) return;
+            const daily = (userData.balance * 0.68) / 30;
+            userData.balance += daily;
+            claimedToday = true;
+            document.getElementById('claimYieldBtn').disabled = true;
 
-            const btn = document.getElementById('claimYieldBtn');
-            btn.disabled = true;
-            btn.textContent = '⏳ Sonraki Pay İçin Bekleniyor (23:59:59)';
-
-            addHistory('Günlük %68 Plan Getirisi', `+${dailyProfit.toFixed(4)} SUN`, true);
-            showToast(`🎁 +${dailyProfit.toFixed(4)} SUN günlük getiri eklendi!`);
+            userData.history.unshift({
+                title: "Daily 68% Plan Yield",
+                amount: `+${daily.toFixed(4)} SUN`,
+                positive: true,
+                time: new Date().toLocaleTimeString()
+            });
             updateUI();
-        }
+            await syncFirebase();
+            showToast(i18n[currentLang].msgSaved);
+        };
 
-        // Admin Ayar Kaydetme
-        function saveAdminSettings() {
-            const newHash = parseFloat(document.getElementById('adminHashInput').value);
-            if (newHash > 0) {
-                state.hashrate = newHash;
+        window.saveAdminSettings = async function() {
+            const h = parseFloat(document.getElementById('adminHashInput').value);
+            if (h > 0) {
+                userData.hashrate = h;
                 updateUI();
-                showToast('✅ Simülasyon hızı güncellendi');
+                await syncFirebase();
                 switchTab('home');
             }
-        }
+        };
 
-        // Geçmişe Kayıt Ekleme
-        function addHistory(title, amountStr, isPositive) {
-            const list = document.getElementById('txHistory');
-            const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-            const item = document.createElement('div');
-            item.className = 'tx-item';
-            item.innerHTML = `
-                <div>
-                    <div class="tx-title">${title}</div>
-                    <div class="tx-date">Tamamlandı • ${time}</div>
-                </div>
-                <div class="tx-amount ${isPositive ? 'tx-plus' : 'tx-minus'}">${amountStr}</div>
-            `;
-            list.prepend(item);
-        }
-
-        // Canlı Performans Grafiği (Chart.js)
+        // Live Chart.js
         const ctx = document.getElementById('miningChart').getContext('2d');
-        const gradient = ctx.createLinearGradient(0, 0, 0, 170);
-        gradient.addColorStop(0, 'rgba(37, 99, 235, 0.28)');
-        gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
-
-        const initialLabels = Array.from({ length: 15 }, (_, i) => `${i + 1}s`);
-        const initialData = Array.from({ length: 15 }, () => 9.8 + Math.random() * 0.4);
-
         const miningChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: initialLabels,
+                labels: Array(15).fill(''),
                 datasets: [{
-                    label: 'Hashrate (MH/s)',
-                    data: initialData,
+                    data: Array(15).fill(10),
                     borderColor: '#2563eb',
-                    backgroundColor: gradient,
-                    borderWidth: 2.5,
+                    backgroundColor: 'rgba(37, 99, 235, 0.15)',
+                    borderWidth: 3,
                     fill: true,
                     tension: 0.4,
                     pointRadius: 0
@@ -1013,25 +1061,30 @@
                 plugins: { legend: { display: false } },
                 scales: {
                     x: { display: false },
-                    y: {
-                        grid: { color: '#f1f5f9' },
-                        ticks: { color: '#64748b', font: { size: 10, weight: '600' } }
-                    }
-                },
-                animation: { duration: 400 }
+                    y: { ticks: { font: { size: 13, weight: '700' } } }
+                }
             }
         });
 
-        // Grafiği Her Saniye Canlı Güncelle
         setInterval(() => {
-            const jitter = (Math.random() - 0.5) * (state.hashrate * 0.04);
-            const currentVal = parseFloat((state.hashrate + jitter).toFixed(2));
+            if (!currentUser) return;
+            const jitter = (Math.random() - 0.5) * (userData.hashrate * 0.05);
             miningChart.data.datasets[0].data.shift();
-            miningChart.data.datasets[0].data.push(currentVal);
+            miningChart.data.datasets[0].data.push(parseFloat((userData.hashrate + jitter).toFixed(2)));
             miningChart.update();
         }, 1000);
 
-        updateUI();
+        // Auto restore session
+        (async () => {
+            applyLanguage();
+            const savedUser = localStorage.getItem('astra_session');
+            if (savedUser) {
+                const snap = await get(ref(db, `astramine_users/${savedUser}`));
+                if (snap.exists()) {
+                    loginSuccess(savedUser, snap.val());
+                }
+            }
+        })();
     </script>
 </body>
 </html>
