@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AstraTrade - Kolay Simülasyon</title>
+    <title>AstraMine - Hassas Madencilik Simülasyonu</title>
+    <script src="https://telegram.org"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -12,56 +13,57 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
         body {
-            background-color: #0b1120;
+            background-color: #090d16;
             color: #f8fafc;
-            padding-bottom: 90px;
+            padding-bottom: 85px;
         }
         .sim-banner {
             background-color: #451a03;
             color: #fcd34d;
             text-align: center;
-            font-size: 12px;
-            padding: 8px 12px;
+            font-size: 11px;
+            padding: 7px 10px;
             border-bottom: 1px solid #78350f;
         }
         .header {
             background-color: #111827;
-            padding: 16px;
+            padding: 14px 16px;
             border-bottom: 1px solid #1f2937;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .brand h1 {
-            font-size: 20px;
-            color: #fbbf24;
+            font-size: 19px;
+            color: #38bdf8;
         }
         .brand p {
             font-size: 11px;
             color: #9ca3af;
         }
         .balance-box {
-            background-color: #1f2937;
-            border: 1px solid #f59e0b;
-            padding: 8px 14px;
-            border-radius: 12px;
+            background-color: #1e293b;
+            border: 1px solid #38bdf8;
+            padding: 6px 12px;
+            border-radius: 10px;
             text-align: right;
         }
         .balance-box span {
             display: block;
             font-size: 10px;
-            color: #9ca3af;
+            color: #94a3b8;
         }
         .balance-box strong {
-            font-size: 16px;
-            color: #fbbf24;
+            font-size: 13px;
+            color: #38bdf8;
+            font-family: 'Courier New', monospace;
         }
 
-        /* SEKME YAPISI (Sadece aktif olan görünür) */
+        /* SEKME YAPISI */
         .tab-content {
             display: none;
             padding: 16px;
-            max-width: 600px;
+            max-width: 550px;
             margin: 0 auto;
         }
         .tab-content.active {
@@ -69,116 +71,149 @@
         }
 
         .card {
-            background-color: #1e293b;
-            border: 1px solid #334155;
+            background-color: #151e32;
+            border: 1px solid #26334d;
             border-radius: 16px;
             padding: 18px;
             margin-bottom: 16px;
         }
         .card h2 {
-            font-size: 18px;
+            font-size: 17px;
             margin-bottom: 6px;
             color: #ffffff;
         }
         .card p.desc {
-            font-size: 13px;
+            font-size: 12px;
             color: #94a3b8;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             line-height: 1.4;
         }
 
-        /* Gezegen Kartları */
-        .planet-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 8px;
+        /* 10 BASAMAKLI HASSAS SAYAÇ */
+        .miner-display {
+            background: radial-gradient(circle at center, #1e293b 0%, #0b1120 100%);
+            border: 2px solid #0284c7;
+            border-radius: 16px;
+            padding: 20px 12px;
+            text-align: center;
             margin-bottom: 16px;
         }
-        .planet-item {
-            background-color: #0f172a;
-            border: 2px solid #334155;
-            border-radius: 12px;
-            padding: 12px 8px;
-            text-align: center;
-            cursor: pointer;
-        }
-        .planet-item.selected {
-            border-color: #fbbf24;
-            background-color: #1e1b18;
-        }
-        .planet-name {
-            font-size: 13px;
+        .status-badge {
+            display: inline-block;
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            font-size: 11px;
             font-weight: bold;
-            display: block;
-            margin-bottom: 4px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 8px;
         }
-        .planet-price {
-            font-size: 14px;
+        .live-counter {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 25px;
+            font-weight: 900;
             color: #38bdf8;
+            margin: 8px 0;
+            word-break: break-all;
+        }
+        .unit-label {
+            font-size: 12px;
+            color: #fbbf24;
             font-weight: bold;
+        }
+        .hashrate-info {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #1e293b;
+            display: flex;
+            justify-content: space-around;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        .hashrate-info strong {
+            color: #f8fafc;
+            display: block;
+            font-size: 12px;
+            margin-top: 2px;
         }
 
-        /* Form Elemanları */
+        /* BUTONLAR */
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .btn-blue { background-color: #0284c7; color: #ffffff; }
+        .btn-green { background-color: #10b981; color: #064e3b; }
+        .btn-amber { background-color: #f59e0b; color: #0f172a; }
+        .btn-purple { background-color: #9333ea; color: #ffffff; }
+        .btn-dark { background-color: #1e293b; border: 1px solid #334155; color: #f8fafc; }
+
+        /* FORM ELEMANLARI */
         label {
             display: block;
-            font-size: 13px;
+            font-size: 12px;
             color: #cbd5e1;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
         input, select {
             width: 100%;
-            background-color: #0f172a;
-            border: 1px solid #475569;
+            background-color: #0b1120;
+            border: 1px solid #334155;
             color: #ffffff;
+            padding: 11px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        /* ADRES KOPYALAMA KUTUSU */
+        .wallet-copy-box {
+            background-color: #0b1120;
+            border: 1px dashed #38bdf8;
             padding: 12px;
             border-radius: 10px;
-            font-size: 15px;
             margin-bottom: 14px;
         }
-
-        /* Büyük Butonlar */
-        .btn-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
+        .wallet-copy-box code {
+            display: block;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #38bdf8;
+            word-break: break-all;
+            margin: 6px 0 8px 0;
         }
-        .btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            text-align: center;
-        }
-        .btn-green { background-color: #10b981; color: #064e3b; }
-        .btn-red { background-color: #f43f5e; color: #ffffff; }
-        .btn-amber { background-color: #f59e0b; color: #0f172a; }
-        .btn-blue { background-color: #38bdf8; color: #0f172a; }
-        .btn-purple { background-color: #a855f7; color: #ffffff; }
-        .btn-dark { background-color: #334155; color: #ffffff; margin-bottom: 8px; }
 
-        /* Liste Öğeleri */
+        /* İSTATİSTİK KUTULARI */
+        .stat-row {
+            background-color: #0f172a;
+            border: 1px solid #26334d;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        /* LİSTE ÖĞELERİ */
         .list-item {
             background-color: #0f172a;
-            border: 1px solid #334155;
+            border: 1px solid #26334d;
             padding: 12px;
             border-radius: 12px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
-        .stat-box {
-            background-color: #0f172a;
-            border: 1px solid #334155;
-            padding: 14px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            font-size: 12px;
         }
 
         /* ALT SABİT SEKME MENÜSÜ */
@@ -188,10 +223,10 @@
             left: 0;
             right: 0;
             background-color: #111827;
-            border-top: 1px solid #374151;
+            border-top: 1px solid #1f2937;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            padding: 8px 4px;
+            padding: 8px 2px;
             z-index: 999;
         }
         .nav-btn {
@@ -202,15 +237,14 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
             cursor: pointer;
-            padding: 4px 0;
         }
         .nav-btn span.icon {
             font-size: 18px;
         }
         .nav-btn.active {
-            color: #fbbf24;
+            color: #38bdf8;
             font-weight: bold;
         }
     </style>
@@ -218,153 +252,163 @@
 <body>
 
     <div class="sim-banner">
-        ⚠️ <strong>SİMÜLASYON OYUNU:</strong> Tüm paralar (SUN, EARTH, MOON, MARS) sanaldır, gerçek değeri yoktur.
+        ⚠️ <strong>SİMÜLASYON BOTU:</strong> Tüm birimler (SUN, USDT-TEST) sanaldır, gerçek maddi değeri yoktur.
     </div>
 
     <div class="header">
         <div class="brand">
-            <h1>🪐 AstraTrade</h1>
-            <p>Kolay Ticaret Simülasyonu</p>
+            <h1>⛏️ AstraMine</h1>
+            <p>Hassas Bulut Madenciliği</p>
         </div>
         <div class="balance-box">
-            <span>Sanal Bakiye</span>
-            <strong id="header-balance">1,000.00 SUN</strong>
+            <span>Cüzdan Bakiyesi</span>
+            <strong id="header-balance">0.0000000000 SUN</strong>
         </div>
     </div>
 
-    <!-- 1. SEKME: TİCARET YAP -->
-    <div id="tab-trade" class="tab-content active">
-        <div class="card">
-            <h2>📈 Ticaret Yap</h2>
-            <p class="desc">Bir gezegen seçin, tutar yazın ve yönü tahmin edin.</p>
+    <!-- 1. SEKME: MADENCİLİK -->
+    <div id="tab-mine" class="tab-content active">
+        <div class="miner-display">
+            <div class="status-badge">● KAZIM AKTİF (7/24 OTOMATİK)</div>
+            <div style="font-size:11px; color:#94a3b8;">Biriken Kazım Miktarı</div>
+            <div class="live-counter" id="live-mined">0.0000000010</div>
+            <div class="unit-label">SANAL SUN COIN</div>
 
-            <div class="planet-grid">
-                <div class="planet-item selected" id="box-EARTH" onclick="selectPlanet('EARTH')">
-                    <span class="planet-name">🌍 EARTH</span>
-                    <span class="planet-price" id="price-EARTH">10.50</span>
+            <div class="hashrate-info">
+                <div>
+                    Kazım Hızı
+                    <strong id="display-hashrate">10 MH/s</strong>
                 </div>
-                <div class="planet-item" id="box-MOON" onclick="selectPlanet('MOON')">
-                    <span class="planet-name">🌕 MOON</span>
-                    <span class="planet-price" id="price-MOON">250.00</span>
+                <div>
+                    Saniye Başı Kazanç
+                    <strong id="display-rate" style="font-family:'Courier New',monospace;">0.0000000100</strong>
                 </div>
-                <div class="planet-item" id="box-MARS" onclick="selectPlanet('MARS')">
-                    <span class="planet-name">🔴 MARS</span>
-                    <span class="planet-price" id="price-MARS">1420.00</span>
-                </div>
-            </div>
-
-            <label>İşlem Tutarı (SUN):</label>
-            <input type="number" id="trade-amount" value="100" min="10">
-
-            <div class="btn-row">
-                <button class="btn btn-green" onclick="openTrade('YÜKSELİR')">🚀 YÜKSELİR</button>
-                <button class="btn btn-red" onclick="openTrade('DÜŞER')">☄️ DÜŞER</button>
             </div>
         </div>
 
-        <div class="card">
-            <h2>Açık İşlemleriniz</h2>
-            <div id="open-trades-list">
-                <p class="desc" style="margin:0;">Açık işleminiz bulunmuyor.</p>
-            </div>
-        </div>
+        <button class="btn btn-green" onclick="collectMined()">💰 Biriken Kazancı Cüzdana Aktar</button>
+        <button class="btn btn-dark" onclick="boostClick()">⚡ Manuel Kazım Dürtüsü (+0.0000000500 SUN)</button>
     </div>
 
     <!-- 2. SEKME: PARA YATIRMA -->
     <div id="tab-deposit" class="tab-content">
         <div class="card">
-            <h2 style="color:#34d399;">📥 Sanal Para Yatırma</h2>
-            <p class="desc">Hesabınıza ücretsiz test bakiyesi (SUN) yükleyin.</p>
+            <h2 style="color:#34d399;">📥 Para Yatırma Menüsü</h2>
+            <p class="desc">Yatırma yöntemini seçin, adresi kopyalayın ve simülasyon yatırım bildirimi gönderin.</p>
 
-            <button class="btn btn-dark" onclick="depositMoney(500)">+500 SUN Ücretsiz Yükle</button>
-            <button class="btn btn-dark" onclick="depositMoney(2000)">+2,000 SUN Ücretsiz Yükle</button>
-            <button class="btn btn-dark" onclick="depositMoney(10000)">+10,000 SUN Ücretsiz Yükle</button>
+            <label>Yatırma Yöntemi Seçin:</label>
+            <select id="dep-method" onchange="updateDepositUI()">
+                <option value="USDT_TRC20">USDT (TRC20 Ağı - Simülasyon)</option>
+                <option value="TON_NET">TON Cüzdan (Simülasyon)</option>
+                <option value="FREE_TEST">Ücretsiz Test Bakiyesi (Anında Yükle)</option>
+            </select>
 
-            <div style="margin-top:16px;">
-                <label>Özel Tutar Yazın (SUN):</label>
-                <input type="number" id="custom-deposit" placeholder="Örn: 1500">
-                <button class="btn btn-green" onclick="depositCustom()">Hesaba Yükle</button>
+            <!-- Cüzdan Adresi Gösterim Alanı -->
+            <div id="dep-address-section" class="wallet-copy-box">
+                <span style="font-size:11px; color:#94a3b8;" id="dep-net-label">Admin USDT (TRC20) Test Adresi:</span>
+                <code id="dep-admin-wallet">Adres henüz tanımlanmadı</code>
+                <button type="button" onclick="copyAdminAddress()" style="background:#0284c7; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">📋 Adresi Kopyala</button>
             </div>
+
+            <label>Yatırılacak Tutar (SUN / USDT Karşılığı):</label>
+            <input type="number" step="0.0000000001" id="dep-amount" placeholder="Örn: 100">
+
+            <div id="dep-txid-box">
+                <label>İşlem Notu / Test TXID:</label>
+                <input type="text" id="dep-note" placeholder="Örn: Gönderim yapıldı veya Test123">
+            </div>
+
+            <button class="btn btn-green" onclick="submitDeposit()">Yatırım Bildirimi Gönder</button>
         </div>
     </div>
 
     <!-- 3. SEKME: PARA ÇEKME -->
     <div id="tab-withdraw" class="tab-content">
         <div class="card">
-            <h2 style="color:#fbbf24;">📤 Sanal Para Çekme</h2>
-            <p class="desc">Test çekim talebi oluşturun. Gerçek ödeme yapılmaz.</p>
+            <h2 style="color:#fbbf24;">📤 Para Çekme Menüsü</h2>
+            <p class="desc">Çekim yöntemini seçin ve test cüzdan adresinizi girerek talep oluşturun.</p>
 
-            <label>Çekim Yöntemi:</label>
+            <label>Çekim Yöntemi Seçin:</label>
             <select id="wd-method">
-                <option value="Sanal Banka (Test)">Sanal Banka Transferi (Test)</option>
-                <option value="Kozmik Cüzdan">Kozmik Cüzdan (SUN-NET)</option>
-                <option value="Oyun Kuponu">Oyun İçi Ödül Kuponu</option>
+                <option value="USDT (TRC20)">USDT (TRC20 Ağı - Simülasyon)</option>
+                <option value="TON Cüzdan">TON Cüzdan (Simülasyon)</option>
+                <option value="Sanal Banka Transferi">Sanal Banka Transferi (Test)</option>
             </select>
 
-            <label>Alıcı Adı / Test Kodu:</label>
-            <input type="text" id="wd-address" placeholder="Örn: Kaptan123">
+            <label>Alıcı Cüzdan Adresi:</label>
+            <input type="text" id="wd-address" placeholder="Örn: T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb">
 
             <label>Çekilecek Tutar (SUN):</label>
-            <input type="number" id="wd-amount" placeholder="En az 50 SUN">
+            <input type="number" step="0.0000000001" id="wd-amount" placeholder="Örn: 50">
 
-            <button class="btn btn-amber" onclick="withdrawMoney()">Çekim Talebi Gönder</button>
+            <button class="btn btn-amber" onclick="submitWithdraw()">Çekim Talebi Oluştur</button>
         </div>
 
         <div class="card">
-            <h2>İşlem Geçmişi</h2>
+            <h2>Yatırma ve Çekme Geçmişi</h2>
             <div id="history-list"></div>
         </div>
     </div>
 
-    <!-- 4. SEKME: AYLIK GELİR -->
+    <!-- 4. SEKME: AYLIK GELİR (%68) -->
     <div id="tab-income" class="tab-content">
         <div class="card">
-            <h2 style="color:#38bdf8;">📅 Aylık Gelir Özeti</h2>
-            <p class="desc">Ticaret kazancınız ve aylık %10 sabit sanal getiri planınız.</p>
+            <h2 style="color:#38bdf8;">📅 Aylık Gelir Planı (%<span id="lbl-rate-title">68</span>)</h2>
+            <p class="desc">Mevcut cüzdan bakiyenize göre aylık <strong>%<span id="lbl-rate-desc">68</span></strong> simülasyon kâr hesaplaması.</p>
 
-            <div class="stat-box">
-                <span>Ticaret Kârınız:</span>
-                <strong id="inc-profit" style="color:#34d399;">+0.00 SUN</strong>
+            <div class="stat-row">
+                <span>Mevcut Ana Bakiye:</span>
+                <strong id="inc-base" style="font-family:'Courier New',monospace;">0.0000000000 SUN</strong>
             </div>
-            <div class="stat-box">
-                <span>Aylık Sabit Getiri (%10):</span>
-                <strong id="inc-passive" style="color:#38bdf8;">+100.00 SUN</strong>
+            <div class="stat-row">
+                <span>Aylık Kâr Oranı:</span>
+                <strong style="color:#34d399;" id="inc-percent">%68</strong>
             </div>
-            <div class="stat-box">
-                <span>Ay Sonu Tahmini Bakiye:</span>
-                <strong id="inc-total" style="color:#fbbf24;">1,100.00 SUN</strong>
+            <div class="stat-row">
+                <span>Aylık Net Kazanç Tutarı:</span>
+                <strong id="inc-profit" style="color:#38bdf8; font-family:'Courier New',monospace;">+0.0000000000 SUN</strong>
+            </div>
+            <div class="stat-row">
+                <span>Ay Sonu Toplam Bakiye:</span>
+                <strong id="inc-total" style="color:#fbbf24; font-family:'Courier New',monospace;">0.0000000000 SUN</strong>
             </div>
 
-            <button class="btn btn-blue" style="margin-top:10px;" onclick="claimIncome()">🎁 Aylık Geliri Bakiyeye Ekle</button>
+            <button class="btn btn-blue" style="margin-top:10px;" onclick="claimMonthlyProfit()">🎁 Aylık %<span id="lbl-rate-btn">68</span> Kârı Bakiyeye Aktar</button>
         </div>
     </div>
 
-    <!-- 5. SEKME: ADMİN -->
+    <!-- 5. SEKME: ADMİN PANELİ -->
     <div id="tab-admin" class="tab-content">
         <div class="card">
-            <h2 style="color:#c084fc;">⚙️ Admin Kontrol</h2>
-            <p class="desc">Çekim taleplerini onaylayın veya fiyatları güncelleyin.</p>
+            <h2 style="color:#c084fc;">⚙️ Admin Kontrol Merkezi</h2>
+            <p class="desc">USDT/TON cüzdan adreslerini tanımlayın, aylık kâr oranını ayarlayın ve talepleri onaylayın.</p>
 
-            <h3 style="font-size:15px; margin-bottom:10px;">Bekleyen Çekim Talepleri</h3>
-            <div id="admin-requests" style="margin-bottom:20px;"></div>
+            <label>Admin USDT (TRC20) Cüzdan Adresi:</label>
+            <input type="text" id="adm-usdt" placeholder="USDT TRC20 adresinizi buraya yazın">
 
-            <h3 style="font-size:15px; margin-bottom:10px;">Gezegen Fiyatlarını Değiştir</h3>
-            <label>🌍 EARTH Fiyatı:</label>
-            <input type="number" step="0.1" id="adm-EARTH">
-            <label>🌕 MOON Fiyatı:</label>
-            <input type="number" step="1" id="adm-MOON">
-            <label>🔴 MARS Fiyatı:</label>
-            <input type="number" step="1" id="adm-MARS">
+            <label>Admin TON Cüzdan Adresi:</label>
+            <input type="text" id="adm-ton" placeholder="TON cüzdan adresinizi buraya yazın">
 
-            <button class="btn btn-purple" onclick="updatePrices()">Fiyatları Kaydet</button>
+            <label>Aylık Kâr Oranı (%):</label>
+            <input type="number" id="adm-profit-rate" value="68" min="1" max="1000">
+
+            <label>Madencilik Hız Çarpanı (1x, 10x, 100x...):</label>
+            <input type="number" id="adm-multiplier" value="1" min="1" max="100000">
+
+            <button class="btn btn-purple" onclick="saveAdminSettings()">Ayarları Kaydet</button>
+        </div>
+
+        <div class="card">
+            <h2>📋 Bekleyen Yatırma & Çekme Talepleri</h2>
+            <div id="admin-requests"></div>
         </div>
     </div>
 
     <!-- ALT SEKME MENÜSÜ -->
     <div class="bottom-nav">
-        <button class="nav-btn active" id="nav-trade" onclick="switchTab('trade')">
-            <span class="icon">📈</span>
-            <span>Ticaret</span>
+        <button class="nav-btn active" id="nav-mine" onclick="switchTab('mine')">
+            <span class="icon">⛏️</span>
+            <span>Kazım</span>
         </button>
         <button class="nav-btn" id="nav-deposit" onclick="switchTab('deposit')">
             <span class="icon">📥</span>
@@ -376,7 +420,7 @@
         </button>
         <button class="nav-btn" id="nav-income" onclick="switchTab('income')">
             <span class="icon">📅</span>
-            <span>Gelir</span>
+            <span>Gelir %68</span>
         </button>
         <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')">
             <span class="icon">⚙️</span>
@@ -385,212 +429,276 @@
     </div>
 
     <script>
-        let data = JSON.parse(localStorage.getItem('astra_v3')) || {
-            balance: 1000.00,
-            profit: 0.00,
-            selected: 'EARTH',
-            prices: { EARTH: 10.50, MOON: 250.00, MARS: 1420.00 },
-            trades: [],
-            history: [{ type: 'YATIRMA', amount: 1000, info: 'Hoş Geldin Sanal Bonusu', status: 'Tamamlandı' }]
+        const tg = window.Telegram?.WebApp;
+        if (tg) tg.expand();
+
+        // Başlangıç Verileri
+        let state = JSON.parse(localStorage.getItem('astramine_v2')) || {
+            balance: 100.0000000000,
+            unclaimed: 0.0000000010,
+            baseRatePerSec: 0.0000000100,
+            hashrate: 10,
+            multiplier: 1,
+            monthlyProfitRate: 68, // Varsayılan %68 aylık kâr oranı
+            adminUsdt: 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb',
+            adminTon: 'UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF',
+            lastTick: Date.now(),
+            history: [
+                { id: 1, type: 'YATIRMA', method: 'Hoş Geldin Bonusu', amount: 100, info: 'Başlangıç Test Bakiyesi', status: 'Onaylandı' }
+            ]
         };
 
-        function save() {
-            localStorage.setItem('astra_v3', JSON.stringify(data));
-            render();
+        // Çevrimdışı geçen süreyi ekle
+        const now = Date.now();
+        const elapsed = (now - state.lastTick) / 1000;
+        if (elapsed > 1) {
+            state.unclaimed += elapsed * state.baseRatePerSec * state.multiplier;
+        }
+        state.lastTick = now;
+
+        function saveState() {
+            state.lastTick = Date.now();
+            localStorage.setItem('astramine_v2', JSON.stringify(state));
         }
 
-        function switchTab(name) {
+        // Canlı 10 basamaklı sayaç (100ms aralıkla akar)
+        setInterval(() => {
+            const perTick = (state.baseRatePerSec * state.multiplier) / 10;
+            state.unclaimed += perTick;
+            document.getElementById('live-mined').innerText = state.unclaimed.toFixed(10);
+        }, 100);
+
+        setInterval(saveState, 3000);
+
+        // Sekme Geçişi
+        function switchTab(tab) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
 
-            document.getElementById('tab-' + name).classList.add('active');
-            document.getElementById('nav-' + name).classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById('nav-' + tab).classList.add('active');
 
-            if (name === 'admin') {
-                document.getElementById('adm-EARTH').value = data.prices.EARTH;
-                document.getElementById('adm-MOON').value = data.prices.MOON;
-                document.getElementById('adm-MARS').value = data.prices.MARS;
+            if (tab === 'admin') {
+                document.getElementById('adm-usdt').value = state.adminUsdt;
+                document.getElementById('adm-ton').value = state.adminTon;
+                document.getElementById('adm-profit-rate').value = state.monthlyProfitRate;
+                document.getElementById('adm-multiplier').value = state.multiplier;
             }
-            render();
+            if (tab === 'deposit') {
+                updateDepositUI();
+            }
+            renderUI();
         }
 
-        function selectPlanet(planet) {
-            data.selected = planet;
-            document.querySelectorAll('.planet-item').forEach(el => el.classList.remove('selected'));
-            document.getElementById('box-' + planet).classList.add('selected');
+        // Biriken Kazancı Topla
+        function collectMined() {
+            if (state.unclaimed < 0.0000000001) return alert('Toplanacak miktar henüz oluşmadı.');
+            const amt = state.unclaimed;
+            state.balance += amt;
+            state.unclaimed = 0.0000000000;
+            saveState();
+            renderUI();
+            alert(`+${amt.toFixed(10)} SUN cüzdanınıza aktarıldı!`);
         }
 
-        setInterval(() => {
-            ['EARTH', 'MOON', 'MARS'].forEach(p => {
-                const step = p === 'EARTH' ? 0.15 : (p === 'MOON' ? 2.5 : 15);
-                const diff = (Math.random() - 0.48) * step;
-                data.prices[p] = Math.max(1, Number((data.prices[p] + diff).toFixed(2)));
-            });
-            render();
-        }, 2500);
-
-        function openTrade(dir) {
-            const amt = parseFloat(document.getElementById('trade-amount').value);
-            if (isNaN(amt) || amt <= 0) return alert('Geçerli bir tutar yazın.');
-            if (amt > data.balance) return alert('Bakiyeniz yetersiz! Yatırma sekmesinden ücretsiz bakiye ekleyebilirsiniz.');
-
-            data.balance -= amt;
-            data.trades.push({
-                id: Date.now(),
-                planet: data.selected,
-                dir: dir,
-                amt: amt,
-                entry: data.prices[data.selected]
-            });
-            save();
+        function boostClick() {
+            state.unclaimed += 0.0000000500 * state.multiplier;
+            document.getElementById('live-mined').innerText = state.unclaimed.toFixed(10);
         }
 
-        function closeTrade(id) {
-            const idx = data.trades.findIndex(t => t.id === id);
-            if (idx === -1) return;
+        // Yatırma Seçeneği Değişince Cüzdan Adresini Güncelle
+        function updateDepositUI() {
+            const method = document.getElementById('dep-method').value;
+            const addrBox = document.getElementById('dep-address-section');
+            const txBox = document.getElementById('dep-txid-box');
+            const label = document.getElementById('dep-net-label');
+            const code = document.getElementById('dep-admin-wallet');
 
-            const t = data.trades[idx];
-            const cur = data.prices[t.planet];
-            const ratio = (cur - t.entry) / t.entry;
-            const mult = t.dir === 'YÜKSELİR' ? 10 : -10;
-            const pnl = t.amt * ratio * mult;
-            const ret = Math.max(0, t.amt + pnl);
-
-            data.balance += ret;
-            data.profit += pnl;
-            data.trades.splice(idx, 1);
-            save();
+            if (method === 'FREE_TEST') {
+                addrBox.style.display = 'none';
+                txBox.style.display = 'none';
+            } else {
+                addrBox.style.display = 'block';
+                txBox.style.display = 'block';
+                if (method === 'USDT_TRC20') {
+                    label.innerText = 'Admin USDT (TRC20) Cüzdan Adresi:';
+                    code.innerText = state.adminUsdt || 'Admin henüz USDT adresi girmedi';
+                } else {
+                    label.innerText = 'Admin TON Cüzdan Adresi:';
+                    code.innerText = state.adminTon || 'Admin henüz TON adresi girmedi';
+                }
+            }
         }
 
-        function depositMoney(amt) {
-            data.balance += amt;
-            data.history.unshift({ type: 'YATIRMA', amount: amt, info: 'Ücretsiz Sanal Yükleme', status: 'Tamamlandı' });
-            save();
-            alert('+' + amt + ' SUN hesabınıza eklendi!');
+        function copyAdminAddress() {
+            const text = document.getElementById('dep-admin-wallet').innerText;
+            navigator.clipboard?.writeText(text);
+            alert('Cüzdan adresi kopyalandı: ' + text);
         }
 
-        function depositCustom() {
-            const val = parseFloat(document.getElementById('custom-deposit').value);
-            if (isNaN(val) || val <= 0) return alert('Geçerli bir sayı girin.');
-            document.getElementById('custom-deposit').value = '';
-            depositMoney(val);
+        // Yatırma İşlemi Gönderme
+        function submitDeposit() {
+            const method = document.getElementById('dep-method').value;
+            const amt = parseFloat(document.getElementById('dep-amount').value);
+            const note = document.getElementById('dep-note').value.trim();
+
+            if (isNaN(amt) || amt <= 0) return alert('Lütfen geçerli bir tutar girin.');
+
+            if (method === 'FREE_TEST') {
+                state.balance += amt;
+                state.history.unshift({
+                    id: Date.now(),
+                    type: 'YATIRMA',
+                    method: 'Ücretsiz Test Yüklemesi',
+                    amount: amt,
+                    info: 'Anında onaylandı',
+                    status: 'Onaylandı'
+                });
+                document.getElementById('dep-amount').value = '';
+                saveState();
+                renderUI();
+                alert(`+${amt} SUN test bakiyesi anında hesabınıza eklendi!`);
+            } else {
+                const methodName = method === 'USDT_TRC20' ? 'USDT (TRC20)' : 'TON Cüzdan';
+                state.history.unshift({
+                    id: Date.now(),
+                    type: 'YATIRMA',
+                    method: methodName,
+                    amount: amt,
+                    info: note ? `Not: ${note}` : 'Onay bekleniyor',
+                    status: 'Onay Bekliyor'
+                });
+                document.getElementById('dep-amount').value = '';
+                document.getElementById('dep-note').value = '';
+                saveState();
+                renderUI();
+                alert('Yatırım bildiriminiz oluşturuldu! Admin sekmesinden onaylayabilirsiniz.');
+            }
         }
 
-        function withdrawMoney() {
+        // Çekim Talebi Oluşturma
+        function submitWithdraw() {
             const method = document.getElementById('wd-method').value;
             const addr = document.getElementById('wd-address').value.trim();
             const amt = parseFloat(document.getElementById('wd-amount').value);
 
-            if (!addr) return alert('Lütfen alıcı adı veya test kodu yazın.');
-            if (isNaN(amt) || amt < 50) return alert('En az 50 SUN çekebilirsiniz.');
-            if (amt > data.balance) return alert('Bakiyeniz yetersiz.');
+            if (!addr) return alert('Lütfen alıcı cüzdan adresini yazın.');
+            if (isNaN(amt) || amt <= 0) return alert('Lütfen geçerli bir çekim tutarı girin.');
+            if (amt > state.balance) return alert('Cüzdan bakiyeniz yetersiz.');
 
-            data.balance -= amt;
-            data.history.unshift({
+            state.balance -= amt;
+            state.history.unshift({
                 id: Date.now(),
                 type: 'ÇEKME',
+                method: method,
                 amount: amt,
-                info: method + ' (' + addr + ')',
+                info: `Adres: ${addr}`,
                 status: 'Onay Bekliyor'
             });
+
             document.getElementById('wd-amount').value = '';
-            save();
-            alert('Talebiniz oluşturuldu! Admin sekmesinden onaylayabilirsiniz.');
+            saveState();
+            renderUI();
+            alert('Çekim talebiniz alındı! Admin sekmesinden onaylayabilirsiniz.');
         }
 
-        function claimIncome() {
-            const bonus = Number((data.balance * 0.10).toFixed(2));
-            if (bonus <= 0) return alert('Bakiyenizde SUN bulunmalıdır.');
-            data.balance += bonus;
-            data.profit += bonus;
-            data.history.unshift({ type: 'GELİR', amount: bonus, info: 'Aylık %10 Simülasyon Bonusu', status: 'Aktarıldı' });
-            save();
-            alert('Aylık +' + bonus + ' SUN geliriniz bakiyenize eklendi!');
+        // Aylık %68 Kârı Topla
+        function claimMonthlyProfit() {
+            if (state.balance <= 0) return alert('Kâr hesaplanması için cüzdanınızda bakiye bulunmalıdır.');
+            const profit = state.balance * (state.monthlyProfitRate / 100);
+            state.balance += profit;
+            state.history.unshift({
+                id: Date.now(),
+                type: 'AYLIK KÂR',
+                method: `%${state.monthlyProfitRate} Aylık Getiri`,
+                amount: profit,
+                info: 'Aylık simülasyon kazancı aktarıldı',
+                status: 'Onaylandı'
+            });
+            saveState();
+            renderUI();
+            alert(`Tebrikler! %${state.monthlyProfitRate} oranından +${profit.toFixed(4)} SUN aylık kazancınız bakiyenize eklendi!`);
         }
 
-        function handleAdmin(id, ok) {
-            const item = data.history.find(h => h.id === id);
+        // Admin Ayarlarını Kaydet
+        function saveAdminSettings() {
+            state.adminUsdt = document.getElementById('adm-usdt').value.trim();
+            state.adminTon = document.getElementById('adm-ton').value.trim();
+            state.monthlyProfitRate = parseFloat(document.getElementById('adm-profit-rate').value) || 68;
+            state.multiplier = parseFloat(document.getElementById('adm-multiplier').value) || 1;
+            saveState();
+            renderUI();
+            alert('Admin ayarları (USDT adresi, %' + state.monthlyProfitRate + ' kâr oranı ve hız) güncellendi!');
+        }
+
+        // Admin Talep Onay/Red
+        function handleRequest(id, approve) {
+            const item = state.history.find(h => h.id === id);
             if (!item) return;
-            if (ok) {
+
+            if (approve) {
                 item.status = 'Onaylandı';
+                if (item.type === 'YATIRMA') {
+                    state.balance += item.amount;
+                }
             } else {
-                item.status = 'Reddedildi (İade Edildi)';
-                data.balance += item.amount;
+                item.status = 'Reddedildi';
+                if (item.type === 'ÇEKME') {
+                    state.balance += item.amount; // Çekim reddedilirse bakiyeyi iade et
+                }
             }
-            save();
+            saveState();
+            renderUI();
         }
 
-        function updatePrices() {
-            data.prices.EARTH = parseFloat(document.getElementById('adm-EARTH').value) || data.prices.EARTH;
-            data.prices.MOON = parseFloat(document.getElementById('adm-MOON').value) || data.prices.MOON;
-            data.prices.MARS = parseFloat(document.getElementById('adm-MARS').value) || data.prices.MARS;
-            save();
-            alert('Fiyatlar güncellendi!');
-        }
+        // Arayüzü Güncelle
+        function renderUI() {
+            document.getElementById('header-balance').innerText = state.balance.toFixed(10) + ' SUN';
+            document.getElementById('live-mined').innerText = state.unclaimed.toFixed(10);
+            document.getElementById('display-hashrate').innerText = (state.hashrate * state.multiplier) + ' MH/s';
+            document.getElementById('display-rate').innerText = (state.baseRatePerSec * state.multiplier).toFixed(10) + ' /sn';
 
-        function render() {
-            document.getElementById('header-balance').innerText = data.balance.toFixed(2) + ' SUN';
-            document.getElementById('price-EARTH').innerText = data.prices.EARTH.toFixed(2);
-            document.getElementById('price-MOON').innerText = data.prices.MOON.toFixed(2);
-            document.getElementById('price-MARS').innerText = data.prices.MARS.toFixed(2);
+            // Aylık Gelir Sekmesi Güncelleme
+            const rate = state.monthlyProfitRate;
+            const profitAmt = state.balance * (rate / 100);
+            document.getElementById('lbl-rate-title').innerText = rate;
+            document.getElementById('lbl-rate-desc').innerText = rate;
+            document.getElementById('lbl-rate-btn').innerText = rate;
+            document.getElementById('inc-base').innerText = state.balance.toFixed(6) + ' SUN';
+            document.getElementById('inc-percent').innerText = '%' + rate;
+            document.getElementById('inc-profit').innerText = '+' + profitAmt.toFixed(6) + ' SUN';
+            document.getElementById('inc-total').innerText = (state.balance + profitAmt).toFixed(6) + ' SUN';
 
-            const passive = data.balance * 0.10;
-            document.getElementById('inc-profit').innerText = (data.profit >= 0 ? '+' : '') + data.profit.toFixed(2) + ' SUN';
-            document.getElementById('inc-passive').innerText = '+' + passive.toFixed(2) + ' SUN';
-            document.getElementById('inc-total').innerText = (data.balance + passive).toFixed(2) + ' SUN';
-
-            const tradesEl = document.getElementById('open-trades-list');
-            if (data.trades.length === 0) {
-                tradesEl.innerHTML = '<p class="desc" style="margin:0;">Açık işleminiz bulunmuyor.</p>';
-            } else {
-                tradesEl.innerHTML = data.trades.map(t => {
-                    const cur = data.prices[t.planet];
-                    const ratio = (cur - t.entry) / t.entry;
-                    const mult = t.dir === 'YÜKSELİR' ? 10 : -10;
-                    const pnl = t.amt * ratio * mult;
-                    const col = pnl >= 0 ? '#34d399' : '#fb7185';
-                    return `
-                        <div class="list-item">
-                            <div>
-                                <strong>${t.planet} (${t.dir})</strong>
-                                <div style="font-size:12px; color:#94a3b8;">Tutar: ${t.amt} SUN</div>
-                            </div>
-                            <div style="text-align:right;">
-                                <div style="font-weight:bold; color:${col}; margin-bottom:4px;">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} SUN</div>
-                                <button onclick="closeTrade(${t.id})" style="background:#f59e0b; color:#000; border:none; padding:6px 10px; border-radius:8px; font-weight:bold; font-size:12px;">Kapat</button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            document.getElementById('history-list').innerHTML = data.history.map(h => `
+            // İşlem Geçmişi
+            const histEl = document.getElementById('history-list');
+            histEl.innerHTML = state.history.map(h => `
                 <div class="list-item">
                     <div>
-                        <strong style="color:${h.type === 'ÇEKME' ? '#fbbf24' : '#34d399'};">${h.type}</strong>
-                        <div style="font-size:12px; color:#94a3b8;">${h.info}</div>
-                        <div style="font-size:11px; color:#cbd5e1;">Durum: ${h.status}</div>
+                        <strong style="color:${h.type === 'ÇEKME' ? '#fbbf24' : '#34d399'};">${h.type} (${h.method})</strong>
+                        <div style="font-size:11px; color:#94a3b8;">${h.info}</div>
+                        <div style="font-size:10px; color:#cbd5e1;">Durum: <strong>${h.status}</strong></div>
                     </div>
-                    <strong>${h.type === 'ÇEKME' ? '-' : '+'}${h.amount} SUN</strong>
+                    <strong style="font-family:'Courier New',monospace;">${h.type === 'ÇEKME' ? '-' : '+'}${Number(h.amount).toFixed(4)}</strong>
                 </div>
             `).join('');
 
-            const reqs = data.history.filter(h => h.type === 'ÇEKME');
+            // Admin Onay Listesi (Hem Yatırma Hem Çekme Talepleri)
             const admEl = document.getElementById('admin-requests');
-            if (reqs.length === 0) {
-                admEl.innerHTML = '<p class="desc">Bekleyen çekim talebi yok.</p>';
+            const pendingList = state.history.filter(h => h.type === 'YATIRMA' || h.type === 'ÇEKME');
+            if (pendingList.length === 0) {
+                admEl.innerHTML = '<p class="desc">Henüz işlem talebi bulunmuyor.</p>';
             } else {
-                admEl.innerHTML = reqs.map(r => `
-                    <div class="list-item" style="flex-direction:column; align-items:flex-start; gap:8px;">
+                admEl.innerHTML = pendingList.map(r => `
+                    <div class="list-item" style="flex-direction:column; align-items:flex-start; gap:6px;">
                         <div style="width:100%; display:flex; justify-content:space-between;">
-                            <strong style="color:#fbbf24;">${r.amount} SUN</strong>
-                            <span style="font-size:12px; color:#94a3b8;">${r.status}</span>
+                            <strong style="color:${r.type === 'YATIRMA' ? '#34d399' : '#fbbf24'};">${r.type}: ${Number(r.amount).toFixed(4)} SUN</strong>
+                            <span style="font-size:11px; color:#94a3b8;">${r.status}</span>
                         </div>
-                        <div style="font-size:12px; color:#cbd5e1;">${r.info}</div>
+                        <div style="font-size:11px; color:#cbd5e1;">Yöntem: ${r.method} | ${r.info}</div>
                         ${r.status === 'Onay Bekliyor' ? `
-                            <div style="display:flex; gap:8px; width:100%;">
-                                <button onclick="handleAdmin(${r.id}, true)" style="flex:1; background:#10b981; color:#000; border:none; padding:8px; border-radius:8px; font-weight:bold;">Onayla</button>
-                                <button onclick="handleAdmin(${r.id}, false)" style="flex:1; background:#f43f5e; color:#fff; border:none; padding:8px; border-radius:8px; font-weight:bold;">Reddet</button>
+                            <div style="display:flex; gap:8px; width:100%; margin-top:4px;">
+                                <button onclick="handleRequest(${r.id}, true)" style="flex:1; background:#10b981; color:#000; border:none; padding:8px; border-radius:8px; font-weight:bold;">Onayla</button>
+                                <button onclick="handleRequest(${r.id}, false)" style="flex:1; background:#f43f5e; color:#fff; border:none; padding:8px; border-radius:8px; font-weight:bold;">Reddet</button>
                             </div>
                         ` : ''}
                     </div>
@@ -598,7 +706,8 @@
             }
         }
 
-        render();
+        updateDepositUI();
+        renderUI();
     </script>
 </body>
 </html>
