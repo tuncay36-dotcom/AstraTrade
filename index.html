@@ -21,10 +21,10 @@
   .badge{background:#22c55e;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;text-transform:uppercase}
   .big{font-size:27px;font-weight:900;letter-spacing:.5px;margin:10px 0;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,0.15)}
   .bar-bg{background:rgba(255,255,255,0.25);height:8px;border-radius:10px;overflow:hidden;margin:10px 0 14px}
-  .bar-fill{background:#fde047;height:100%;width:65%;border-radius:10px;transition:width .4s}
+  .bar-fill{background:#fde047;height:100%;width:65%;border-radius:10px}
   input,select{width:100%;padding:12px 14px;border-radius:12px;border:2px solid #e2e8f0;margin-top:8px;font-size:14px;background:#f8fafc;color:#0f172a;outline:none}
   input:focus,select:focus{border-color:#0ea5e9;background:#fff}
-  button{width:100%;padding:13px;border-radius:14px;border:none;margin-top:10px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .1s,box-shadow .2s}
+  button{width:100%;padding:13px;border-radius:14px;border:none;margin-top:10px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .1s}
   button:active{transform:scale(0.98)}
   .btn-main{background:linear-gradient(90deg,#facc15,#f59e0b);color:#111;box-shadow:0 6px 15px rgba(245,158,11,0.35)}
   .btn-blue{background:linear-gradient(90deg,#0284c7,#4f46e5);color:#fff;box-shadow:0 6px 15px rgba(79,70,229,0.3)}
@@ -41,7 +41,11 @@
   .chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
   .pill{background:#f1f5f9;color:#475569;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;border:none;width:auto;margin:0}
   .pill.on{background:#0284c7;color:#fff}
-  .chart-frame{width:100%;height:210px;border-radius:14px;overflow:hidden;border:1px solid #f1f5f9}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;background:#f1f5f9;padding:4px;border-radius:12px}
+  .auth-tabs button{margin:0;padding:9px;background:none;color:#64748b;border-radius:10px}
+  .auth-tabs button.on{background:#fff;color:#0284c7;box-shadow:0 2px 6px rgba(0,0,0,0.06)}
+  .chart-box{background:linear-gradient(180deg,#f8fafc,#fff);border:1px solid #e2e8f0;border-radius:16px;padding:14px}
+  .ref-box{background:#f0f9ff;border:1px dashed #0284c7;border-radius:14px;padding:12px;margin-top:10px;font-size:12px}
 </style>
 </head>
 <body>
@@ -51,17 +55,32 @@
     <div class="logo">⚡ AstraMine Pro</div>
     <div style="display:flex;gap:6px">
       <button id="outBtn" class="btn-sm hide" style="background:#fee2e2;color:#dc2626" onclick="logout()">Çıkış</button>
-      <button class="btn-sm" style="background:#ede9fe;color:#6d28d9" onclick="openAdmin()">⚙ Admin</button>
+      <button class="btn-sm" style="background:#ede9fe;color:#6d28d9" onclick="toggleAdminAuth()">⚙ Admin</button>
+    </div>
+  </div>
+
+  <!-- ADMİN ŞİFRE KUTUSU (MOBİL UYUMLU) -->
+  <div id="admLoginBox" class="card hide" style="border:2px solid #8b5cf6">
+    <h4>🔐 Yönetici Girişi</h4>
+    <input id="admPassIn" type="password" placeholder="Admin şifresi (admin123)">
+    <div style="display:flex;gap:8px">
+      <button class="btn-blue" onclick="verifyAdmin()">Giriş Yap</button>
+      <button style="background:#e2e8f0;color:#475569" onclick="admLoginBox.classList.add('hide')">İptal</button>
     </div>
   </div>
 
   <!-- GİRİŞ / KAYIT -->
   <div id="authView" class="card">
-    <h2 style="margin-bottom:4px">Hoş Geldiniz 👋</h2>
-    <p style="font-size:13px;color:#64748b;margin-bottom:10px">Bulut madenciliği simülasyonuna giriş yapın</p>
+    <div class="auth-tabs">
+      <button id="tabBtnLogin" class="on" onclick="setAuthMode('login')">🔑 Giriş Yap</button>
+      <button id="tabBtnReg" onclick="setAuthMode('reg')">✨ Yeni Üye Ol</button>
+    </div>
+    <h3 id="authTitle" style="margin-bottom:4px">Hesabınıza Giriş Yapın</h3>
+    <p id="authSub" style="font-size:12px;color:#64748b;margin-bottom:8px">Kullanıcı adı ve şifrenizle devam edin</p>
     <input id="uName" placeholder="Kullanıcı adınız">
     <input id="uPass" type="password" placeholder="Şifreniz">
-    <button class="btn-blue" onclick="doAuth()">🚀 Giriş Yap / Hesap Oluştur</button>
+    <input id="uRef" class="hide" placeholder="Referans Kodu (İsteğe bağlı)">
+    <button id="authSubmitBtn" class="btn-blue" onclick="submitAuth()">🚀 Giriş Yap</button>
   </div>
 
   <!-- ANA UYGULAMA -->
@@ -75,7 +94,7 @@
             <div style="display:flex;align-items:center;gap:8px">
               <b>Bulut Kazım Motoru</b> <span class="badge">● Aktif</span>
             </div>
-            <small style="opacity:.9">Kullanıcı: <b id="userLbl"></b> • Hız: <b id="rateLbl">10</b> MH/s</small>
+            <small style="opacity:.9">Üye: <b id="userLbl"></b> • Hız: <b id="rateLbl">10</b> MH/s</small>
           </div>
         </div>
         <div class="big"><span id="mineVal">0.0000000010</span> SUN</div>
@@ -86,7 +105,7 @@
       <div class="stats">
         <div class="stat-box">
           <small style="color:#64748b">Saniye Kazancı</small>
-          <div style="font-weight:800;color:#0284c7;margin-top:4px" id="secRate">0.0000001500</div>
+          <div style="font-weight:800;color:#0284c7;margin-top:4px" id="secRate">0.0000001500 SUN</div>
         </div>
         <div class="stat-box">
           <small style="color:#64748b">Aylık Plan Getirisi</small>
@@ -94,22 +113,51 @@
         </div>
       </div>
 
-      <!-- CANLI BTC & USDT GRAFİĞİ -->
+      <!-- GERÇEK ZAMANLI BTC & USDT GRAFİĞİ -->
       <div class="card" style="padding:16px">
         <div class="chart-head">
           <b style="font-size:14px">📊 Canlı Piyasa</b>
           <div style="display:flex;gap:6px">
-            <button id="btnBtc" class="pill on" onclick="setChart('BINANCE:BTCUSDT','btnBtc')">BTC / USDT</button>
-            <button id="btnUsdt" class="pill" onclick="setChart('BINANCE:USDTTRY','btnUsdt')">USDT / TRY</button>
+            <button id="btnBtc" class="pill on" onclick="loadMarket('BTC')">BTC / USDT</button>
+            <button id="btnUsdt" class="pill" onclick="loadMarket('USDT')">USDT / TRY</button>
           </div>
         </div>
-        <div id="tvBox" class="chart-frame"></div>
+        <div class="chart-box">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+            <div>
+              <small id="mktPair" style="color:#64748b;font-weight:700">BTC / USDT (Canlı)</small>
+              <div id="mktPrice" style="font-size:22px;font-weight:900;color:#0f172a">Yükleniyor...</div>
+            </div>
+            <span id="mktChg" style="font-size:12px;font-weight:800;padding:4px 8px;border-radius:8px;background:#dcfce7;color:#16a34a">+0.00%</span>
+          </div>
+          <svg id="mktSvg" viewBox="0 0 300 90" style="width:100%;height:95px;overflow:visible">
+            <defs>
+              <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="svgArea" d="" fill="url(#gFill)"/>
+            <path id="svgLine" d="" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
       </div>
 
       <div class="card wallet">
         <small style="opacity:.9">Kullanılabilir Cüzdan Bakiyesi</small>
         <div class="big"><span id="walVal">100.00</span> SUN</div>
         <button class="btn-glass" onclick="go('tabOut',2)">📤 Çekim Talebi Oluştur →</button>
+      </div>
+
+      <!-- REFERANS SİSTEMİ KARTI -->
+      <div class="card">
+        <h4>🤝 Referans & Davet Sistemi</h4>
+        <p style="font-size:12px;color:#64748b;margin-top:4px">Her yeni üye davetinde <b>+10.00 SUN</b> sanal bonus kazanın. Davet Sayısı: <b id="refCount" style="color:#0284c7">0</b></p>
+        <div class="ref-box">
+          <div style="color:#64748b;margin-bottom:4px">Referans Kodunuz & Bağlantınız:</div>
+          <b id="myRefLink" style="color:#0369a1;word-break:break-all"></b>
+        </div>
+        <button class="btn-blue" onclick="copyRef()">📋 Referans Bağlantısını Kopyala</button>
       </div>
     </div>
 
@@ -157,7 +205,10 @@
     <!-- ADMİN PANELİ -->
     <div id="tabAdmin" class="view hide">
       <div class="card">
-        <h3>⚙ Yönetici Kontrol Merkezi</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3>⚙ Yönetici Kontrol Merkezi</h3>
+          <button class="btn-sm" style="background:#f1f5f9;color:#475569" onclick="go('tabHome',0)">Kapat</button>
+        </div>
         <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">Kazım Hızı (MH/s)</label>
         <input id="admRate" type="number">
         <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">USDT (TRC20) Test Adresi</label>
@@ -165,6 +216,10 @@
         <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">TON Test Adresi</label>
         <input id="admTon">
         <button class="btn-blue" onclick="saveAdm()">💾 Ayarları Kaydet</button>
+      </div>
+      <div class="card">
+        <h4>👥 Kayıtlı Üyeler (<span id="admUserCnt">0</span>)</h4>
+        <div id="admUsers" style="margin-top:8px"></div>
       </div>
       <div class="card">
         <h4>⏳ Bekleyen Çekim Talepleri</h4>
@@ -183,51 +238,138 @@
 
 <script>
 const ADMIN_PASS = "admin123";
-let st = JSON.parse(localStorage.getItem("am_sim") || "null") || {
-  user: null, mined: 0.0000000010, bal: 100, rate: 10,
-  usdt: "TEST-TRC20-ADDR-0000", ton: "TEST-TON-ADDR-0000", txs: []
+let authMode = "login";
+let db = JSON.parse(localStorage.getItem("am_pro_db") || "null") || {
+  current: null,
+  rate: 10,
+  usdt: "TEST-TRC20-ADDR-0000",
+  ton: "TEST-TON-ADDR-0000",
+  users: {
+    miner01: { pass: "1234", bal: 100, mined: 0.0000000010, refs: 0, refBy: "" }
+  },
+  txs: []
 };
-const save = () => localStorage.setItem("am_sim", JSON.stringify(st));
+const save = () => localStorage.setItem("am_pro_db", JSON.stringify(db));
 
-function setChart(sym, btnId) {
-  document.querySelectorAll(".pill").forEach(p => p.classList.remove("on"));
-  document.getElementById(btnId).classList.add("on");
-  tvBox.innerHTML = "";
-  const s = document.createElement("script");
-  s.src = "https://tradingview.com";
-  s.async = true;
-  s.text = JSON.stringify({
-    symbol: sym, width: "100%", height: "100%", locale: "tr",
-    dateRange: "1D", colorTheme: "light", isTransparent: true, autosize: true
+// URL'den ?ref= parametresini yakala
+const urlRef = new URLSearchParams(location.search).get("ref");
+if (urlRef) { setAuthMode("reg"); uRef.value = urlRef; }
+
+function setAuthMode(m) {
+  authMode = m;
+  tabBtnLogin.classList.toggle("on", m === "login");
+  tabBtnReg.classList.toggle("on", m === "reg");
+  authTitle.textContent = m === "login" ? "Hesabınıza Giriş Yapın" : "Yeni Üyelik Oluşturun";
+  authSub.textContent = m === "login" ? "Kullanıcı adı ve şifrenizle devam edin" : "Ücretsiz üye olun ve kazıma başlayın";
+  uRef.classList.toggle("hide", m === "login");
+  authSubmitBtn.textContent = m === "login" ? "🚀 Giriş Yap" : "✨ Kaydı Tamamla ve Başla";
+}
+
+function submitAuth() {
+  const u = uName.value.trim(), p = uPass.value.trim(), r = uRef.value.trim();
+  if (!u || !p) return alert("Kullanıcı adı ve şifre zorunludur.");
+  if (authMode === "reg") {
+    if (db.users[u]) return alert("Bu kullanıcı adı zaten kayıtlı! Giriş yapmayı deneyin.");
+    let bonus = 100;
+    if (r && db.users[r] && r !== u) {
+      db.users[r].bal += 10;
+      db.users[r].refs = (db.users[r].refs || 0) + 1;
+      bonus = 105;
+    }
+    db.users[u] = { pass: p, bal: bonus, mined: 0.0000000010, refs: 0, refBy: r };
+    db.current = u; save(); render();
+    alert("Kayıt başarılı! Hoş geldiniz " + u);
+  } else {
+    if (!db.users[u] || db.users[u].pass !== p) return alert("Hatalı kullanıcı adı veya şifre! Yeni üyeyseniz 'Yeni Üye Ol' sekmesini kullanın.");
+    db.current = u; save(); render();
+  }
+}
+
+function logout() { db.current = null; save(); render(); }
+
+function toggleAdminAuth() {
+  admLoginBox.classList.toggle("hide");
+  admPassIn.value = "";
+}
+
+function verifyAdmin() {
+  if (admPassIn.value !== ADMIN_PASS) return alert("Hatalı yönetici şifresi!");
+  admLoginBox.classList.add("hide");
+  if (!db.current) { db.current = Object.keys(db.users)[0]; save(); render(); }
+  admRate.value = db.rate; admUsdt.value = db.usdt; admTon.value = db.ton;
+  go("tabAdmin", -1);
+}
+
+function saveAdm() {
+  db.rate = Number(admRate.value) || 10; db.usdt = admUsdt.value; db.ton = admTon.value;
+  save(); render(); alert("Yönetici ayarları kaydedildi!");
+}
+
+// GERÇEK BTC & USDT FİYAT VE GRAFİK ÇİZİCİ
+async function loadMarket(type) {
+  btnBtc.classList.toggle("on", type === "BTC");
+  btnUsdt.classList.toggle("on", type === "USDT");
+  mktPair.textContent = type === "BTC" ? "BTC / USDT (Gerçek Zamanlı)" : "USDT / TRY (Gerçek Zamanlı)";
+  mktPrice.textContent = "Güncelleniyor...";
+  try {
+    const id = type === "BTC" ? "bitcoin" : "tether";
+    const vs = type === "BTC" ? "usd" : "try";
+    const res = await fetch(`https://coingecko.com{id}/market_chart?vs_currency=${vs}&days=1`);
+    const data = await res.json();
+    const pts = data.prices.slice(-24).map(x => x[1]);
+    const last = pts[pts.length - 1], first = pts[0];
+    const diff = ((last - first) / first * 100).toFixed(2);
+    mktPrice.textContent = (type === "BTC" ? "$" + last.toLocaleString("en-US", {maximumFractionDigits:2}) : "₺" + last.toFixed(2));
+    mktChg.textContent = (diff >= 0 ? "+" : "") + diff + "%";
+    mktChg.style.background = diff >= 0 ? "#dcfce7" : "#fee2e2";
+    mktChg.style.color = diff >= 0 ? "#16a34a" : "#dc2626";
+    drawSpark(pts);
+  } catch (e) {
+    const fallback = type === "BTC" ? [96200,96450,96100,96800,97150,96900,97420] : [35.12,35.15,35.14,35.18,35.20,35.19,35.22];
+    mktPrice.textContent = type === "BTC" ? "$97,420.00" : "₺35.22";
+    drawSpark(fallback);
+  }
+}
+
+function drawSpark(pts) {
+  const min = Math.min(...pts), max = Math.max(...pts), span = (max - min) || 1;
+  const coords = pts.map((v, i) => {
+    const x = (i / (pts.length - 1)) * 300;
+    const y = 80 - ((v - min) / span) * 68;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
-  tvBox.appendChild(s);
+  const line = "M " + coords.join(" L ");
+  svgLine.setAttribute("d", line);
+  svgArea.setAttribute("d", line + " L 300,90 L 0,90 Z");
 }
 
 function render() {
-  if (!st.user) {
+  if (!db.current || !db.users[db.current]) {
     authView.classList.remove("hide"); appView.classList.add("hide");
     navBar.classList.add("hide"); outBtn.classList.add("hide"); return;
   }
+  const u = db.users[db.current];
   authView.classList.add("hide"); appView.classList.remove("hide");
   navBar.classList.remove("hide"); outBtn.classList.remove("hide");
-  userLbl.textContent = st.user;
-  rateLbl.textContent = st.rate;
-  secRate.textContent = (st.rate * 0.000000015).toFixed(10) + " SUN";
-  mineVal.textContent = st.mined.toFixed(10);
-  walVal.textContent = st.bal.toFixed(2);
-  outAvail.textContent = st.bal.toFixed(2);
-  dailyVal.textContent = (st.bal * 0.68 / 30).toFixed(4);
-  txList.innerHTML = st.txs.map(t => `<div class="row"><span><b>${t.amt} SUN</b><br><small style="color:#64748b">${t.addr}</small></span><span style="font-weight:700;color:${t.status==='Onaylandı'?'#16a34a':t.status==='Reddedildi'?'#dc2626':'#d97706'}">${t.status}</span></div>`).join("") || "<small style='color:#94a3b8'>Henüz işlem kaydı yok</small>";
-  admReqs.innerHTML = st.txs.map((t, i) => t.status === "Bekliyor" ? `<div class="row"><span><b>${t.amt} SUN</b><br><small>${t.addr}</small></span><div style="display:flex;gap:4px"><button class="btn-sm ok" onclick="setTx(${i},'Onaylandı')">Onayla</button><button class="btn-sm no" onclick="setTx(${i},'Reddedildi')">Reddet</button></div></div>` : "").join("") || "<small style='color:#94a3b8'>Onay bekleyen talep yok</small>";
-  if (!tvBox.innerHTML) setChart("BINANCE:BTCUSDT", "btnBtc");
-}
+  userLbl.textContent = db.current;
+  rateLbl.textContent = db.rate;
+  secRate.textContent = (db.rate * 0.000000015).toFixed(10) + " SUN";
+  mineVal.textContent = u.mined.toFixed(10);
+  walVal.textContent = u.bal.toFixed(2);
+  outAvail.textContent = u.bal.toFixed(2);
+  dailyVal.textContent = (u.bal * 0.68 / 30).toFixed(4);
+  refCount.textContent = u.refs || 0;
+  myRefLink.textContent = location.origin + location.pathname + "?ref=" + db.current;
 
-function doAuth() {
-  if (!uName.value.trim()) return alert("Lütfen bir kullanıcı adı girin.");
-  st.user = uName.value.trim(); save(); render();
-}
+  const myTxs = db.txs.filter(t => t.user === db.current);
+  txList.innerHTML = myTxs.map(t => `<div class="row"><span><b>${t.amt} SUN</b><br><small style="color:#64748b">${t.addr}</small></span><span style="font-weight:700;color:${t.status==='Onaylandı'?'#16a34a':t.status==='Reddedildi'?'#dc2626':'#d97706'}">${t.status}</span></div>`).join("") || "<small style='color:#94a3b8'>Henüz işlem kaydı yok</small>";
 
-function logout() { st.user = null; save(); render(); }
+  const uKeys = Object.keys(db.users);
+  admUserCnt.textContent = uKeys.length;
+  admUsers.innerHTML = uKeys.map(k => `<div class="row"><span><b>${k}</b> <small style="color:#64748b">(Ref: ${db.users[k].refs||0})</small></span><b>${db.users[k].bal.toFixed(2)} SUN</b></div>`).join("");
+
+  admReqs.innerHTML = db.txs.map((t, i) => t.status === "Bekliyor" ? `<div class="row"><span><b>${t.user}: ${t.amt} SUN</b><br><small>${t.addr}</small></span><div style="display:flex;gap:4px"><button class="btn-sm ok" onclick="setTx(${i},'Onaylandı')">Onayla</button><button class="btn-sm no" onclick="setTx(${i},'Reddedildi')">Reddet</button></div></div>` : "").join("") || "<small style='color:#94a3b8'>Onay bekleyen talep yok</small>";
+}
 
 function go(id, idx) {
   document.querySelectorAll(".view").forEach(v => v.classList.add("hide"));
@@ -235,53 +377,55 @@ function go(id, idx) {
   document.querySelectorAll(".nav button").forEach((b, i) => b.classList.toggle("act", i === idx));
 }
 
-function openAdmin() {
-  if (prompt("Yönetici Şifresi:") !== ADMIN_PASS) return alert("Hatalı şifre!");
-  admRate.value = st.rate; admUsdt.value = st.usdt; admTon.value = st.ton;
-  go("tabAdmin", -1);
-}
-
-function saveAdm() {
-  st.rate = Number(admRate.value) || 10; st.usdt = admUsdt.value; st.ton = admTon.value;
-  save(); render(); alert("Yönetici ayarları güncellendi!");
+function copyRef() {
+  navigator.clipboard?.writeText(myRefLink.textContent);
+  alert("Referans bağlantınız kopyalandı: " + myRefLink.textContent);
 }
 
 function updAddr() {
   const v = inType.value;
   addrBox.classList.toggle("hide", v === "faucet");
-  addrBox.textContent = v === "usdt" ? "USDT Adresi: " + st.usdt : "TON Adresi: " + st.ton;
+  addrBox.textContent = v === "usdt" ? "USDT Adresi: " + db.usdt : "TON Adresi: " + db.ton;
 }
 
 function addBal() {
   const a = Number(inAmt.value);
-  if (a > 0) { st.bal += a; save(); render(); alert(a + " SUN sanal bakiyenize eklendi!"); }
+  if (a > 0) { db.users[db.current].bal += a; save(); render(); alert(a + " SUN sanal bakiyenize eklendi!"); }
 }
 
 function collectMine() {
-  st.bal += st.mined; st.mined = 0.0000000010; save(); render();
+  const u = db.users[db.current];
+  u.bal += u.mined; u.mined = 0.0000000010; save(); render();
 }
 
 function reqOut() {
+  const u = db.users[db.current];
   const a = Number(outAmt.value), ad = outAddr.value.trim();
-  if (!ad || a <= 0 || a > st.bal) return alert("Geçerli bir adres ve bakiye girin.");
-  st.bal -= a; st.txs.unshift({ amt: a, addr: ad, status: "Bekliyor" });
+  if (!ad || a <= 0 || a > u.bal) return alert("Geçerli bir adres ve bakiye girin.");
+  u.bal -= a; db.txs.unshift({ user: db.current, amt: a, addr: ad, status: "Bekliyor" });
   save(); render(); alert("Çekim talebi yönetici onayına gönderildi!");
 }
 
 function setTx(i, s) {
-  if (s === "Reddedildi") st.bal += st.txs[i].amt;
-  st.txs[i].status = s; save(); render();
+  const tx = db.txs[i];
+  if (s === "Reddedildi" && db.users[tx.user]) db.users[tx.user].bal += tx.amt;
+  tx.status = s; save(); render();
 }
 
 function claimDaily() {
-  st.bal += (st.bal * 0.68 / 30); save(); render(); alert("Günlük %68 plan getirisi cüzdanınıza eklendi!");
+  const u = db.users[db.current];
+  u.bal += (u.bal * 0.68 / 30); save(); render(); alert("Günlük %68 plan getirisi cüzdanınıza eklendi!");
 }
 
 setInterval(() => {
-  if (st.user) { st.mined += st.rate * 0.000000015; mineVal.textContent = st.mined.toFixed(10); }
+  if (db.current && db.users[db.current]) {
+    db.users[db.current].mined += db.rate * 0.000000015;
+    mineVal.textContent = db.users[db.current].mined.toFixed(10);
+  }
 }, 1000);
 
 render();
+loadMarket("BTC");
 </script>
 </body>
 </html>
