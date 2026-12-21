@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AstraTrade - Kozmik Forex Simülasyonu</title>
+    <script src="https://telegram.org"></script>
+    <script src="https://tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0b0e14;
+            color: #e2e8f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+        }
+        .glass-card {
+            background: rgba(23, 29, 43, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+        }
+        .active-tab {
+            color: #fbbf24;
+            border-top: 2px solid #fbbf24;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Üst Simülasyon Uyarısı -->
+    <div class="bg-amber-500/20 border-b border-amber-500/30 px-3 py-1.5 text-center text-[11px] text-amber-300 font-medium">
+        ⚠️ SİMÜLASYON OYUNU: Tüm birimler (SUN, EARTH, MOON, MARS) sanaldır, gerçek maddi değeri yoktur.
+    </div>
+
+    <!-- Üst Bilgi & Bakiye -->
+    <header class="p-4 flex justify-between items-center border-b border-slate-800">
+        <div>
+            <h1 class="text-xl font-bold bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
+                🪐 AstraTrade
+            </h1>
+            <p class="text-xs text-slate-400" id="user-greeting">Hoş geldin, Kaptan</p>
+        </div>
+        <div class="text-right glass-card px-3 py-1.5 rounded-xl">
+            <span class="text-[10px] text-slate-400 block">Sanal Cüzdan Bakiyesi</span>
+            <span class="text-base font-bold text-amber-400" id="balance-display">1,000.00 SUN</span>
+        </div>
+    </header>
+
+    <!-- SEKME 1: AL-SAT (TRADE) -->
+    <main id="tab-trade" class="p-4 space-y-4">
+        <!-- Parite Seçimi -->
+        <div class="grid grid-cols-3 gap-2">
+            <button onclick="selectPair('EARTH/SUN')" id="btn-EARTH/SUN" class="pair-btn glass-card p-2.5 rounded-xl text-left border-amber-400/50 border">
+                <div class="text-xs text-slate-400">🌍 EARTH/SUN</div>
+                <div class="font-bold text-sm" id="price-EARTH/SUN">1.0850</div>
+                <div class="text-[10px] text-emerald-400" id="change-EARTH/SUN">+0.42%</div>
+            </button>
+            <button onclick="selectPair('MOON/SUN')" id="btn-MOON/SUN" class="pair-btn glass-card p-2.5 rounded-xl text-left">
+                <div class="text-xs text-slate-400">🌕 MOON/SUN</div>
+                <div class="font-bold text-sm" id="price-MOON/SUN">2450.00</div>
+                <div class="text-[10px] text-emerald-400" id="change-MOON/SUN">+1.15%</div>
+            </button>
+            <button onclick="selectPair('MARS/SUN')" id="btn-MARS/SUN" class="pair-btn glass-card p-2.5 rounded-xl text-left">
+                <div class="text-xs text-slate-400">🔴 MARS/SUN</div>
+                <div class="font-bold text-sm" id="price-MARS/SUN">64200.0</div>
+                <div class="text-[10px] text-rose-400" id="change-MARS/SUN">-0.85%</div>
+            </button>
+        </div>
+
+        <!-- Canlı Simülasyon Grafiği -->
+        <div class="glass-card rounded-2xl p-3">
+            <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-sm" id="active-pair-title">🌍 EARTH / SUN (Sanal Parite)</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 animate-pulse">● Canlı Simülasyon</span>
+            </div>
+            <canvas id="priceChart" class="w-full h-44"></canvas>
+        </div>
+
+        <!-- Emir Paneli -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex justify-between gap-3">
+                <div class="w-1/2">
+                    <label class="text-xs text-slate-400 block mb-1">İşlem Tutarı (SUN)</label>
+                    <input type="number" id="trade-amount" value="100" min="10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="w-1/2">
+                    <label class="text-xs text-slate-400 block mb-1">Kaldıraç (Simülasyon)</label>
+                    <select id="trade-leverage" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                        <option value="1">1x (Standart)</option>
+                        <option value="5">5x (Orta Risk)</option>
+                        <option value="10" selected>10x (Yüksek Hız)</option>
+                        <option value="25">25x (Maksimum)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button onclick="openPosition('LONG')" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-emerald-900/30">
+                    🚀 YÜKSELİŞ (LONG)
+                </button>
+                <button onclick="openPosition('SHORT')" class="bg-rose-600 hover:bg-rose-500 active:scale-95 transition text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-rose-900/30">
+                    ☄️ DÜŞÜŞ (SHORT)
+                </button>
+            </div>
+        </div>
+
+        <!-- Açık Pozisyonlar -->
+        <div>
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Açık Yörünge İşlemleri</h3>
+            <div id="positions-list" class="space-y-2">
+                <div class="text-center text-xs text-slate-500 py-4 glass-card rounded-xl">Henüz açık sanal işleminiz yok.</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SEKME 2: CÜZDAN (SANAL YATIRMA & ÇEKME) -->
+    <main id="tab-wallet" class="p-4 space-y-4 hidden">
+        <div class="glass-card rounded-2xl p-4 text-center space-y-1">
+            <span class="text-xs text-slate-400">Toplam Sanal Oyun Bakiyesi (Değersiz Test Birimi)</span>
+            <div class="text-3xl font-extrabold text-amber-400" id="wallet-balance">1,000.00 SUN</div>
+            <p class="text-[11px] text-slate-400">1 SUN = 0.00 Gerçek Para (Yalnızca Simülasyon Puanı)</p>
+        </div>
+
+        <!-- Sanal Para Yatırma (Deposit) -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="font-bold text-sm text-emerald-400">📥 Sanal Bakiye Yükle (Demo Deposit)</h3>
+            <p class="text-xs text-slate-400">Simülasyonu test etmek için ücretsiz sanal SUN puanı tanımlayın veya test ağını deneyin.</p>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="simulateDeposit(500)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-lg text-xs font-semibold">+500 SUN</button>
+                <button onclick="simulateDeposit(2500)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-lg text-xs font-semibold">+2,500 SUN</button>
+                <button onclick="simulateDeposit(10000)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-lg text-xs font-semibold">+10,000 SUN</button>
+            </div>
+        </div>
+
+        <!-- Sanal Para Çekme (Withdraw) -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="font-bold text-sm text-amber-400">📤 Sanal Çekim Talebi (Demo Withdraw)</h3>
+            <p class="text-xs text-slate-400">Kazandığınız sanal puanlar için test çekim talebi oluşturun. Gerçek ödeme yapılmaz, talep Admin paneline düşer.</p>
+            
+            <div>
+                <label class="text-xs text-slate-400 block mb-1">Test Ağı / Yöntem Seçimi</label>
+                <select id="withdraw-network" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                    <option value="GALAXY-NET (Sanal Ağ)">GALAXY-NET (Ücretsiz Test Ağı)</option>
+                    <option value="TON-TESTNET (Simülasyon)">TON-TESTNET (Simülasyon Cüzdanı)</option>
+                    <option value="STAR-PASS (Oyun İçi Kupon)">STAR-PASS (Oyun İçi Ödül Puanı)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="text-xs text-slate-400 block mb-1">Test Cüzdan Adresi / Kullanıcı Adı</label>
+                <input type="text" id="withdraw-address" placeholder="Örn: @kaptan veya TestCuzdan123" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+            </div>
+
+            <div>
+                <label class="text-xs text-slate-400 block mb-1">Çekilecek Sanal Tutar (Min: 100 SUN)</label>
+                <input type="number" id="withdraw-amount" placeholder="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+            </div>
+
+            <button onclick="createWithdrawRequest()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm transition">
+                Sanal Çekim Talebi Oluştur
+            </button>
+        </div>
+
+        <!-- İşlem Geçmişi -->
+        <div>
+            <h3 class="text-xs font-semibold text-slate-400 uppercase mb-2">Son Simülasyon Hareketleri</h3>
+            <div id="tx-history" class="space-y-2 text-xs"></div>
+        </div>
+    </main>
+
+    <!-- SEKME 3: ADMİN PANELİ -->
+    <main id="tab-admin" class="p-4 space-y-4 hidden">
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-purple-500">
+            <h2 class="font-bold text-base text-purple-400">🛡️ AstraTrade Yönetici (Admin) Paneli</h2>
+            <p class="text-xs text-slate-400 mt-1">Buradan sanal parite fiyatlarına müdahale edebilir ve kullanıcıların test çekim taleplerini onaylayabilirsiniz.</p>
+        </div>
+
+        <!-- Manuel Fiyat Kontrolü -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="font-bold text-sm">🎛️ Sanal Piyasa Fiyat Kontrolü</h3>
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label class="text-[10px] text-slate-400">EARTH/SUN</label>
+                    <input type="number" step="0.0001" id="admin-price-EARTH/SUN" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-400">MOON/SUN</label>
+                    <input type="number" step="0.1" id="admin-price-MOON/SUN" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-400">MARS/SUN</label>
+                    <input type="number" step="1" id="admin-price-MARS/SUN" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs">
+                </div>
+            </div>
+            <button onclick="updatePricesFromAdmin()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-semibold py-2 rounded-lg text-xs">
+                Fiyatları Güncelle
+            </button>
+        </div>
+
+        <!-- Gelen Sanal Çekim Talepleri -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="font-bold text-sm">📋 Bekleyen Test Çekim Talepleri</h3>
+            <div id="admin-withdraw-list" class="space-y-2 text-xs">
+                <div class="text-slate-500 text-center py-3">Henüz talep bulunmuyor.</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Alt Navigasyon Menüsü -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-slate-950/95 border-t border-slate-800 flex justify-around py-2.5 z-50">
+        <button onclick="switchTab('trade')" id="nav-trade" class="flex flex-col items-center text-xs active-tab pt-1">
+            <span>📈</span>
+            <span>Al-Sat</span>
+        </button>
+        <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center text-xs text-slate-400 pt-1">
+            <span>💼</span>
+            <span>Sanal Cüzdan</span>
+        </button>
+        <button onclick="switchTab('admin')" id="nav-admin" class="flex flex-col items-center text-xs text-slate-400 pt-1">
+            <span>⚙️</span>
+            <span>Admin</span>
+        </button>
+    </nav>
+
+    <script>
+        // Telegram WebApp Başlatma
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.expand();
+            const user = tg.initDataUnsafe?.user;
+            if (user) {
+                document.getElementById('user-greeting').innerText = `Hoş geldin, ${user.first_name}`;
+            }
+        }
+
+        // Uygulama Durumu (LocalStorage ile tarayıcıda saklanır)
+        let state = JSON.parse(localStorage.getItem('astratrade_state')) || {
+            balance: 1000.00,
+            activePair: 'EARTH/SUN',
+            prices: {
+                'EARTH/SUN': 1.0850,
+                'MOON/SUN': 2450.00,
+                'MARS/SUN': 64200.0
+            },
+            history: {
+                'EARTH/SUN': [1.081, 1.082, 1.084, 1.083, 1.085],
+                'MOON/SUN': [2430, 2435, 2442, 2448, 2450],
+                'MARS/SUN': [64800, 64500, 64100, 64350, 64200]
+            },
+            positions: [],
+            transactions: [
+                { type: 'YATIRMA', amount: 1000, status: 'Onaylandı (Hoş Geldin Sanal Bonusu)', date: 'Başlangıç' }
+            ]
+        };
+
+        function saveState() {
+            localStorage.setItem('astratrade_state', JSON.stringify(state));
+            renderUI();
+        }
+
+        // Sekme Geçişleri
+        function switchTab(tab) {
+            ['trade', 'wallet', 'admin'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`nav-${t}`).classList.remove('active-tab');
+                document.getElementById(`nav-${t}`).classList.add('text-slate-400');
+            });
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.getElementById(`nav-${tab}`).classList.add('active-tab');
+            document.getElementById(`nav-${tab}`).classList.remove('text-slate-400');
+
+            if (tab === 'admin') {
+                document.getElementById('admin-price-EARTH/SUN').value = state.prices['EARTH/SUN'];
+                document.getElementById('admin-price-MOON/SUN').value = state.prices['MOON/SUN'];
+                document.getElementById('admin-price-MARS/SUN').value = state.prices['MARS/SUN'];
+            }
+            renderUI();
+        }
+
+        // Parite Seçimi
+        function selectPair(pair) {
+            state.activePair = pair;
+            document.querySelectorAll('.pair-btn').forEach(btn => btn.classList.remove('border-amber-400/50', 'border'));
+            document.getElementById(`btn-${pair}`).classList.add('border-amber-400/50', 'border');
+            const icons = { 'EARTH/SUN': '🌍', 'MOON/SUN': '🌕', 'MARS/SUN': '🔴' };
+            document.getElementById('active-pair-title').innerText = `${icons[pair]} ${pair} (Sanal Parite)`;
+            drawChart();
+        }
+
+        // Canlı Fiyat Simülasyonu (Her 2 saniyede bir hafif dalgalanma)
+        setInterval(() => {
+            Object.keys(state.prices).forEach(pair => {
+                const volatility = pair === 'EARTH/SUN' ? 0.0005 : (pair === 'MOON/SUN' ? 1.5 : 85);
+                const change = (Math.random() - 0.49) * volatility;
+                state.prices[pair] = Math.max(0.0001, Number((state.prices[pair] + change).toFixed(pair === 'EARTH/SUN' ? 4 : 2)));
+                
+                state.history[pair].push(state.prices[pair]);
+                if (state.history[pair].length > 25) state.history[pair].shift();
+            });
+            renderUI();
+            drawChart();
+        }, 2000);
+
+        // Pozisyon Açma (Long / Short)
+        function openPosition(direction) {
+            const amount = parseFloat(document.getElementById('trade-amount').value);
+            const leverage = parseInt(document.getElementById('trade-leverage').value);
+
+            if (isNaN(amount) || amount <= 0) return alert('Geçerli bir sanal SUN tutarı girin.');
+            if (amount > state.balance) return alert('Yetersiz sanal SUN bakiyesi! Cüzdan sekmesinden ücretsiz test bakiyesi yükleyebilirsiniz.');
+
+            state.balance -= amount;
+            state.positions.push({
+                id: Date.now(),
+                pair: state.activePair,
+                direction,
+                amount,
+                leverage,
+                entryPrice: state.prices[state.activePair]
+            });
+            saveState();
+        }
+
+        // Pozisyon Kapatma
+        function closePosition(id) {
+            const index = state.positions.findIndex(p => p.id === id);
+            if (index === -1) return;
+
+            const pos = state.positions[index];
+            const currentPrice = state.prices[pos.pair];
+            const priceDiffRatio = (currentPrice - pos.entryPrice) / pos.entryPrice;
+            const multiplier = pos.direction === 'LONG' ? 1 : -1;
+            const pnl = pos.amount * priceDiffRatio * pos.leverage * multiplier;
+            const payout = Math.max(0, pos.amount + pnl);
+
+            state.balance += payout;
+            state.positions.splice(index, 1);
+            saveState();
+        }
+
+        // Sanal Yatırma (Demo Deposit)
+        function simulateDeposit(amount) {
+            state.balance += amount;
+            state.transactions.unshift({
+                type: 'YATIRMA',
+                amount: amount,
+                status: 'Tamamlandı (Sanal Yükleme)',
+                date: new Date().toLocaleTimeString()
+            });
+            saveState();
+            alert(`+${amount} SUN sanal oyun bakiyenize eklendi!`);
+        }
+
+        // Sanal Çekim Talebi (Demo Withdraw)
+        function createWithdrawRequest() {
+            const amount = parseFloat(document.getElementById('withdraw-amount').value);
+            const network = document.getElementById('withdraw-network').value;
+            const address = document.getElementById('withdraw-address').value.trim();
+
+            if (!address) return alert('Lütfen bir test cüzdan adresi veya kullanıcı adı girin.');
+            if (isNaN(amount) || amount < 100) return alert('Minimum sanal çekim tutarı 100 SUN olmalıdır.');
+            if (amount > state.balance) return alert('Yetersiz sanal bakiye.');
+
+            state.balance -= amount;
+            state.transactions.unshift({
+                id: Date.now(),
+                type: 'ÇEKİM',
+                amount: amount,
+                network: network,
+                address: address,
+                status: 'Admin Onayı Bekliyor',
+                date: new Date().toLocaleTimeString()
+            });
+
+            document.getElementById('withdraw-amount').value = '';
+            saveState();
+            alert('Test çekim talebiniz oluşturuldu! Gerçek ödeme yapılmaz; talebi Admin sekmesinden onaylayabilirsiniz.');
+        }
+
+        // Admin Onay/Red İşlemi
+        function handleAdminTx(id, action) {
+            const tx = state.transactions.find(t => t.id === id);
+            if (!tx) return;
+
+            if (action === 'APPROVE') {
+                tx.status = 'Onaylandı (Simülasyon Tamamlandı)';
+            } else {
+                tx.status = 'Reddedildi (Bakiye İade Edildi)';
+                state.balance += tx.amount;
+            }
+            saveState();
+        }
+
+        // Admin Fiyat Güncelleme
+        function updatePricesFromAdmin() {
+            state.prices['EARTH/SUN'] = parseFloat(document.getElementById('admin-price-EARTH/SUN').value) || state.prices['EARTH/SUN'];
+            state.prices['MOON/SUN'] = parseFloat(document.getElementById('admin-price-MOON/SUN').value) || state.prices['MOON/SUN'];
+            state.prices['MARS/SUN'] = parseFloat(document.getElementById('admin-price-MARS/SUN').value) || state.prices['MARS/SUN'];
+            saveState();
+            alert('Sanal parite fiyatları güncellendi!');
+        }
+
+        // Grafik Çizimi (Canvas)
+        function drawChart() {
+            const canvas = document.getElementById('priceChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            const data = state.history[state.activePair];
+            const min = Math.min(...data);
+            const max = Math.max(...data);
+            const range = (max - min) || 1;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.5;
+
+            data.forEach((val, i) => {
+                const x = (i / (data.length - 1)) * (canvas.width - 20) + 10;
+                const y = canvas.height - 15 - ((val - min) / range) * (canvas.height - 30);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+
+        // Arayüzü Güncelleme
+        function renderUI() {
+            document.getElementById('balance-display').innerText = `${state.balance.toFixed(2)} SUN`;
+            document.getElementById('wallet-balance').innerText = `${state.balance.toFixed(2)} SUN`;
+
+            Object.keys(state.prices).forEach(pair => {
+                const el = document.getElementById(`price-${pair}`);
+                if (el) el.innerText = state.prices[pair];
+            });
+
+            // Açık Pozisyonları Listele
+            const posList = document.getElementById('positions-list');
+            if (state.positions.length === 0) {
+                posList.innerHTML = `<div class="text-center text-xs text-slate-500 py-4 glass-card rounded-xl">Henüz açık sanal işleminiz yok.</div>`;
+            } else {
+                posList.innerHTML = state.positions.map(pos => {
+                    const currentPrice = state.prices[pos.pair];
+                    const diff = (currentPrice - pos.entryPrice) / pos.entryPrice;
+                    const mult = pos.direction === 'LONG' ? 1 : -1;
+                    const pnl = pos.amount * diff * pos.leverage * mult;
+                    const pnlColor = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+
+                    return `
+                        <div class="glass-card p-3 rounded-xl flex justify-between items-center">
+                            <div>
+                                <div class="font-bold text-xs">
+                                    <span class="${pos.direction === 'LONG' ? 'text-emerald-400' : 'text-rose-400'}">${pos.direction}</span> 
+                                    ${pos.pair} (${pos.leverage}x)
+                                </div>
+                                <div class="text-[11px] text-slate-400">Teminat: ${pos.amount} SUN | Giriş: ${pos.entryPrice}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-bold text-xs ${pnlColor}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} SUN</div>
+                                <button onclick="closePosition(${pos.id})" class="mt-1 bg-slate-800 hover:bg-slate-700 text-white text-[10px] px-2.5 py-1 rounded">Kapat</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Cüzdan İşlem Geçmişi
+            const txHistory = document.getElementById('tx-history');
+            txHistory.innerHTML = state.transactions.map(tx => `
+                <div class="glass-card p-2.5 rounded-xl flex justify-between items-center">
+                    <div>
+                        <span class="font-bold ${tx.type === 'YATIRMA' ? 'text-emerald-400' : 'text-amber-400'}">${tx.type}</span>
+                        <span class="text-slate-400 ml-1">(${tx.date})</span>
+                        <div class="text-[11px] text-slate-400">${tx.status}</div>
+                    </div>
+                    <div class="font-bold">${tx.type === 'YATIRMA' ? '+' : '-'}${tx.amount} SUN</div>
+                </div>
+            `).join('');
+
+            // Admin Paneli Çekim Talepleri
+            const adminList = document.getElementById('admin-withdraw-list');
+            const withdraws = state.transactions.filter(t => t.type === 'ÇEKİM');
+            if (withdraws.length === 0) {
+                adminList.innerHTML = `<div class="text-slate-500 text-center py-3">Henüz test çekim talebi yok.</div>`;
+            } else {
+                adminList.innerHTML = withdraws.map(tx => `
+                    <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-xl space-y-2">
+                        <div class="flex justify-between">
+                            <span class="font-bold text-amber-400">${tx.amount} SUN</span>
+                            <span class="text-[10px] text-slate-400">${tx.network}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-300">Hedef: ${tx.address}</div>
+                        <div class="text-[11px] text-slate-400">Durum: <strong>${tx.status}</strong></div>
+                        ${tx.status.includes('Bekliyor') ? `
+                            <div class="flex gap-2 pt-1">
+                                <button onclick="handleAdminTx(${tx.id}, 'APPROVE')" class="flex-1 bg-emerald-600 py-1 rounded text-white font-semibold">Onayla</button>
+                                <button onclick="handleAdminTx(${tx.id}, 'REJECT')" class="flex-1 bg-rose-600 py-1 rounded text-white font-semibold">Reddet</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            }
+        }
+
+        // İlk Yükleme
+        renderUI();
+        drawChart();
+    </script>
+</body>
+</html>
