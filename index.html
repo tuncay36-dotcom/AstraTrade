@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AstraMine - Bulut Madenciliği Simülasyonu</title>
+    <title>AstraMine - Kozmik Madencilik</title>
     <script src="https://telegram.org"></script>
     <style>
         * {
@@ -13,177 +13,310 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
         body {
-            background-color: #090d16;
-            color: #f8fafc;
-            padding-bottom: 85px;
+            background-color: #090a12;
+            color: #ffffff;
+            padding-bottom: 90px;
         }
         .sim-banner {
-            background-color: #451a03;
-            color: #fcd34d;
+            background: linear-gradient(90deg, #3b1d5e, #1e1b4b);
+            color: #e9d5ff;
             text-align: center;
             font-size: 11px;
-            padding: 7px 10px;
-            border-bottom: 1px solid #78350f;
+            padding: 6px 10px;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.3);
         }
-        .header {
-            background-color: #111827;
-            padding: 14px 16px;
-            border-bottom: 1px solid #1f2937;
+
+        /* ÜST MODERN BAR */
+        .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding: 12px 16px;
+            background-color: #0d0f1a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
-        .brand h1 {
-            font-size: 19px;
-            color: #38bdf8;
-        }
-        .brand p {
-            font-size: 11px;
-            color: #9ca3af;
-        }
-        .balance-box {
-            background-color: #1e293b;
-            border: 1px solid #38bdf8;
-            padding: 6px 12px;
-            border-radius: 10px;
-            text-align: right;
-        }
-        .balance-box span {
-            display: block;
-            font-size: 10px;
-            color: #94a3b8;
-        }
-        .balance-box strong {
-            font-size: 13px;
-            color: #38bdf8;
-            font-family: 'Courier New', monospace;
-        }
-
-        /* GİRİŞ EKRANI */
-        .auth-wrapper {
-            max-width: 420px;
-            margin: 30px auto;
-            padding: 0 16px;
-        }
-        .auth-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+        .top-pills {
+            display: flex;
             gap: 8px;
-            margin-bottom: 16px;
+            align-items: center;
         }
-        .auth-tab-btn {
-            background-color: #1e293b;
-            color: #94a3b8;
-            border: 1px solid #334155;
-            padding: 10px;
-            border-radius: 10px;
+        .pill {
+            background-color: #161929;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
             font-weight: bold;
-            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
-        .auth-tab-btn.active {
-            background-color: #0284c7;
-            color: #ffffff;
-            border-color: #38bdf8;
+        .pill-purple { color: #c084fc; }
+        .pill-gold { color: #fbbf24; }
+        .avatar-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
         }
 
-        /* SEKME YAPISI */
+        /* KONTEYNER & KARTLAR */
+        .container {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 14px;
+        }
         .tab-content {
             display: none;
-            padding: 16px;
-            max-width: 550px;
-            margin: 0 auto;
         }
         .tab-content.active {
             display: block;
         }
 
-        .card {
-            background-color: #151e32;
-            border: 1px solid #26334d;
-            border-radius: 16px;
+        /* MOR GEÇİŞLİ KARŞILAMA & SEVİYE KARTI */
+        .hero-card {
+            background: linear-gradient(145deg, #1d1b38 0%, #121424 100%);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 20px;
             padding: 18px;
-            margin-bottom: 16px;
-        }
-        .card h2 {
-            font-size: 17px;
-            margin-bottom: 6px;
-            color: #ffffff;
-        }
-        .card p.desc {
-            font-size: 12px;
-            color: #94a3b8;
             margin-bottom: 14px;
-            line-height: 1.4;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+        .greet-sub {
+            font-size: 12px;
+            color: #a5b4fc;
+            margin-bottom: 4px;
+        }
+        .greet-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+        .greet-title span {
+            color: #818cf8;
+        }
+        .xp-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .lvl-badge {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .xp-bar-wrap {
+            flex: 1;
+        }
+        .xp-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .xp-track {
+            height: 7px;
+            background-color: #1e2238;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .xp-fill {
+            height: 100%;
+            width: 45%;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            border-radius: 10px;
         }
 
-        /* 10 BASAMAKLI HASSAS SAYAÇ */
-        .miner-display {
-            background: radial-gradient(circle at center, #1e293b 0%, #0b1120 100%);
-            border: 2px solid #0284c7;
-            border-radius: 16px;
-            padding: 20px 12px;
-            text-align: center;
-            margin-bottom: 16px;
-        }
-        .status-badge {
-            display: inline-block;
-            background-color: rgba(16, 185, 129, 0.15);
-            color: #34d399;
-            font-size: 11px;
-            font-weight: bold;
-            padding: 4px 10px;
+        /* ANA KAZIM KARTI */
+        .mining-hero {
+            background: linear-gradient(160deg, #15182b 0%, #0e101d 100%);
+            border: 1px solid rgba(99, 102, 241, 0.25);
             border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+        .mining-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 8px;
         }
-        .live-counter {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 25px;
-            font-weight: 900;
-            color: #38bdf8;
-            margin: 8px 0;
-            word-break: break-all;
-        }
-        .unit-label {
-            font-size: 12px;
-            color: #fbbf24;
-            font-weight: bold;
-        }
-        .hashrate-info {
-            margin-top: 12px;
-            padding-top: 10px;
-            border-top: 1px solid #1e293b;
-            display: flex;
-            justify-content: space-around;
+        .mining-label {
             font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
             color: #94a3b8;
         }
-        .hashrate-info strong {
-            color: #f8fafc;
-            display: block;
-            font-size: 12px;
-            margin-top: 2px;
+        .live-dot {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: #10b981;
+            font-weight: bold;
+        }
+        .live-dot::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+        }
+        .big-counter {
+            font-family: 'Courier New', monospace;
+            font-size: 27px;
+            font-weight: 900;
+            color: #ffffff;
+            margin: 6px 0;
+            letter-spacing: 0.5px;
+        }
+        .big-counter span {
+            font-size: 14px;
+            color: #fbbf24;
+        }
+        .sub-rate {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 14px;
         }
 
-        /* BUTONLAR */
-        .btn {
+        /* RENKLİ BUTONLAR */
+        .btn-gradient {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #5b6cf9 0%, #7c5dfa 100%);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+            margin-bottom: 10px;
+        }
+        .btn-gradient:active { transform: scale(0.98); }
+        .btn-glass {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            background-color: #171a2e;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .btn-emerald {
             width: 100%;
             padding: 13px;
             border: none;
-            border-radius: 12px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #059669, #10b981);
+            color: #ffffff;
             font-size: 14px;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
-            text-align: center;
             margin-bottom: 8px;
         }
-        .btn-blue { background-color: #0284c7; color: #ffffff; }
-        .btn-green { background-color: #10b981; color: #064e3b; }
-        .btn-amber { background-color: #f59e0b; color: #0f172a; }
-        .btn-purple { background-color: #9333ea; color: #ffffff; }
-        .btn-red { background-color: #e11d48; color: #ffffff; }
-        .btn-dark { background-color: #1e293b; border: 1px solid #334155; color: #f8fafc; }
+        .btn-amber {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #d97706, #f59e0b);
+            color: #090a12;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
 
-        /* FORM ELEMANLARI */
+        /* 2'Lİ RENKLİ İSTATİSTİK KARTLARI */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .glow-card {
+            border-radius: 18px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        .glow-gold {
+            background: radial-gradient(circle at top left, rgba(245, 158, 11, 0.22), #131524 75%);
+        }
+        .glow-green {
+            background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.22), #131524 75%);
+        }
+        .glow-purple {
+            background: radial-gradient(circle at top left, rgba(139, 92, 246, 0.25), #131524 75%);
+        }
+        .glow-blue {
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.22), #131524 75%);
+        }
+        .icon-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+        .bg-gold-soft { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .bg-green-soft { background-color: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .bg-purple-soft { background-color: rgba(139, 92, 246, 0.2); color: #c084fc; }
+        .bg-blue-soft { background-color: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+
+        .card-small-title {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .card-big-val {
+            font-size: 16px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+        .card-hint {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        /* GENEL KART VE FORMLAR */
+        .panel-card {
+            background-color: #131524;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+        .panel-card h2 {
+            font-size: 17px;
+            margin-bottom: 6px;
+        }
+        .panel-card p.desc {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 14px;
+        }
         label {
             display: block;
             font-size: 12px;
@@ -192,49 +325,34 @@
         }
         input, select {
             width: 100%;
-            background-color: #0b1120;
-            border: 1px solid #334155;
+            background-color: #0b0c16;
+            border: 1px solid rgba(129, 140, 248, 0.25);
             color: #ffffff;
-            padding: 11px;
-            border-radius: 10px;
+            padding: 12px;
+            border-radius: 12px;
             font-size: 14px;
             margin-bottom: 12px;
         }
-
-        /* ADRES KOPYALAMA KUTUSU */
         .wallet-copy-box {
-            background-color: #0b1120;
-            border: 1px dashed #38bdf8;
+            background-color: #0b0c16;
+            border: 1px dashed #818cf8;
             padding: 12px;
-            border-radius: 10px;
+            border-radius: 12px;
             margin-bottom: 14px;
         }
         .wallet-copy-box code {
             display: block;
             font-family: 'Courier New', monospace;
             font-size: 12px;
-            color: #38bdf8;
+            color: #a5b4fc;
             word-break: break-all;
             margin: 6px 0 8px 0;
         }
-
-        .stat-row {
-            background-color: #0f172a;
-            border: 1px solid #26334d;
-            padding: 12px;
-            border-radius: 10px;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-        }
-
         .list-item {
-            background-color: #0f172a;
-            border: 1px solid #26334d;
+            background-color: #0d0f1c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
             padding: 12px;
-            border-radius: 12px;
+            border-radius: 14px;
             margin-bottom: 8px;
             display: flex;
             justify-content: space-between;
@@ -242,36 +360,55 @@
             font-size: 12px;
         }
 
-        /* ALT SABİT SEKME MENÜSÜ */
+        /* GİRİŞ EKRANI */
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .auth-tab-btn {
+            background-color: #191c30;
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 11px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .auth-tab-btn.active {
+            background: linear-gradient(90deg, #5b6cf9, #7c5dfa);
+            color: #ffffff;
+        }
+
+        /* ALT MODERN NAVİGASYON */
         .bottom-nav {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background-color: #111827;
-            border-top: 1px solid #1f2937;
+            background-color: #0d0f1a;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            padding: 8px 2px;
+            padding: 8px 2px 10px 2px;
             z-index: 999;
         }
         .nav-btn {
             background: none;
             border: none;
-            color: #9ca3af;
+            color: #64748b;
             font-size: 11px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 3px;
+            gap: 4px;
             cursor: pointer;
         }
-        .nav-btn span.icon {
-            font-size: 18px;
-        }
+        .nav-btn span.icon { font-size: 18px; }
         .nav-btn.active {
-            color: #38bdf8;
-            font-weight: bold;
+            color: #818cf8;
+            font-weight: 700;
         }
         .hidden { display: none !important; }
     </style>
@@ -283,23 +420,26 @@
     </div>
 
     <!-- ÜST BAR -->
-    <div class="header">
-        <div class="brand">
-            <h1>⛏️ AstraMine</h1>
-            <p id="user-subtitle">Kozmik Madencilik Simülasyonu</p>
+    <div class="top-bar">
+        <div class="top-pills">
+            <div class="pill pill-purple">⚡ <span id="top-hash">10 MH/s</span></div>
+            <div class="pill pill-gold">⭐ <span id="top-bal-short">0.00</span></div>
         </div>
-        <div class="balance-box hidden" id="header-bal-box">
-            <span>Cüzdan Bakiyesi</span>
-            <strong id="header-balance">0.0000000000 SUN</strong>
+        <div class="top-pills">
+            <div class="pill" style="font-size:11px; color:#a5b4fc;">🪐 AstraMine</div>
+            <div class="avatar-circle" id="user-avatar">A</div>
         </div>
     </div>
 
     <!-- GİRİŞ / KAYIT EKRANI -->
-    <div id="auth-screen" class="auth-wrapper">
-        <div class="card">
-            <h2 style="text-align:center; margin-bottom:4px;">🪐 AstraMine Giriş</h2>
-            <p class="desc" style="text-align:center;">Madencilik hesabınıza erişmek için giriş yapın veya yeni hesap oluşturun.</p>
+    <div id="auth-screen" class="container" style="margin-top:20px;">
+        <div class="hero-card" style="text-align:center;">
+            <div style="font-size:36px; margin-bottom:8px;">🪐</div>
+            <h2 style="font-size:22px; margin-bottom:4px;">AstraMine'a Hoş Geldin</h2>
+            <p style="font-size:12px; color:#a5b4fc;">Canlı kozmik madencilik simülasyonuna katıl.</p>
+        </div>
 
+        <div class="panel-card">
             <div class="auth-tabs">
                 <button class="auth-tab-btn active" id="btn-show-login" onclick="toggleAuthMode('login')">Giriş Yap</button>
                 <button class="auth-tab-btn" id="btn-show-register" onclick="toggleAuthMode('register')">Kayıt Ol</button>
@@ -307,57 +447,101 @@
 
             <div id="login-form">
                 <label>Kullanıcı Adı:</label>
-                <input type="text" id="login-user" placeholder="Kullanıcı adınızı girin">
+                <input type="text" id="login-user" placeholder="Kullanıcı adınız">
                 <label>Şifre:</label>
-                <input type="password" id="login-pass" placeholder="Şifrenizi girin">
-                <button class="btn btn-blue" onclick="handleLogin()">Giriş Yap</button>
+                <input type="password" id="login-pass" placeholder="Şifreniz">
+                <button class="btn-gradient" onclick="handleLogin()">🚀 Panele Giriş Yap</button>
             </div>
 
             <div id="register-form" class="hidden">
                 <label>Yeni Kullanıcı Adı:</label>
-                <input type="text" id="reg-user" placeholder="Örn: Kaptan35">
+                <input type="text" id="reg-user" placeholder="Örn: tuncay36">
                 <label>Şifre Belirleyin:</label>
                 <input type="password" id="reg-pass" placeholder="En az 4 karakter">
-                <button class="btn btn-green" onclick="handleRegister()">Ücretsiz Hesap Oluştur (+100 SUN Bonus)</button>
+                <button class="btn-emerald" onclick="handleRegister()">✨ Hesap Oluştur (+100 SUN Hediye)</button>
             </div>
         </div>
     </div>
 
-    <!-- ANA UYGULAMA EKRANLARI -->
-    <div id="app-screen" class="hidden">
+    <!-- ANA UYGULAMA -->
+    <div id="app-screen" class="container hidden">
 
-        <!-- 1. SEKME: MADENCİLİK -->
+        <!-- 1. SEKME: ANA SAYFA & KAZIM -->
         <div id="tab-mine" class="tab-content active">
-            <div class="miner-display">
-                <div class="status-badge">● KAZIM AKTİF (7/24 OTOMATİK)</div>
-                <div style="font-size:11px; color:#94a3b8;">Biriken Kazım Miktarı</div>
-                <div class="live-counter" id="live-mined">0.0000000010</div>
-                <div class="unit-label">SANAL SUN COIN</div>
-
-                <div class="hashrate-info">
-                    <div>
-                        Kazım Hızı
-                        <strong id="display-hashrate">10 MH/s</strong>
-                    </div>
-                    <div>
-                        Saniye Başı Kazanç
-                        <strong id="display-rate" style="font-family:'Courier New',monospace;">0.0000000100</strong>
+            <!-- Karşılama & Seviye Kartı -->
+            <div class="hero-card">
+                <div class="greet-sub">Günaydın 👋</div>
+                <div class="greet-title">Tekrar hoş geldin, <span id="welcome-username">Kaptan</span></div>
+                <div class="xp-row">
+                    <div class="lvl-badge" id="lvl-badge">LVL 1</div>
+                    <div class="xp-bar-wrap">
+                        <div class="xp-labels">
+                            <span>Madenci Deneyimi</span>
+                            <span id="xp-text">50 / 100 XP</span>
+                        </div>
+                        <div class="xp-track">
+                            <div class="xp-fill" id="xp-fill"></div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <button class="btn btn-green" onclick="collectMined()">💰 Biriken Kazancı Cüzdana Aktar</button>
-            <button class="btn btn-dark" onclick="boostClick()">⚡ Manuel Kazım Dürtüsü (+0.0000000500 SUN)</button>
-            <button class="btn btn-dark" style="margin-top:12px; color:#fb7185;" onclick="logoutUser()">🚪 Hesaptan Çıkış Yap</button>
+            <!-- Canlı Kazım Kutusu -->
+            <div class="mining-hero">
+                <div class="mining-header">
+                    <span class="mining-label">BİRİKEN KAZIM BAKİYESİ</span>
+                    <span class="live-dot">Canlı</span>
+                </div>
+                <div class="big-counter"><span id="live-mined" style="font-size:26px; color:#fff;">0.0000000010</span> <span>SUN</span></div>
+                <div class="sub-rate">Anlık Hız: <strong id="display-rate" style="color:#a5b4fc;">0.0000000100 /sn</strong></div>
+
+                <button class="btn-gradient" onclick="collectMined()">💰 Kazancı Cüzdana Aktar</button>
+                <button class="btn-glass" onclick="boostClick()">⚡ Hızlı Dürtü (+0.0000000500 SUN & +5 XP)</button>
+            </div>
+
+            <!-- 2'li Parlak İstatistik Kartları -->
+            <div class="grid-2">
+                <div class="glow-card glow-gold">
+                    <div class="icon-badge bg-gold-soft">🪙</div>
+                    <div class="card-small-title">Cüzdan Bakiyesi</div>
+                    <div class="card-big-val" id="card-balance">100.0000 SUN</div>
+                    <div class="card-hint" style="color:#fbbf24;">↑ Çekime & Yatırıma Hazır</div>
+                </div>
+
+                <div class="glow-card glow-green">
+                    <div class="icon-badge bg-green-soft">📈</div>
+                    <div class="card-small-title">Aylık %<span id="card-rate">68</span> Getiri</div>
+                    <div class="card-big-val" id="card-monthly-est">+68.00 SUN</div>
+                    <div class="card-hint" style="color:#34d399;">↑ Aktif Simülasyon Planı</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="glow-card glow-purple" onclick="switchTab('deposit')" style="cursor:pointer;">
+                    <div class="icon-badge bg-purple-soft">📥</div>
+                    <div class="card-small-title">Bakiye Yükle</div>
+                    <div class="card-big-val" style="font-size:14px;">USDT / TON</div>
+                    <div class="card-hint" style="color:#c084fc;">Hızlı Yatırım →</div>
+                </div>
+
+                <div class="glow-card glow-blue" onclick="switchTab('withdraw')" style="cursor:pointer;">
+                    <div class="icon-badge bg-blue-soft">📤</div>
+                    <div class="card-small-title">Bakiye Çek</div>
+                    <div class="card-big-val" style="font-size:14px;">Talep Oluştur</div>
+                    <div class="card-hint" style="color:#38bdf8;">Çekim Ekranı →</div>
+                </div>
+            </div>
+
+            <button class="btn-glass" style="color:#fb7185; margin-top:4px;" onclick="logoutUser()">🚪 Oturumu Kapat</button>
         </div>
 
         <!-- 2. SEKME: PARA YATIRMA -->
         <div id="tab-deposit" class="tab-content">
-            <div class="card">
+            <div class="panel-card">
                 <h2 style="color:#34d399;">📥 Para Yatırma Menüsü</h2>
-                <p class="desc">Yatırma yöntemini seçin, adresi kopyalayın ve simülasyon yatırım bildirimi gönderin.</p>
+                <p class="desc">Yatırma yöntemini seçin, adresi kopyalayın ve yatırım bildirimi gönderin.</p>
 
-                <label>Yatırma Yöntemi Seçin:</label>
+                <label>Yatırma Yöntemi:</label>
                 <select id="dep-method" onchange="updateDepositUI()">
                     <option value="USDT_TRC20">USDT (TRC20 Ağı - Simülasyon)</option>
                     <option value="TON_NET">TON Cüzdan (Simülasyon)</option>
@@ -365,9 +549,9 @@
                 </select>
 
                 <div id="dep-address-section" class="wallet-copy-box">
-                    <span style="font-size:11px; color:#94a3b8;" id="dep-net-label">Admin USDT (TRC20) Cüzdan Adresi:</span>
+                    <span style="font-size:11px; color:#a5b4fc;" id="dep-net-label">Admin USDT (TRC20) Cüzdan Adresi:</span>
                     <code id="dep-admin-wallet">Adres tanımlanmadı</code>
-                    <button type="button" onclick="copyAdminAddress()" style="background:#0284c7; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">📋 Adresi Kopyala</button>
+                    <button type="button" onclick="copyAdminAddress()" style="background:linear-gradient(90deg,#5b6cf9,#7c5dfa); color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:11px; font-weight:bold;">📋 Adresi Kopyala</button>
                 </div>
 
                 <label>Yatırılacak Tutar (SUN / USDT):</label>
@@ -378,17 +562,17 @@
                     <input type="text" id="dep-note" placeholder="Örn: Gönderim yapıldı">
                 </div>
 
-                <button class="btn btn-green" onclick="submitDeposit()">Yatırım Bildirimi Gönder</button>
+                <button class="btn-emerald" onclick="submitDeposit()">Yatırım Bildirimi Gönder</button>
             </div>
         </div>
 
         <!-- 3. SEKME: PARA ÇEKME -->
         <div id="tab-withdraw" class="tab-content">
-            <div class="card">
+            <div class="panel-card">
                 <h2 style="color:#fbbf24;">📤 Para Çekme Menüsü</h2>
                 <p class="desc">Çekim yöntemini seçin ve test cüzdan adresinizi girerek talep oluşturun.</p>
 
-                <label>Çekim Yöntemi Seçin:</label>
+                <label>Çekim Yöntemi:</label>
                 <select id="wd-method">
                     <option value="USDT (TRC20)">USDT (TRC20 Ağı - Simülasyon)</option>
                     <option value="TON Cüzdan">TON Cüzdan (Simülasyon)</option>
@@ -401,10 +585,10 @@
                 <label>Çekilecek Tutar (SUN):</label>
                 <input type="number" step="0.0000000001" id="wd-amount" placeholder="Örn: 50">
 
-                <button class="btn btn-amber" onclick="submitWithdraw()">Çekim Talebi Oluştur</button>
+                <button class="btn-amber" onclick="submitWithdraw()">Çekim Talebi Oluştur</button>
             </div>
 
-            <div class="card">
+            <div class="panel-card">
                 <h2>İşlem Geçmişiniz</h2>
                 <div id="history-list"></div>
             </div>
@@ -412,53 +596,50 @@
 
         <!-- 4. SEKME: AYLIK GELİR (%68) -->
         <div id="tab-income" class="tab-content">
-            <div class="card">
-                <h2 style="color:#38bdf8;">📅 Aylık Gelir Planı (%<span id="lbl-rate-title">68</span>)</h2>
+            <div class="panel-card">
+                <h2 style="color:#818cf8;">📅 Aylık Gelir Planı (%<span id="lbl-rate-title">68</span>)</h2>
                 <p class="desc">Mevcut cüzdan bakiyenize göre aylık <strong>%<span id="lbl-rate-desc">68</span></strong> simülasyon kâr hesaplaması.</p>
 
-                <div class="stat-row">
-                    <span>Mevcut Ana Bakiye:</span>
-                    <strong id="inc-base" style="font-family:'Courier New',monospace;">0.0000000000 SUN</strong>
-                </div>
-                <div class="stat-row">
-                    <span>Aylık Kâr Oranı:</span>
-                    <strong style="color:#34d399;" id="inc-percent">%68</strong>
-                </div>
-                <div class="stat-row">
-                    <span>Aylık Net Kazanç Tutarı:</span>
-                    <strong id="inc-profit" style="color:#38bdf8; font-family:'Courier New',monospace;">+0.0000000000 SUN</strong>
-                </div>
-                <div class="stat-row">
-                    <span>Ay Sonu Toplam Bakiye:</span>
-                    <strong id="inc-total" style="color:#fbbf24; font-family:'Courier New',monospace;">0.0000000000 SUN</strong>
+                <div class="grid-2">
+                    <div class="glow-card glow-purple">
+                        <div class="card-small-title">Ana Bakiye</div>
+                        <div class="card-big-val" id="inc-base">0.00 SUN</div>
+                    </div>
+                    <div class="glow-card glow-green">
+                        <div class="card-small-title">Aylık Kâr (%<span id="inc-percent">68</span>)</div>
+                        <div class="card-big-val" id="inc-profit" style="color:#34d399;">+0.00 SUN</div>
+                    </div>
                 </div>
 
-                <button class="btn btn-blue" style="margin-top:10px;" onclick="claimMonthlyProfit()">🎁 Aylık %<span id="lbl-rate-btn">68</span> Kârı Bakiyeye Aktar</button>
+                <div class="glow-card glow-gold" style="margin-bottom:14px;">
+                    <div class="card-small-title">Ay Sonu Tahmini Toplam Bakiye</div>
+                    <div class="card-big-val" id="inc-total" style="font-size:20px; color:#fbbf24;">0.00 SUN</div>
+                </div>
+
+                <button class="btn-gradient" onclick="claimMonthlyProfit()">🎁 Aylık %<span id="lbl-rate-btn">68</span> Kârı Bakiyeye Aktar</button>
             </div>
         </div>
 
         <!-- 5. SEKME: ŞİFRELİ ADMİN PANELİ -->
         <div id="tab-admin" class="tab-content">
-            <!-- Admin Kilit Ekranı -->
-            <div id="admin-lock-box" class="card">
+            <div id="admin-lock-box" class="panel-card">
                 <h2 style="color:#c084fc;">🔒 Yönetici Doğrulaması</h2>
                 <p class="desc">Admin kontrol merkezine erişmek için yönetici şifresini girin.</p>
                 <label>Admin Şifresi:</label>
                 <input type="password" id="admin-pass-input" placeholder="Şifreyi girin">
-                <button class="btn btn-purple" onclick="unlockAdmin()">Paneli Aç</button>
+                <button class="btn-gradient" onclick="unlockAdmin()">Paneli Aç</button>
             </div>
 
-            <!-- Admin Açık Paneli -->
             <div id="admin-unlocked-box" class="hidden">
-                <div class="card">
+                <div class="panel-card">
                     <h2 style="color:#c084fc;">⚙️ Admin Kontrol Merkezi</h2>
-                    <p class="desc">USDT/TON cüzdan adreslerini tanımlayın, aylık kâr oranını ayarlayın ve talepleri onaylayın.</p>
+                    <p class="desc">USDT/TON adreslerini tanımlayın, aylık kâr oranını ayarlayın ve talepleri onaylayın.</p>
 
                     <label>Admin USDT (TRC20) Cüzdan Adresi:</label>
-                    <input type="text" id="adm-usdt" placeholder="USDT TRC20 adresiniz">
+                    <input type="text" id="adm-usdt">
 
                     <label>Admin TON Cüzdan Adresi:</label>
-                    <input type="text" id="adm-ton" placeholder="TON cüzdan adresiniz">
+                    <input type="text" id="adm-ton">
 
                     <label>Aylık Kâr Oranı (%):</label>
                     <input type="number" id="adm-profit-rate" min="1" max="1000">
@@ -469,21 +650,21 @@
                     <label>Admin Giriş Şifresi:</label>
                     <input type="text" id="adm-new-pass">
 
-                    <button class="btn btn-purple" onclick="saveAdminSettings()">Ayarları Kaydet</button>
+                    <button class="btn-gradient" onclick="saveAdminSettings()">Ayarları Kaydet</button>
                 </div>
 
-                <div class="card">
+                <div class="panel-card">
                     <h2>📋 Tüm Kullanıcı Talepleri</h2>
                     <div id="admin-requests"></div>
                 </div>
             </div>
         </div>
 
-        <!-- ALT SEKME MENÜSÜ -->
+        <!-- ALT MODERN SEKME MENÜSÜ -->
         <div class="bottom-nav">
             <button class="nav-btn active" id="nav-mine" onclick="switchTab('mine')">
-                <span class="icon">⛏️</span>
-                <span>Kazım</span>
+                <span class="icon">🏠</span>
+                <span>Ana Sayfa</span>
             </button>
             <button class="nav-btn" id="nav-deposit" onclick="switchTab('deposit')">
                 <span class="icon">📥</span>
@@ -508,7 +689,6 @@
         const tg = window.Telegram?.WebApp;
         if (tg) tg.expand();
 
-        // Merkezi Sistem Verisi
         let db = JSON.parse(localStorage.getItem('astramine_web_db')) || {
             settings: {
                 adminPass: 'Tuncay3615',
@@ -528,7 +708,6 @@
             localStorage.setItem('astramine_web_db', JSON.stringify(db));
         }
 
-        // Giriş / Kayıt Sekme Değişimi
         function toggleAuthMode(mode) {
             if (mode === 'login') {
                 document.getElementById('login-form').classList.remove('hidden');
@@ -543,7 +722,6 @@
             }
         }
 
-        // Kayıt Olma
         function handleRegister() {
             const username = document.getElementById('reg-user').value.trim();
             const password = document.getElementById('reg-pass').value.trim();
@@ -558,6 +736,8 @@
                 unclaimed: 0.0000000010,
                 baseRatePerSec: 0.0000000100,
                 hashrate: 10,
+                xp: 50,
+                level: 1,
                 lastTick: Date.now()
             };
 
@@ -577,7 +757,6 @@
             initApp();
         }
 
-        // Giriş Yapma
         function handleLogin() {
             const username = document.getElementById('login-user').value.trim();
             const password = document.getElementById('login-pass').value.trim();
@@ -592,27 +771,26 @@
             initApp();
         }
 
-        // Çıkış Yapma
         function logoutUser() {
             currentUser = null;
             isAdminUnlocked = false;
             localStorage.removeItem('astramine_active_user');
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('app-screen').classList.add('hidden');
-            document.getElementById('header-bal-box').classList.add('hidden');
-            document.getElementById('user-subtitle').innerText = 'Kozmik Madencilik Simülasyonu';
+            document.getElementById('user-avatar').innerText = 'A';
         }
 
-        // Uygulamayı Başlat
         function initApp() {
             if (!currentUser || !db.users[currentUser]) return;
 
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            document.getElementById('header-bal-box').classList.remove('hidden');
-            document.getElementById('user-subtitle').innerText = `Kaptan: ${currentUser}`;
+            document.getElementById('welcome-username').innerText = currentUser;
+            document.getElementById('user-avatar').innerText = currentUser.charAt(0).toUpperCase();
 
             const u = db.users[currentUser];
+            if (u.xp === undefined) { u.xp = 50; u.level = 1; }
+
             const now = Date.now();
             const elapsed = (now - u.lastTick) / 1000;
             if (elapsed > 1) {
@@ -624,7 +802,6 @@
             renderUI();
         }
 
-        // Canlı 10 Basamak Sayaç Döngüsü
         setInterval(() => {
             if (!currentUser || !db.users[currentUser]) return;
             const u = db.users[currentUser];
@@ -638,7 +815,6 @@
             if (currentUser) saveDB();
         }, 3000);
 
-        // Sekme Geçişi
         function switchTab(tab) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
@@ -651,13 +827,19 @@
             renderUI();
         }
 
-        // Biriken Kazancı Topla
+        function addXP(pts) {
+            const u = db.users[currentUser];
+            u.xp = (u.xp || 50) + pts;
+            u.level = Math.floor(u.xp / 100) + 1;
+        }
+
         function collectMined() {
             const u = db.users[currentUser];
             if (u.unclaimed < 0.0000000001) return alert('Henüz toplanacak miktar yok.');
             const amt = u.unclaimed;
             u.balance += amt;
             u.unclaimed = 0.0000000000;
+            addXP(20);
             saveDB();
             renderUI();
             alert(`+${amt.toFixed(10)} SUN cüzdanınıza aktarıldı!`);
@@ -666,10 +848,11 @@
         function boostClick() {
             const u = db.users[currentUser];
             u.unclaimed += 0.0000000500 * db.settings.multiplier;
+            addXP(5);
             document.getElementById('live-mined').innerText = u.unclaimed.toFixed(10);
+            renderUI();
         }
 
-        // Yatırma Ekranı Güncelleme
         function updateDepositUI() {
             const method = document.getElementById('dep-method').value;
             const addrBox = document.getElementById('dep-address-section');
@@ -699,7 +882,6 @@
             alert('Adres kopyalandı: ' + text);
         }
 
-        // Yatırma Bildirimi
         function submitDeposit() {
             const u = db.users[currentUser];
             const method = document.getElementById('dep-method').value;
@@ -710,6 +892,7 @@
 
             if (method === 'FREE_TEST') {
                 u.balance += amt;
+                addXP(30);
                 db.transactions.unshift({
                     id: Date.now(),
                     user: currentUser,
@@ -742,7 +925,6 @@
             }
         }
 
-        // Çekim Talebi
         function submitWithdraw() {
             const u = db.users[currentUser];
             const method = document.getElementById('wd-method').value;
@@ -770,13 +952,13 @@
             alert('Çekim talebiniz oluşturuldu!');
         }
 
-        // Aylık %68 Kâr
         function claimMonthlyProfit() {
             const u = db.users[currentUser];
             if (u.balance <= 0) return alert('Kâr hesaplanması için bakiyenizde SUN bulunmalıdır.');
             const rate = db.settings.monthlyProfitRate;
             const profit = u.balance * (rate / 100);
             u.balance += profit;
+            addXP(50);
 
             db.transactions.unshift({
                 id: Date.now(),
@@ -793,7 +975,6 @@
             alert(`Tebrikler! %${rate} oranından +${profit.toFixed(4)} SUN aylık kazancınız eklendi!`);
         }
 
-        // Admin Şifre Kontrolü
         function unlockAdmin() {
             const pass = document.getElementById('admin-pass-input').value.trim();
             if (pass === db.settings.adminPass) {
@@ -825,7 +1006,7 @@
 
             saveDB();
             renderUI();
-            alert('Tüm Admin ayarları başarıyla kaydedildi!');
+            alert('Tüm Admin ayarları kaydedildi!');
         }
 
         function handleRequest(id, approve) {
@@ -848,28 +1029,38 @@
             renderUI();
         }
 
-        // Ekranı Güncelle
         function renderUI() {
             if (!currentUser || !db.users[currentUser]) return;
             const u = db.users[currentUser];
 
-            document.getElementById('header-balance').innerText = u.balance.toFixed(10) + ' SUN';
+            document.getElementById('top-hash').innerText = (u.hashrate * db.settings.multiplier) + ' MH/s';
+            document.getElementById('top-bal-short').innerText = u.balance.toFixed(2);
             document.getElementById('live-mined').innerText = u.unclaimed.toFixed(10);
-            document.getElementById('display-hashrate').innerText = (u.hashrate * db.settings.multiplier) + ' MH/s';
             document.getElementById('display-rate').innerText = (u.baseRatePerSec * db.settings.multiplier).toFixed(10) + ' /sn';
 
-            // Aylık Gelir
+            // XP & Seviye
+            const currentXP = (u.xp || 50) % 100;
+            const lvl = Math.floor((u.xp || 50) / 100) + 1;
+            document.getElementById('lvl-badge').innerText = 'LVL ' + lvl;
+            document.getElementById('xp-text').innerText = `${currentXP} / 100 XP`;
+            document.getElementById('xp-fill').style.width = currentXP + '%';
+
+            // Kartlar & Aylık Gelir
             const rate = db.settings.monthlyProfitRate;
             const profitAmt = u.balance * (rate / 100);
+            document.getElementById('card-balance').innerText = u.balance.toFixed(4) + ' SUN';
+            document.getElementById('card-rate').innerText = rate;
+            document.getElementById('card-monthly-est').innerText = '+' + profitAmt.toFixed(2) + ' SUN';
+
             document.getElementById('lbl-rate-title').innerText = rate;
             document.getElementById('lbl-rate-desc').innerText = rate;
             document.getElementById('lbl-rate-btn').innerText = rate;
-            document.getElementById('inc-base').innerText = u.balance.toFixed(6) + ' SUN';
-            document.getElementById('inc-percent').innerText = '%' + rate;
-            document.getElementById('inc-profit').innerText = '+' + profitAmt.toFixed(6) + ' SUN';
-            document.getElementById('inc-total').innerText = (u.balance + profitAmt).toFixed(6) + ' SUN';
+            document.getElementById('inc-base').innerText = u.balance.toFixed(4) + ' SUN';
+            document.getElementById('inc-percent').innerText = rate;
+            document.getElementById('inc-profit').innerText = '+' + profitAmt.toFixed(4) + ' SUN';
+            document.getElementById('inc-total').innerText = (u.balance + profitAmt).toFixed(4) + ' SUN';
 
-            // Kullanıcının İşlem Geçmişi
+            // İşlem Geçmişi
             const userTxs = db.transactions.filter(t => t.user === currentUser);
             const histEl = document.getElementById('history-list');
             histEl.innerHTML = userTxs.map(h => `
@@ -907,7 +1098,6 @@
             }
         }
 
-        // Sayfa açıldığında aktif oturum varsa başlat
         if (currentUser && db.users[currentUser]) {
             initApp();
         }
