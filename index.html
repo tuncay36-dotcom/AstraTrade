@@ -16,17 +16,19 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 .card{background:#fff;border-radius:16px;padding:16px;margin:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .row{display:flex;justify-content:space-between;align-items:center}
 .bal{font-size:28px;font-weight:800;color:#1c2b4b;margin:6px 0}
-.btn{border:none;border-radius:12px;padding:12px;font-weight:700;font-size:15px;cursor:pointer;width:100%}
-.p-btn{background:#7b61ff;color:#fff}.g-btn{background:#6c757d;color:#fff}.gr-btn{background:#287d4f;color:#fff}
+.btn{border:none;border-radius:12px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;width:100%}
+.p-btn{background:#7b61ff;color:#fff}.g-btn{background:#6c757d;color:#fff}.gr-btn{background:#287d4f;color:#fff}.r-btn{background:#dc3545;color:#fff}
 .boost{background:linear-gradient(90deg,#fff3cd,#ffe69c);padding:12px;border-radius:12px;font-size:12px;margin-top:12px;color:#5c4800}
-.coin{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#f8f9fa;border-radius:12px;margin-top:8px;cursor:pointer;font-weight:600}
-.inp{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;font-size:14px}
+.coin{display:flex;justify-content:space-between;align-items:center;padding:13px;background:#f8f9fa;border-radius:12px;margin-top:8px;cursor:pointer;font-weight:600}
+.inp{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:13px}
+.lbl{font-size:11px;font-weight:700;color:#555;margin-top:6px;display:block}
 .drawer{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:none}
 .menu{width:260px;background:#fff;height:100%;padding:20px;overflow-y:auto}
 .m-item{padding:12px 0;border-bottom:1px solid #f0f0f0;font-weight:600;cursor:pointer}
 .bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px;display:flex;gap:8px;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
 .sec{display:none}.sec.act{display:block}
 .badge{font-size:11px;padding:3px 7px;border-radius:6px;background:#eee}
+.tabs{display:flex;gap:6px;margin:10px 0}.tab{flex:1;padding:8px;text-align:center;background:#eee;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}.tab.on{background:#1c2b4b;color:#fff}
 </style>
 </head>
 <body>
@@ -40,7 +42,7 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 <!-- CABINET -->
 <div id="cab" class="sec act">
   <div class="card">
-    <div class="row"><span data-t="wallet">Your wallet</span><span style="color:#28a745;font-weight:700">+5.10% <small data-t="day">Per day</small></span></div>
+    <div class="row"><span data-t="wallet">Your wallet</span><span style="color:#28a745;font-weight:700">+<span id="wRate">5.10</span>% <small data-t="day">Per day</small></span></div>
     <div class="bal">$ <span id="wBal">0.00000000</span></div>
     <div class="row" style="gap:10px">
       <button class="btn p-btn" onclick="go('topup')" data-t="topup">Top up</button>
@@ -49,7 +51,7 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
     <div class="boost">⚡ <span data-t="boost">Boost the bot to the maximum, invite 1 person or top up your wallet.</span></div>
   </div>
   <div class="card">
-    <div class="row"><span data-t="bonuses">Your bonuses</span><span style="color:#666;font-weight:700">+0.01% <small data-t="day">Per day</small></span></div>
+    <div class="row"><span data-t="bonuses">Your bonuses</span><span style="color:#666;font-weight:700">+<span id="bRate">0.01</span>% <small data-t="day">Per day</small></span></div>
     <div class="bal">$ <span id="bBal">33.00</span></div>
     <p style="font-size:12px;color:#666" data-t="bInfo">Profits from your bonus account are credited to your wallet every second.</p>
   </div>
@@ -60,7 +62,7 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
   <h3 data-t="topupTitle">Top up your wallet</h3>
   <div id="coinList"></div>
   <div id="payBox" style="display:none;margin-top:12px">
-    <b id="selCoin">USDT</b>
+    <b id="selCoin">USDT TRC-20</b>
     <div class="inp" id="admWallet" style="background:#f1f1f1;word-break:break-all;font-size:12px"></div>
     <button class="btn g-btn" onclick="copyText(el('admWallet').innerText)" data-t="copyW">Copy Wallet</button>
     <input id="depAmt" type="number" class="inp" placeholder="Amount USD (min 10)">
@@ -72,13 +74,13 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 <div id="withdraw" class="sec card">
   <h3 data-t="wdTitle">Transfer money</h3>
   <p style="font-size:13px;margin:6px 0"><span data-t="avail">Available:</span> $<b id="wdAvail">0.00</b></p>
-  <select id="wdNet" class="inp"><option>USDT TRC-20</option><option>TON</option><option>SOL</option><option>BTC</option></select>
+  <select id="wdNet" class="inp"><option>USDT TRC-20</option><option>USDT BEP-20</option><option>TON</option><option>SOL</option><option>BTC</option></select>
   <input id="wdAddr" class="inp" placeholder="Your Wallet Address">
   <input id="wdAmt" type="number" class="inp" placeholder="Amount USD">
   <button class="btn p-btn" onclick="sendReq('withdraw')" data-t="transfer">Transfer</button>
 </div>
 
-<!-- AFFILIATE & PROFILE -->
+<!-- AFFILIATE -->
 <div id="aff" class="sec card">
   <h3 data-t="affTitle">Affiliate program</h3>
   <p style="margin:8px 0">Telegram ID: <b id="uId">-</b> | Partner: <b id="uRef">-</b></p>
@@ -103,14 +105,29 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 
 <!-- ADMIN PANEL -->
 <div id="admin" class="sec card">
-  <h3>🛡 Admin (@Tuncay3615)</h3>
-  <input id="setW" class="inp" placeholder="Deposit Wallet Address">
-  <input id="setBot" class="inp" placeholder="Bot Username (without @)">
-  <button class="btn gr-btn" onclick="saveAdmin()" data-t="save">Save Settings</button>
-  <h4 style="margin-top:14px">Requests (Deposit / Withdraw)</h4>
-  <div id="admReqs"></div>
-  <h4 style="margin-top:14px">Help Desk Tickets</h4>
-  <div id="admMsgs"></div>
+  <h3>🛡 Admin Panel (@Tuncay3615)</h3>
+  <div class="tabs">
+    <div class="tab on" onclick="admTab('tSet',this)">⚙ Settings</div>
+    <div class="tab" onclick="admTab('tReq',this)">💳 Requests</div>
+    <div class="tab" onclick="admTab('tHlp',this)">💬 Support</div>
+    <div class="tab" onclick="admTab('tUsr',this)">👥 Users</div>
+  </div>
+  <div id="tSet" class="atab">
+    <span class="lbl">USDT TRC-20 Wallet</span><input id="w_trc" class="inp">
+    <span class="lbl">USDT BEP-20 Wallet</span><input id="w_bep" class="inp">
+    <span class="lbl">Bitcoin (BTC) Wallet</span><input id="w_btc" class="inp">
+    <span class="lbl">Solana (SOL) Wallet</span><input id="w_sol" class="inp">
+    <span class="lbl">TonCoin (TON) Wallet</span><input id="w_ton" class="inp">
+    <span class="lbl">Bot Username (without @)</span><input id="s_bot" class="inp">
+    <span class="lbl">Wallet Daily % / Bonus Daily %</span>
+    <div class="row" style="gap:8px"><input id="s_wr" type="number" step="0.01" class="inp"><input id="s_br" type="number" step="0.01" class="inp"></div>
+    <span class="lbl">Welcome Bonus ($) / Referral Bonus ($)</span>
+    <div class="row" style="gap:8px"><input id="s_wb" type="number" class="inp"><input id="s_rb" type="number" class="inp"></div>
+    <button class="btn gr-btn" onclick="saveAdmin()">💾 Save All Settings</button>
+  </div>
+  <div id="tReq" class="atab" style="display:none"><div id="admReqs">Loading...</div></div>
+  <div id="tHlp" class="atab" style="display:none"><div id="admMsgs">Loading...</div></div>
+  <div id="tUsr" class="atab" style="display:none"><div id="admUsrs">Loading...</div></div>
 </div>
 
 <!-- MENU DRAWER -->
@@ -123,6 +140,7 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
     <div class="m-item" onclick="go('aff')" data-t="affTitle">👥 Affiliate program</div>
     <div class="m-item" onclick="go('help')" data-t="helpTitle">❓ Help Desk</div>
     <div class="m-item" onclick="go('hist')" data-t="histTitle">📊 Transaction history</div>
+    <div class="m-item" onclick="toggleLang();toggleMenu(0)" data-t="langM">🌐 Language: EN / RU</div>
     <div id="admMenu" class="m-item" style="display:none;color:#d9534f" onclick="openAdmin()">🛡 Admin Panel</div>
   </div>
 </div>
@@ -136,22 +154,24 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 
 <script>
 const el=id=>document.getElementById(id);
-let LANG="en", BOT_USER="Cointbot", WALLET_ADDR="TYourTronAddressHere";
-let UDATA=JSON.parse(localStorage.getItem("tc_u")||'{"bal":0,"bonus":33,"l1":0,"l2":0,"ref":""}');
+let LANG="en";
+let CFG={trc:"TYourTronAddress",bep:"0xYourBep20Address",btc:"bc1YourBtcAddress",sol:"YourSolAddress",ton:"UQYourTonAddress",bot:"Cointbot",wr:5.10,br:0.01,wb:33,rb:12};
+let UDATA={bal:0,bonus:33,l1:0,l2:0,ref:"",lastTick:Date.now()};
 const TG_BASE="https://t"+".me/";
 
 const T={
-  en:{menu:"Menu",wallet:"Your wallet",day:"Per day",topup:"Top up",transfer:"Transfer",boost:"Boost the bot to the maximum, invite 1 person or top up your wallet.",bonuses:"Your bonuses",bInfo:"Profits from your bonus account are credited to your wallet every second.",topupTitle:"Top up your wallet",copyW:"Copy Wallet",paid:"I Completed Payment",wdTitle:"Transfer money",avail:"Available:",affTitle:"Affiliate program",copyL:"Copy Link",helpTitle:"Help Desk",send:"Send",histTitle:"Transaction history",save:"Save Settings",cab:"🏠 Cabinet",topupW:"💳 Top up wallet",transM:"💸 Transfer money",inv:"Invite +$12",ok:"Done!"},
-  ru:{menu:"Меню",wallet:"Ваш кошелек",day:"В день",topup:"Пополнить",transfer:"Перевод",boost:"Ускорьте бота на максимум, пригласите 1 человека или пополните кошелек.",bonuses:"Ваши бонусы",bInfo:"Прибыль с бонусного счета начисляется каждую секунду.",topupTitle:"Пополнить кошелек",copyW:"Копировать адрес",paid:"Я оплатил",wdTitle:"Перевод средств",avail:"Доступно:",affTitle:"Партнерская программа",copyL:"Копировать ссылку",helpTitle:"Служба поддержки",send:"Отправить",histTitle:"История операций",save:"Сохранить",cab:"🏠 Кабинет",topupW:"💳 Пополнить кошелек",transM:"💸 Перевод средств",inv:"Пригласить +$12",ok:"Готово!"}
+  en:{menu:"Menu",wallet:"Your wallet",day:"Per day",topup:"Top up",transfer:"Transfer",boost:"Boost the bot to the maximum, invite 1 person or top up your wallet.",bonuses:"Your bonuses",bInfo:"Profits from your bonus account are credited to your wallet every second.",topupTitle:"Top up your wallet",copyW:"Copy Wallet",paid:"I Completed Payment",wdTitle:"Transfer money",avail:"Available:",affTitle:"Affiliate program",copyL:"Copy Link",helpTitle:"Help Desk",send:"Send",histTitle:"Transaction history",cab:"🏠 Cabinet",topupW:"💳 Top up wallet",transM:"💸 Transfer money",langM:"🌐 Language: EN / RU",inv:"Invite +$12",ok:"Done!"},
+  ru:{menu:"Меню",wallet:"Ваш кошелек",day:"В день",topup:"Пополнить",transfer:"Перевод",boost:"Ускорьте бота на максимум, пригласите 1 человека или пополните кошелек.",bonuses:"Ваши бонусы",bInfo:"Прибыль с бонусного счета начисляется каждую секунду.",topupTitle:"Пополнить кошелек",copyW:"Копировать адрес",paid:"Я оплатил",wdTitle:"Перевод средств",avail:"Доступно:",affTitle:"Партнерская программа",copyL:"Копировать ссылку",helpTitle:"Служба поддержки",send:"Отправить",histTitle:"История операций",cab:"🏠 Кабинет",topupW:"💳 Пополнить кошелек",transM:"💸 Перевод средств",langM:"🌐 Язык: EN / RU",inv:"Пригласить +$12",ok:"Готово!"}
 };
 function toggleLang(){LANG=LANG==="en"?"ru":"en";el("langBtn").innerText=LANG==="en"?"🇺🇸":"🇷🇺";document.querySelectorAll("[data-t]").forEach(e=>{if(T[LANG][e.dataset.t])e.innerText=T[LANG][e.dataset.t]});}
 function toggleMenu(s){el("drawer").style.display=s?"block":"none";}
 function go(id){if(id==="admin"&&!isAdmin())return;document.querySelectorAll(".sec").forEach(s=>s.classList.remove("act"));el(id).classList.add("act");toggleMenu(0);}
+function admTab(id,btn){document.querySelectorAll(".atab").forEach(t=>t.style.display="none");document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));el(id).style.display="block";btn.classList.add("on");}
 function copyText(t){if(!t)return;navigator.clipboard?.writeText(t);alert(T[LANG].ok);}
 
-const coins=["Tether (USDT)","USD Coin (USDC)","Bitcoin (BTC)","Polygon (POL)","Solana (SOL)","TonCoin (TON)","Ethereum (ETH)","LiteCoin (LTC)"];
-el("coinList").innerHTML=coins.map(c=>`<div class="coin" onclick="selPay('${c}')"><span>${c}</span><span>›</span></div>`).join("");
-function selPay(c){el("selCoin").innerText=c;el("admWallet").innerText=WALLET_ADDR;el("payBox").style.display="block";}
+const coins=[{n:"USDT (TRC-20)",k:"trc"},{n:"USDT (BEP-20)",k:"bep"},{n:"Bitcoin (BTC)",k:"btc"},{n:"Solana (SOL)",k:"sol"},{n:"TonCoin (TON)",k:"ton"}];
+el("coinList").innerHTML=coins.map(c=>`<div class="coin" onclick="selPay('${c.n}','${c.k}')"><span>${c.n}</span><span>›</span></div>`).join("");
+function selPay(name,key){el("selCoin").innerText=name;el("admWallet").innerText=CFG[key]||CFG.trc;el("payBox").style.display="block";}
 
 function getTgUser(){
   const tg=window.Telegram?.WebApp;
@@ -173,8 +193,7 @@ function getStartRef(){
 let tgU=getTgUser()||{id:0,username:""};
 let UID=tgU.id?String(tgU.id):"";
 let START_REF=getStartRef();
-
-const isAdmin=()=>String(tgU.username||"").toLowerCase()==="tuncay3615";
+const isAdmin=()=>String(tgU.username||"").toLowerCase()==="tuncay3615"||UID==="5288849394";
 
 const DB_URL="https://gamelevel-5ce18-default-rtdb"+".firebaseio.com";
 firebase.initializeApp({databaseURL:DB_URL});
@@ -188,32 +207,46 @@ firebase.database().ref(".info/connected").on("value",snap=>{
 });
 setInterval(()=>{if(navigator.onLine)try{firebase.database().goOnline();}catch(e){}},15000);
 
-function openAdmin(){
-  if(!isAdmin())return;
-  loadAdmin();
-  go("admin");
-}
+function openAdmin(){if(!isAdmin())return;loadAdmin();go("admin");}
+
+db.child("settings").on("value",s=>{
+  if(s.exists())CFG={...CFG,...s.val()};
+  el("wRate").innerText=Number(CFG.wr).toFixed(2);
+  el("bRate").innerText=Number(CFG.br).toFixed(2);
+  el("w_trc").value=CFG.trc||""; el("w_bep").value=CFG.bep||"";
+  el("w_btc").value=CFG.btc||""; el("w_sol").value=CFG.sol||""; el("w_ton").value=CFG.ton||"";
+  el("s_bot").value=CFG.bot||"Cointbot"; el("s_wr").value=CFG.wr; el("s_br").value=CFG.br;
+  el("s_wb").value=CFG.wb; el("s_rb").value=CFG.rb;
+  if(UID)el("refLink").value=TG_BASE+CFG.bot+"?startapp="+UID;
+});
 
 function initUser(id,uname){
   UID=String(id); el("uId").innerText=UID;
-  el("refLink").value=TG_BASE+BOT_USER+"?startapp="+UID;
+  el("refLink").value=TG_BASE+CFG.bot+"?startapp="+UID;
   if(isAdmin())el("admMenu").style.display="block";
 
   db.child("users/"+UID).once("value",s=>{
     if(!s.exists()){
       const ref=(START_REF&&START_REF!==UID)?START_REF:"";
-      db.child("users/"+UID).set({id:UID,user:uname||"",bal:0,bonus:33,l1:0,l2:0,ref:ref,ts:Date.now()});
-      if(ref) db.child("users/"+ref).once("value",rs=>{if(rs.exists()){const r=rs.val();db.child("users/"+ref).update({l1:(r.l1||0)+1,bonus:(r.bonus||33)+12});if(r.ref)db.child("users/"+r.ref+"/l2").transaction(x=>(x||0)+1);}});
+      const initObj={id:UID,user:uname||"",bal:0,bonus:Number(CFG.wb||33),l1:0,l2:0,ref:ref,lastTick:Date.now()};
+      db.child("users/"+UID).set(initObj);
+      if(ref) db.child("users/"+ref).once("value",rs=>{if(rs.exists()){const r=rs.val();db.child("users/"+ref).update({l1:(r.l1||0)+1,bonus:Number(r.bonus||33)+Number(CFG.rb||12)});if(r.ref)db.child("users/"+r.ref+"/l2").transaction(x=>(x||0)+1);}});
     }
   });
 
   db.child("users/"+UID).on("value",s=>{
-    if(!s.exists())return; UDATA=s.val();
-    localStorage.setItem("tc_u",JSON.stringify(UDATA));
+    if(!s.exists())return;
+    const d=s.val();
+    const now=Date.now();
+    const elapsed=Math.max(0,(now-(d.lastTick||now))/1000);
+    const ratePerSec=((Number(d.bal||0)*(CFG.wr/100))+(Number(d.bonus||33)*(CFG.br/100)))/86400;
+    const syncedBal=Number(d.bal||0)+(elapsed*ratePerSec);
+    UDATA={...d,bal:syncedBal,lastTick:now};
+    if(elapsed>3) db.child("users/"+UID).update({bal:syncedBal,lastTick:now});
     el("uRef").innerText=UDATA.ref||"-";
     el("l1").innerText=UDATA.l1||0; el("l2").innerText=UDATA.l2||0;
     el("bBal").innerText=Number(UDATA.bonus||33).toFixed(2);
-    el("wdAvail").innerText=Number(UDATA.bal||0).toFixed(4);
+    el("wdAvail").innerText=syncedBal.toFixed(4);
   });
 
   db.child("requests").orderByChild("uid").equalTo(UID).on("value",s=>{
@@ -227,8 +260,6 @@ function initUser(id,uname){
   });
 }
 
-db.child("settings").on("value",s=>{const v=s.val()||{};if(v.wallet)WALLET_ADDR=v.wallet;if(v.bot)BOT_USER=v.bot;el("setW").value=WALLET_ADDR;el("setBot").value=BOT_USER;if(UID)el("refLink").value=TG_BASE+BOT_USER+"?startapp="+UID;});
-
 if(UID) initUser(UID,tgU.username);
 else{
   let tries=0;
@@ -239,10 +270,14 @@ else{
   },300);
 }
 
+let tickCount=0;
 setInterval(()=>{
-  const inc=((Number(UDATA.bal||0)*0.051)+(Number(UDATA.bonus||33)*0.0001))/86400;
+  if(!UID)return;
+  const inc=((Number(UDATA.bal||0)*(CFG.wr/100))+(Number(UDATA.bonus||33)*(CFG.br/100)))/86400;
   UDATA.bal=Number(UDATA.bal||0)+inc;
   el("wBal").innerText=UDATA.bal.toFixed(8);
+  tickCount++;
+  if(tickCount>=10){tickCount=0;db.child("users/"+UID).update({bal:UDATA.bal,lastTick:Date.now()});}
 },1000);
 
 function inviteTg(){const u=el("refLink").value;const tg=window.Telegram?.WebApp;if(tg?.openTelegramLink)tg.openTelegramLink(TG_BASE+"share/url?url="+encodeURIComponent(u));else copyText(u);}
@@ -254,7 +289,7 @@ function sendReq(type){
   if(type==="withdraw"){
     if(amt>UDATA.bal)return alert("Insufficient balance");
     if(!el("wdAddr").value)return alert("Enter wallet");
-    db.child("users/"+UID+"/bal").set(UDATA.bal-amt);
+    db.child("users/"+UID).update({bal:UDATA.bal-amt,lastTick:Date.now()});
   }
   const detail=type==="deposit"?el("selCoin").innerText:`${el("wdNet").value}: ${el("wdAddr").value}`;
   db.child("requests").push({uid:UID,user:tgU.username||UID,type,amt,detail,status:"pending",ts:Date.now()});
@@ -267,17 +302,29 @@ function sendMsg(){
   el("msgInp").value=""; alert(T[LANG].ok);
 }
 
-function saveAdmin(){if(!isAdmin())return;db.child("settings").set({wallet:el("setW").value,bot:el("setBot").value});alert(T[LANG].ok);}
+function saveAdmin(){
+  if(!isAdmin())return;
+  db.child("settings").set({
+    trc:el("w_trc").value,bep:el("w_bep").value,btc:el("w_btc").value,sol:el("w_sol").value,ton:el("w_ton").value,
+    bot:el("s_bot").value,wr:Number(el("s_wr").value||5.1),br:Number(el("s_br").value||0.01),
+    wb:Number(el("s_wb").value||33),rb:Number(el("s_rb").value||12)
+  });
+  alert(T[LANG].ok);
+}
 
 function loadAdmin(){
   if(!isAdmin())return;
   db.child("requests").on("value",s=>{
-    let h=""; s.forEach(c=>{const r=c.val(),k=c.key;if(r.status==="pending")h+=`<div class="coin" style="flex-direction:column;align-items:flex-start"><div><b>${r.type}</b> $${r.amt} (${r.user})<br><small>${r.detail}</small></div><div class="row" style="gap:6px;width:100%;margin-top:6px"><button class="btn gr-btn" onclick="actReq('${k}','${r.uid}','${r.type}',${r.amt},1)">Approve</button><button class="btn g-btn" onclick="actReq('${k}','${r.uid}','${r.type}',${r.amt},0)">Reject</button></div></div>`;});
-    el("admReqs").innerHTML=h||"Empty";
+    let h=""; s.forEach(c=>{const r=c.val(),k=c.key;if(r.status==="pending")h+=`<div class="coin" style="flex-direction:column;align-items:flex-start"><div><b>${r.type.toUpperCase()}</b> $${r.amt} (${r.user})<br><small>${r.detail}</small></div><div class="row" style="gap:6px;width:100%;margin-top:6px"><button class="btn gr-btn" onclick="actReq('${k}','${r.uid}','${r.type}',${r.amt},1)">Approve</button><button class="btn r-btn" onclick="actReq('${k}','${r.uid}','${r.type}',${r.amt},0)">Reject</button></div></div>`;});
+    el("admReqs").innerHTML=h||"No pending requests";
   });
   db.child("tickets").on("value",s=>{
-    let h=""; s.forEach(c=>{const m=c.val(),k=c.key;h+=`<div style="background:#f8f9fa;padding:10px;border-radius:10px;margin-top:8px"><b>${m.user}:</b> ${m.q}<input id="rep_${k}" class="inp" value="${m.a||""}" placeholder="Reply..."><button class="btn p-btn" onclick="repMsg('${k}')">Reply</button></div>`;});
-    el("admMsgs").innerHTML=h||"Empty";
+    let h=""; s.forEach(c=>{const m=c.val(),k=c.key;h+=`<div style="background:#f8f9fa;padding:10px;border-radius:10px;margin-top:8px"><b>${m.user}:</b> ${m.q}<input id="rep_${k}" class="inp" value="${m.a||""}" placeholder="Write reply..."><button class="btn p-btn" onclick="repMsg('${k}')">Send Reply</button></div>`;});
+    el("admMsgs").innerHTML=h||"No messages";
+  });
+  db.child("users").on("value",s=>{
+    let h=""; s.forEach(c=>{const u=c.val();h+=`<div class="coin"><div><b>${u.user||u.id}</b><br><small>ID: ${u.id} | L1: ${u.l1||0}</small></div><div>$${Number(u.bal||0).toFixed(4)}</div></div>`;});
+    el("admUsrs").innerHTML=h||"No users";
   });
 }
 
