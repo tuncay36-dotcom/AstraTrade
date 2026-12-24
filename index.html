@@ -3,38 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TachCore - Authorization & Dashboard</title>
+<title>TechCore Telegram App</title>
 <script src="https://telegram.org"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-/* --- 1. AUTHORIZATION GİRİŞ EKRANI --- */
+/* 1. AUTHORIZATION GİRİŞ EKRANI */
 #auth-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:#f3f4f6;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;z-index:100}
 .auth-card{background:#ffffff;width:100%;max-width:360px;border-radius:22px;padding:32px 24px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.06);border:1px solid #e5e7eb}
 .auth-sub{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:1.2px;margin-top:14px}
 .auth-title{font-size:22px;font-weight:800;color:#111827;margin:6px 0 12px}
-.auth-desc{font-size:14px;color:#4b5563;line-height:1.5;margin-bottom:24px}
+.auth-desc{font-size:14px;color:#4b5563;line-height:1.5;margin-bottom:20px}
 .auth-user-pill{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:12px;padding:10px;font-size:13px;font-weight:700;color:#2e6f40;margin-bottom:20px}
-.next-btn{width:100%;background:#8b5cf6;color:#ffffff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(139,92,246,.35);transition:transform .1s}
-.next-btn:active{transform:scale(.97)}
+.next-btn{width:100%;background:#8b5cf6;color:#ffffff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(139,92,246,.35)}
 
-/* --- 2. DASHBOARD EKRANI --- */
+/* 2. DASHBOARD EKRANI */
 #dash-screen{display:none;flex-direction:column;height:100vh;width:100%}
 
 .header-wrap{padding:10px 14px 6px;background:#f3f4f6;z-index:20}
 .header{background:#ebebed;padding:10px 14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.04)}
-.menu-btn{background:transparent;border:none;font-size:15px;font-weight:600;color:#6b7280;display:flex;align-items:center;gap:8px;cursor:pointer}
-.menu-lines{font-size:18px;color:#6b7280;line-height:1}
+.menu-btn{background:transparent;border:none;font-size:15px;font-weight:600;color:#6b7280;display:flex;align-items:center;gap:6px;cursor:pointer}
 
-/* Taçlı TechCore Logosu */
-.logo-box{position:relative;display:inline-flex;align-items:baseline;font-size:27px;font-weight:900;letter-spacing:-0.8px;line-height:1}
+.logo-box{position:relative;display:inline-flex;align-items:baseline;font-size:27px;font-weight:900;letter-spacing:-0.8px;line-height:1;cursor:pointer}
 .logo-crown{position:absolute;top:-9px;left:1px;width:24px;height:10px}
 .logo-te{color:#ea6666}
 .logo-ch{color:#1f2937}
 .logo-core{position:absolute;top:-5px;right:-26px;font-size:10px;font-weight:800;color:#1f2937}
 
-.flag-btn{background:#e11d48;width:38px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer;font-size:16px}
+.right-actions{display:flex;align-items:center;gap:6px}
+.admin-badge-btn{background:#111827;color:#fbbf24;border:1.5px solid #fbbf24;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;display:none}
+.flag-btn{background:#e11d48;width:36px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
 
 .container{flex:1;overflow-y:auto;padding:8px 14px 24px;display:flex;flex-direction:column;gap:14px}
 
@@ -55,13 +54,14 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .val-rate{font-size:22px;font-weight:800;color:#27272a;letter-spacing:-0.5px}
 
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.btn{border:none;padding:12px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .08s}
-.btn:active{transform:scale(.97)}
+.btn{border:none;padding:12px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
 .btn-purple{background:#8b5cf6;color:#fff}
 .btn-gray{background:#6b7280;color:#fff}
+.btn-green{background:#2e6f40;color:#fff}
+.btn-red{background:#dc2626;color:#fff}
 
 .promo-wrap{position:relative;margin-top:4px}
-.bolt-icon{position:absolute;top:-14px;left:-10px;font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));z-index:5;transform:rotate(-8deg)}
+.bolt-icon{position:absolute;top:-14px;left:-10px;font-size:26px;z-index:5;transform:rotate(-8deg)}
 .promo-banner{background:linear-gradient(125deg,#fef9c3 0%,#eab308 55%,#ca8a04 100%);border-radius:12px;padding:12px 14px 12px 22px;font-size:12px;font-weight:500;color:#1f2937;line-height:1.38}
 .info-banner{background:#d4d4d8;border-radius:12px;padding:13px 14px;font-size:12px;font-weight:500;color:#27272a;line-height:1.4}
 
@@ -74,13 +74,13 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .seg-row{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:2px}
 .seg-btn{border:none;border-radius:12px;padding:13px 10px;font-size:13px;font-weight:700;cursor:pointer;position:relative;background:#ffffff;color:#1f2937;box-shadow:0 2px 6px rgba(0,0,0,.04)}
 .seg-btn.active{background:linear-gradient(90deg,#84a955 0%,#2d6a4f 50%,#1d4ed8 100%);color:#ffffff}
-.seg-badge{position:absolute;top:-12px;left:-6px;font-size:22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.seg-badge{position:absolute;top:-12px;left:-6px;font-size:22px}
 
-/* Dinamik Sekme İçeriği (Kariyer / Kar Artırma) */
 .dynamic-box{background:#ffffff;border-radius:18px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .rank-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}
 .rank-row:last-child{border-bottom:none}
 
+/* Telegram Ortaklık Kartı */
 .ref-card{background:#ffffff;border-radius:18px;padding:18px 0 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .ref-head{padding:0 18px 14px}
 .ref-head h3{font-size:16px;font-weight:800;color:#1f2937;margin-bottom:8px}
@@ -88,17 +88,16 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .ref-strip{background:#ebebed;padding:12px 18px;font-size:14px;font-weight:800;color:#1f2937;margin-bottom:14px}
 .ref-body{padding:0 18px}
 .ref-sub{font-size:13px;color:#374151;line-height:1.45;margin-bottom:12px}
-.ref-link-link{color:#2e6f40;font-weight:700;text-decoration:underline;text-decoration-style:dotted;cursor:pointer}
 .link-box{background:#ebebed;border-radius:10px;padding:10px 14px;margin-bottom:14px}
 .link-lbl{font-size:11px;color:#6b7280;margin-bottom:3px}
-.link-url{font-size:13px;font-weight:600;color:#1f2937;word-break:break-all}
+.link-url{font-size:13px;font-weight:700;color:#2e6f40;word-break:break-all}
 .copy-full-btn{width:100%;background:#8b5cf6;color:#ffffff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
 
 .stat-card{background:#ffffff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .stat-title{font-size:13px;font-weight:700;color:#374151;margin-bottom:8px}
 .stat-bottom{display:flex;justify-content:space-between;align-items:center}
 .stat-num{font-size:18px;font-weight:800;color:#1f2937;font-variant-numeric:tabular-nums}
-.stat-inc{font-size:13px;font-weight:800;color:#2e6f40;display:flex;align-items:center;gap:4px}
+.stat-inc{font-size:13px;font-weight:800;color:#2e6f40}
 
 .footer{display:flex;align-items:center;gap:14px;padding:8px 6px 14px}
 .footer-txt{font-size:11px;color:#6b7280;line-height:1.4}
@@ -109,21 +108,30 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .icon-btn.blue{background:#2563eb}
 .green-badge{position:absolute;top:-3px;right:-3px;width:11px;height:11px;background:#22c55e;border-radius:50%;border:2px solid #f3f4f6}
 
-/* Yan Açılır Menü (Drawer) */
+/* Admin Paneli Modalı */
+.admin-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.85);z-index:95;display:flex;justify-content:center;align-items:center;padding:16px}
+.admin-box{background:#111827;color:#f8fafc;width:100%;max-width:390px;max-height:88vh;border-radius:20px;border:2px solid #fbbf24;padding:18px;overflow-y:auto}
+.adm-title{font-size:17px;font-weight:900;color:#fbbf24;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #374151;padding-bottom:10px;margin-bottom:14px}
+.adm-group{background:#1f2937;padding:12px;border-radius:12px;margin-bottom:12px}
+.adm-lbl{font-size:11px;color:#9ca3af;margin-bottom:6px;display:block;font-weight:700}
+.adm-input{width:100%;background:#0f172a;border:1px solid #4b5563;color:#fff;padding:9px 12px;border-radius:8px;font-size:13px;margin-bottom:8px}
+.adm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+
+/* Yan Menü & Standart Modal */
 .drawer-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.5);z-index:80}
-.drawer{width:260px;height:100%;background:#ffffff;padding:24px 18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+.drawer{width:260px;height:100%;background:#ffffff;padding:24px 18px;display:flex;flex-direction:column;justify-content:space-between}
 .drawer-item{padding:13px 12px;border-radius:10px;font-size:14px;font-weight:700;color:#374151;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:4px}
-.drawer-item:hover,.drawer-item.active{background:#f3f4f6;color:#2e6f40}
+.drawer-item.active{background:#f3f4f6;color:#2e6f40}
 
 .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.6);display:flex;justify-content:center;align-items:center;z-index:90}
-.modal-box{background:#fff;width:86%;max-width:340px;border-radius:18px;padding:20px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+.modal-box{background:#fff;width:86%;max-width:340px;border-radius:18px;padding:20px;text-align:center}
 .hidden{display:none!important}
-.toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:8px 16px;border-radius:50px;font-size:12px;font-weight:700;z-index:95;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:8px 16px;border-radius:50px;font-size:12px;font-weight:700;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
 </style>
 </head>
 <body>
 
-<!-- 1. AUTHORIZATION GİRİŞ EKRANI -->
+<!-- 1. TELEGRAM YETKİLENDİRME EKRANI -->
 <div id="auth-screen">
   <div class="auth-card">
     <div style="padding-right:24px;margin-bottom:10px">
@@ -135,21 +143,22 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
         <span class="logo-core" style="font-size:11px;right:-28px">core</span>
       </div>
     </div>
-    <div class="auth-sub">TachCore - Authorization</div>
+    <div class="auth-sub">Telegram Mini App</div>
     <h2 class="auth-title">Dashboard</h2>
-    <p class="auth-desc" id="t-auth-desc">To log in to your personal account, click the <b>Next</b> button to continue the process.</p>
-    <div class="auth-user-pill" id="auth-user-label">Account Ready ✓</div>
+    <p class="auth-desc">Telegram hesabınızla kişisel kontrol paneline bağlanmak için <b>Next</b> butonuna tıklayın.</p>
+    <div class="auth-user-pill" id="auth-user-label">Telegram Bağlantısı Hazır ✓</div>
     <button class="next-btn" onclick="enterDashboard()">Next ➔</button>
   </div>
 </div>
 
-<!-- 2. DASHBOARD KONTROL PANELİ -->
+<!-- 2. DASHBOARD EKRANI -->
 <div id="dash-screen">
   <div class="header-wrap">
     <div class="header">
-      <button class="menu-btn" onclick="toggleDrawer(true)"><span class="menu-lines">≡</span> Menu</button>
-      <div style="padding-right:22px">
-        <div class="logo-box">
+      <button class="menu-btn" onclick="toggleDrawer(true)"><span style="font-size:18px">≡</span> Menu</button>
+      
+      <div style="padding-right:20px">
+        <div class="logo-box" onclick="logoTap()">
           <svg class="logo-crown" viewBox="0 0 24 12" fill="none">
             <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
           </svg>
@@ -157,7 +166,11 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
           <span class="logo-core">core</span>
         </div>
       </div>
-      <div class="flag-btn" id="flag-display" onclick="cycleLang()">🇹🇷</div>
+
+      <div class="right-actions">
+        <button class="admin-badge-btn" id="hdr-admin-btn" onclick="openAdmin()">🛡️ Admin</button>
+        <div class="flag-btn" id="flag-display" onclick="cycleLang()">🇹🇷</div>
+      </div>
     </div>
   </div>
 
@@ -184,7 +197,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
       </div>
       <div class="promo-wrap">
         <div class="bolt-icon">⚡</div>
-        <div class="promo-banner" id="t-promo">
+        <div class="promo-banner">
           Botu maksimuma hızlandırın, <b>1 kişiyi davet edin</b> veya cüzdanınızı doldurun, bundan sonra bot daha da fazla gelir getirmeye başlayacaktır.
         </div>
       </div>
@@ -203,10 +216,10 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
         </div>
         <div class="col-right">
           <div class="lbl" id="t-daily2">Günlük</div>
-          <div class="val-rate">+0.01%</div>
+          <div class="val-rate">+<span id="b-rate">0.01</span>%</div>
         </div>
       </div>
-      <div class="info-banner" id="t-binfo">
+      <div class="info-banner">
         Bonus hesabınızdan elde ettiğiniz kazançlar her saniye cüzdanınıza aktarılır ve çekime hazır hale gelir.
       </div>
     </div>
@@ -235,24 +248,24 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
       </button>
     </div>
 
-    <!-- Dinamik Kariyer / Kazanç Artırma Paneli -->
     <div class="dynamic-box" id="seg-panel"></div>
 
+    <!-- SADECE TELEGRAM BOT REFERANS BAĞLANTISI -->
     <div class="ref-card">
       <div class="ref-head">
-        <h3>Ortaklık programı</h3>
-        <p>Arkadaşlarınızı ve tanıdıklarınızı davet edin ve kazanın <b>12$</b> ödül olarak</p>
+        <h3>Telegram Ortaklık Programı</h3>
+        <p>Arkadaşlarınızı Telegram botuna davet edin ve her kayıt için <b>12$</b> bonus kazanın</p>
       </div>
-      <div class="ref-strip">12$ her arkadaş için</div>
+      <div class="ref-strip">12$ her Telegram daveti için</div>
       <div class="ref-body">
         <p class="ref-sub">
-          Ortaklık bağlantınızı kopyalayın ve kaydolmaları için arkadaşlarınıza ve tanıdıklarınıza tavsiye olarak gönderin., <span style="color:#2e6f40">★</span> <span class="ref-link-link" onclick="openModal('howto')">Nasıl davet edilir?</span>
+          Size özel Telegram davet bağlantınızı kopyalayın ve arkadaşlarınıza gönderin.
         </p>
         <div class="link-box">
-          <div class="link-lbl">Bağlantınız</div>
+          <div class="link-lbl">Telegram Davet Bağlantınız</div>
           <div class="link-url" id="ref-url-text"></div>
         </div>
-        <button class="copy-full-btn" onclick="copyRef()">Kopyala</button>
+        <button class="copy-full-btn" onclick="copyRef()">Telegram Linkini Kopyala</button>
       </div>
     </div>
 
@@ -273,7 +286,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
     </div>
 
     <div class="stat-card">
-      <div class="stat-title">Kullanıcılar</div>
+      <div class="stat-title">Telegram Kullanıcıları</div>
       <div class="stat-bottom">
         <div class="stat-num" id="st-usr">530 398 İnsan</div>
         <div class="stat-inc">+ 5 450 ▲</div>
@@ -291,7 +304,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
         </div>
       </div>
       <div class="footer-txt">
-        © 2015–2026 TechCore Global. Tüm hakları saklıdır.
+        TechCore Telegram Mini App • Yönetici: @Tuncay3615
       </div>
     </div>
   </div>
@@ -311,22 +324,70 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
   </div>
 </div>
 
+<!-- 🛡️ ADMIN PANELİ (@Tuncay3615) -->
+<div class="admin-modal hidden" id="admin-modal">
+  <div class="admin-box">
+    <div class="adm-title">
+      <span>🛡️ Admin Paneli (@Tuncay3615)</span>
+      <button style="background:none;border:none;color:#9ca3af;font-size:20px;cursor:pointer" onclick="closeAdmin()">✕</button>
+    </div>
+
+    <div class="adm-group">
+      <label class="adm-lbl">🤖 Telegram Bot Kullanıcı Adı (@ olmadan)</label>
+      <input type="text" class="adm-input" id="adm-bot-user" placeholder="techcore_bot">
+      <button class="btn btn-purple" style="width:100%;padding:9px" onclick="saveBotUser()">Bot Adını Güncelle</button>
+    </div>
+
+    <div class="adm-group">
+      <label class="adm-lbl">💰 Hızlı Bakiye Ekle (Cüzdanınız)</label>
+      <div class="adm-grid">
+        <button class="btn btn-green" style="padding:8px" onclick="admAddBal(10)">+$10</button>
+        <button class="btn btn-green" style="padding:8px" onclick="admAddBal(100)">+$100</button>
+        <button class="btn btn-green" style="padding:8px" onclick="admAddBal(1000)">+$1000</button>
+      </div>
+    </div>
+
+    <div class="adm-group">
+      <label class="adm-lbl">🎁 Bonus Bakiyesi & Günlük Kazanç Oranı (%)</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <span style="font-size:10px;color:#9ca3af">Bonus ($)</span>
+          <input type="number" class="adm-input" id="adm-bonus-val" step="1">
+        </div>
+        <div>
+          <span style="font-size:10px;color:#9ca3af">Günlük Oran (%)</span>
+          <input type="number" class="adm-input" id="adm-rate-val" step="0.1">
+        </div>
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:9px" onclick="saveAdminRates()">Oranları Kaydet</button>
+    </div>
+
+    <div class="adm-group">
+      <label class="adm-lbl">💎 Yönetici TON Cüzdan Adresi</label>
+      <input type="text" class="adm-input" id="adm-wallet-addr" placeholder="UQB...">
+      <button class="btn btn-gray" style="width:100%;padding:9px" onclick="saveAdminWallet()">Cüzdanı Kaydet</button>
+    </div>
+
+    <button class="btn btn-red" style="width:100%;padding:10px" onclick="resetAccount()">⚠️ Tüm Bakiyeyi 0.00000000 Yap</button>
+  </div>
+</div>
+
 <!-- Sol Açılır Menü -->
 <div class="drawer-overlay hidden" id="drawer-wrap" onclick="if(event.target===this)toggleDrawer(false)">
   <div class="drawer">
     <div>
       <div style="font-size:18px;font-weight:900;color:#1f2937;margin-bottom:20px;padding-left:10px">TechCore Menu</div>
       <div class="drawer-item active" onclick="toggleDrawer(false)">📊 Dashboard</div>
-      <div class="drawer-item" onclick="toggleDrawer(false);openModal('deposit')">💳 Eklemek (Yatırım)</div>
-      <div class="drawer-item" onclick="toggleDrawer(false);openModal('withdraw')">💸 Transferi (Çekim)</div>
-      <div class="drawer-item" onclick="toggleDrawer(false);copyRef()">🔗 Ortaklık Bağlantısı</div>
-      <div class="drawer-item" onclick="toggleDrawer(false);openModal('live')">📡 Canlı İstatistikler</div>
+      <div class="drawer-item" id="drawer-admin-btn" style="display:none;color:#d97706" onclick="toggleDrawer(false);openAdmin()">🛡️ Admin Paneli</div>
+      <div class="drawer-item" onclick="toggleDrawer(false);openModal('deposit')">💳 Eklemek</div>
+      <div class="drawer-item" onclick="toggleDrawer(false);openModal('withdraw')">💸 Transferi</div>
+      <div class="drawer-item" onclick="toggleDrawer(false);copyRef()">🔗 Telegram Davet Linki</div>
     </div>
     <button class="btn btn-gray" style="width:100%" onclick="logoutAuth()">Çıkış Yap</button>
   </div>
 </div>
 
-<div class="toast" id="toast">Bağlantı kopyalandı!</div>
+<div class="toast" id="toast">İşlem tamamlandı!</div>
 
 <div class="modal hidden" id="modal" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
@@ -337,25 +398,78 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 </div>
 
 <script>
+var ADMIN_USERNAME = "Tuncay3615";
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 var userId = "125643";
+var tgUsername = "";
+var isAdmin = false;
+
 if(tg){
   tg.expand();
   tg.ready();
   if(tg.initDataUnsafe && tg.initDataUnsafe.user){
-    userId = tg.initDataUnsafe.user.id;
-    document.getElementById('auth-user-label').textContent = tg.initDataUnsafe.user.first_name + " (ID: " + userId + ") ✓";
+    var u = tg.initDataUnsafe.user;
+    userId = u.id;
+    tgUsername = u.username || "";
+    document.getElementById('auth-user-label').textContent = u.first_name + (tgUsername ? " (@" + tgUsername + ")" : "") + " ✓";
+
+    // @Tuncay3615 otomatik admin yetkisi
+    if(tgUsername.toLowerCase() === ADMIN_USERNAME.toLowerCase()){
+      isAdmin = true;
+    }
   }
 }
 
-// BotFather'da açtığın botun kullanıcı adını buraya yaz:
-var BOT_USERNAME = "techcore_bot";
-var refLink = ["https://t.me", BOT_USERNAME + "?start=ref_" + userId].join("/");
-document.getElementById('ref-url-text').textContent = refLink;
+var st = {
+  botUser: "techcore_bot",
+  adminWallet: "TON_CUZDAN_ADRESINIZ",
+  mainBal: 0.00000000,
+  bonusBal: 33.00,
+  dailyRate: 5.10,
+  bonusRate: 0.01,
+  refs: 0,
+  depTotal: 58248403,
+  payTotal: 19621369,
+  usrTotal: 530398
+};
+
+try{
+  var saved = localStorage.getItem('techCoreAdmin_v1');
+  if(saved) Object.assign(st, JSON.parse(saved));
+}catch(e){}
+
+function save(){ localStorage.setItem('techCoreAdmin_v1', JSON.stringify(st)); }
+function fmtSpace(n){ return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+
+function getTelegramRefLink(){
+  return ["https://t.me", st.botUser + "?start=ref_" + userId].join("/");
+}
+
+function updateAdminVisibility(){
+  if(isAdmin){
+    document.getElementById('hdr-admin-btn').style.display = 'inline-block';
+    document.getElementById('drawer-admin-btn').style.display = 'flex';
+  }
+}
+
+// Tarayıcıdan girildiğinde logoya 5 kez tıklayarak Admin Panelini açabilme
+var tapCount = 0, tapTimer = null;
+function logoTap(){
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(function(){ tapCount = 0; }, 1500);
+  if(tapCount >= 5){
+    tapCount = 0;
+    isAdmin = true;
+    updateAdminVisibility();
+    openAdmin();
+  }
+}
 
 function enterDashboard(){
   document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('dash-screen').style.display = 'flex';
+  updateAdminVisibility();
 }
 function logoutAuth(){
   toggleDrawer(false);
@@ -366,24 +480,6 @@ function toggleDrawer(show){
   document.getElementById('drawer-wrap').classList.toggle('hidden', !show);
 }
 
-var st = {
-  mainBal: 0.00000000,
-  bonusBal: 33.00,
-  dailyRate: 5.10,
-  refs: 0,
-  depTotal: 58248403,
-  payTotal: 19621369,
-  usrTotal: 530398
-};
-
-try{
-  var saved = localStorage.getItem('techCoreComplete_v1');
-  if(saved) Object.assign(st, JSON.parse(saved));
-}catch(e){}
-
-function save(){ localStorage.setItem('techCoreComplete_v1', JSON.stringify(st)); }
-function fmtSpace(n){ return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-
 function renderMoney(){
   var parts = st.mainBal.toFixed(8).split('.');
   document.getElementById('u-int').textContent = parts[0] + '.';
@@ -393,14 +489,16 @@ function renderMoney(){
   document.getElementById('b-int').textContent = bParts[0] + '.';
   document.getElementById('b-dec').textContent = bParts[1];
   document.getElementById('u-rate').textContent = st.dailyRate.toFixed(2);
+  document.getElementById('b-rate').textContent = st.bonusRate.toFixed(2);
 
+  document.getElementById('ref-url-text').textContent = getTelegramRefLink();
   document.getElementById('st-dep').textContent = fmtSpace(st.depTotal) + " $";
   document.getElementById('st-pay').textContent = fmtSpace(st.payTotal) + " $";
   document.getElementById('st-usr').textContent = fmtSpace(st.usrTotal) + " İnsan";
 }
 
 setInterval(function(){
-  var bonusPerSec = (st.bonusBal * 0.0001) / 86400;
+  var bonusPerSec = (st.bonusBal * (st.bonusRate / 100)) / 86400;
   var mainPerSec = (st.mainBal * (st.dailyRate / 100)) / 86400;
   st.mainBal += (bonusPerSec + mainPerSec) / 10;
   renderMoney();
@@ -414,6 +512,55 @@ setInterval(function(){
 
 setInterval(save, 5000);
 
+// --- ADMIN PANELİ FONKSİYONLARI ---
+function openAdmin(){
+  document.getElementById('adm-bot-user').value = st.botUser;
+  document.getElementById('adm-bonus-val').value = st.bonusBal;
+  document.getElementById('adm-rate-val').value = st.dailyRate;
+  document.getElementById('adm-wallet-addr').value = st.adminWallet;
+  document.getElementById('admin-modal').classList.remove('hidden');
+}
+function closeAdmin(){
+  document.getElementById('admin-modal').classList.add('hidden');
+}
+function saveBotUser(){
+  var val = document.getElementById('adm-bot-user').value.trim().replace('@', '');
+  if(val){
+    st.botUser = val;
+    save(); renderMoney();
+    showToast("✅ Bot kullanıcı adı güncellendi: @" + val);
+  }
+}
+function admAddBal(amt){
+  st.mainBal += amt;
+  save(); renderMoney();
+  showToast("✅ Cüzdana +$" + amt + " eklendi!");
+}
+function saveAdminRates(){
+  var bVal = parseFloat(document.getElementById('adm-bonus-val').value);
+  var rVal = parseFloat(document.getElementById('adm-rate-val').value);
+  if(!isNaN(bVal)) st.bonusBal = bVal;
+  if(!isNaN(rVal)) st.dailyRate = rVal;
+  save(); renderMoney();
+  showToast("✅ Bonus ve günlük oran kaydedildi!");
+}
+function saveAdminWallet(){
+  var wVal = document.getElementById('adm-wallet-addr').value.trim();
+  if(wVal){
+    st.adminWallet = wVal;
+    save();
+    showToast("✅ Yönetici cüzdan adresi kaydedildi!");
+  }
+}
+function resetAccount(){
+  st.mainBal = 0.00000000;
+  st.bonusBal = 33.00;
+  st.refs = 0;
+  save(); renderMoney();
+  closeAdmin();
+  showToast("🔄 Bakiye 0.00000000 olarak sıfırlandı!");
+}
+
 function switchSeg(which){
   document.getElementById('seg-profit').classList.remove('active');
   document.getElementById('seg-career').classList.remove('active');
@@ -422,16 +569,15 @@ function switchSeg(which){
 
   if(which === 'career'){
     box.innerHTML =
-      '<div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#1f2937">🏆 Kariyer Basamakları (Ortak: ' + st.refs + ')</div>' +
+      '<div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#1f2937">🏆 Kariyer Basamakları (Davet: ' + st.refs + ')</div>' +
       '<div class="rank-row"><span>1. Seviye (5 Ortak)</span><b style="color:#2e6f40">+$50 Bonus</b></div>' +
       '<div class="rank-row"><span>2. Seviye (20 Ortak)</span><b style="color:#2e6f40">+$1,000 Ödül</b></div>' +
       '<div class="rank-row"><span>3. Seviye (50 Ortak)</span><b style="color:#2e6f40">+$3,500 Ödül</b></div>';
   } else {
     box.innerHTML =
-      '<div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#1f2937">⚡ Günlük Kazanç Hızı Seviyeleri</div>' +
-      '<div class="rank-row"><span>Standart Hesap</span><b>+5.10% / Gün</b></div>' +
-      '<div class="rank-row"><span>1+ Ortak Daveti</span><b style="color:#2e6f40">+6.50% / Gün</b></div>' +
-      '<div class="rank-row"><span>VIP Cüzdan Yenileme</span><b style="color:#8b5cf6">+8.00% / Gün</b></div>';
+      '<div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#1f2937">⚡ Günlük Kazanç Hızı</div>' +
+      '<div class="rank-row"><span>Aktif Günlük Oran</span><b style="color:#2e6f40">+' + st.dailyRate.toFixed(2) + '% / Gün</b></div>' +
+      '<div class="rank-row"><span>Bonus Hesap Oranı</span><b>+' + st.bonusRate.toFixed(2) + '% / Gün</b></div>';
   }
 }
 
@@ -461,12 +607,14 @@ function showToast(msg){
 }
 
 function copyRef(){
-  if(navigator.clipboard) navigator.clipboard.writeText(refLink);
-  showToast("✅ Ortaklık bağlantısı kopyalandı!");
+  var link = getTelegramRefLink();
+  if(navigator.clipboard) navigator.clipboard.writeText(link);
+  showToast("✅ Telegram davet linki kopyalandı!");
 }
 
 function shareRef(){
-  var shareUrl = "https://t.me" + encodeURIComponent(refLink) + "&text=" + encodeURIComponent("TechCore ile hemen katıl, $33 hoş geldin bonusuyla saniyelik kazanmaya başla!");
+  var link = getTelegramRefLink();
+  var shareUrl = "https://t.me" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Telegram üzerinden hemen katıl, $33 hoş geldin bonusuyla kazanmaya başla!");
   if(tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
   else window.open(shareUrl, "_blank");
 
@@ -483,15 +631,12 @@ function openModal(type){
   var desc = document.getElementById('m-desc');
   if(type === 'deposit'){
     title.textContent = "Cüzdan Yenileme (+5% Bonus)";
-    desc.innerHTML = "İlk cüzdan yenilemenizde anında <b>+%5</b> ekstra bonus ve günlük <b>+%5.10</b> kazanç hızı aktifleşir.";
+    desc.innerHTML = "Yönetici TON Cüzdanı:<br><small style='word-break:break-all;color:#8b5cf6;font-weight:700'>" + st.adminWallet + "</small><br><br>İlk yenilemede <b>+%5</b> ekstra bonus tanımlanır.";
   } else if(type === 'withdraw'){
-    title.textContent = "Transfer İşlemi";
-    desc.innerHTML = "Çekilebilir Cüzdan Bakiyeniz:<br><b style='color:#2e6f40;font-size:18px'>$" + st.mainBal.toFixed(8) + "</b><br><br>Minimum transfer tutarı: <b>$1.00</b>";
-  } else if(type === 'howto'){
-    title.textContent = "Nasıl Davet Edilir?";
-    desc.innerHTML = "1. <b>Kopyala</b> butonuna basarak size özel bağlantıyı alın.<br>2. Arkadaşlarınızla paylaşın.<br>3. Kayıt olan her arkadaşınız için hesabınıza anında <b>+$12.00</b> bonus eklenir.";
+    title.textContent = "Telegram Transferi";
+    desc.innerHTML = "Çekilebilir Cüzdan Bakiyeniz:<br><b style='color:#2e6f40;font-size:18px'>$" + st.mainBal.toFixed(8) + "</b><br><br>Talebiniz yönetici (<b>@Tuncay3615</b>) onayına iletilir.";
   } else {
-    title.textContent = "Canlı Sistem İstatistikleri";
+    title.textContent = "Telegram Ağ Durumu";
     desc.innerHTML = "Aktif Kullanıcı: <b>" + fmtSpace(st.usrTotal) + "</b><br>Toplam Yenileme: <b>" + fmtSpace(st.depTotal) + " $</b>";
   }
   document.getElementById('modal').classList.remove('hidden');
