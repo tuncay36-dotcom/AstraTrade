@@ -3,25 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Meowzilla: City Rampage Airdrop</title>
+<title>Meowzilla 2.0: Boss Rampage</title>
 <script src="https://telegram.org"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',sans-serif}
 body{background:#0f172a;color:#fff;overflow:hidden;height:100vh;width:100vw;display:flex;flex-direction:column}
 
-/* Üst Bilgi & Öfke Barı */
-.hud{position:absolute;top:0;left:0;width:100%;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none}
-.pill{background:rgba(15,23,42,.88);border:2px solid #f59e0b;border-radius:50px;padding:6px 14px;box-shadow:0 4px 15px rgba(0,0,0,.4);font-weight:900;font-size:14px;color:#fde047}
+.hud{position:absolute;top:0;left:0;width:100%;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none}
+.pill{background:rgba(15,23,42,.9);border:2px solid #f59e0b;border-radius:50px;padding:6px 14px;box-shadow:0 4px 15px rgba(0,0,0,.5);font-weight:900;font-size:14px;color:#fde047}
 .pill.lvl{border-color:#f472b6;color:#fbcfe8}
 
-.rage-wrap{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:70%;max-width:280px;z-index:10;pointer-events:none;text-align:center}
-.rage-bg{width:100%;height:10px;background:rgba(0,0,0,.6);border-radius:10px;overflow:hidden;border:1.5px solid #ef4444}
+.rage-wrap{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:72%;max-width:290px;z-index:10;pointer-events:none;text-align:center}
+.rage-bg{width:100%;height:10px;background:rgba(0,0,0,.65);border-radius:10px;overflow:hidden;border:1.5px solid #ef4444}
 .rage-fill{width:0%;height:100%;background:linear-gradient(90deg,#f97316,#ef4444,#fde047);transition:width .1s}
 .rage-txt{font-size:11px;font-weight:900;color:#fca5a5;text-shadow:0 1px 4px #000;margin-top:2px}
 
+/* Boss Uyarı Bannerı */
+.boss-banner{position:absolute;top:85px;left:50%;transform:translateX(-50%);background:rgba(220,38,38,.92);border:2px solid #fde047;padding:6px 16px;border-radius:12px;font-weight:900;font-size:13px;color:#fff;z-index:12;display:none;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.06)}}
+
 #city-canvas{width:100%;height:68%;display:block;touch-action:none}
 
-/* Alt Güçlendirme Paneli */
 .panel{height:32%;background:#1e1b4b;border-top:3px solid #f472b6;border-radius:24px 24px 0 0;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;z-index:15}
 .upg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;height:100%}
 .upg-card{background:#312e81;border:1.5px solid #6366f1;border-radius:16px;padding:8px 6px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
@@ -44,8 +46,10 @@ body{background:#0f172a;color:#fff;overflow:hidden;height:100vh;width:100vw;disp
 
 <div class="rage-wrap">
   <div class="rage-bg"><div class="rage-fill" id="rage-fill"></div></div>
-  <div class="rage-txt" id="rage-txt">ÖFKE BAR: 0% (DOLDUR VE LAZER AT!)</div>
+  <div class="rage-txt" id="rage-txt">ÖFKE BARI: 0%</div>
 </div>
+
+<div class="boss-banner" id="boss-ui">⚠️ MEKA-KÖPEK BOSS! Süre: <span id="boss-time">15</span>sn</div>
 
 <canvas id="city-canvas"></canvas>
 
@@ -82,62 +86,93 @@ body{background:#0f172a;color:#fff;overflow:hidden;height:100vh;width:100vw;disp
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if(tg){ tg.expand(); tg.ready(); }
 
-var st = {
-  tokens: 0,
-  destroyed: 0,
-  lvl: 1,
-  paw: 1,
-  laser: 1,
-  mult: 1
-};
+// --- DAHİLİ SES SENTEZLEYİCİ (HARİCİ DOSYA GEREKTİRMEZ) ---
+var audioCtx = null;
+function playSound(type){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    var now = audioCtx.currentTime;
 
-try{ var s = localStorage.getItem('meowzilla_v1'); if(s) Object.assign(st, JSON.parse(s)); }catch(e){}
-function save(){ localStorage.setItem('meowzilla_v1', JSON.stringify(st)); }
+    if(type === 'hit'){
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+      osc.start(now); osc.stop(now + 0.12);
+    } else if(type === 'boom'){
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.exponentialRampToValueAtTime(25, now + 0.35);
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    } else if(type === 'meow'){
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.15);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.4);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+      osc.start(now); osc.stop(now + 0.4);
+    }
+  }catch(e){}
+}
+
+var st = { tokens: 0, destroyed: 0, lvl: 1, paw: 1, laser: 1, mult: 1 };
+try{ var s = localStorage.getItem('meowzilla_v2'); if(s) Object.assign(st, JSON.parse(s)); }catch(e){}
+function save(){ localStorage.setItem('meowzilla_v2', JSON.stringify(st)); }
 function fmt(n){ return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":Math.floor(n); }
 
 var cv = document.getElementById('city-canvas'), ctx = cv.getContext('2d'), W, H;
 function rsz(){ W = cv.width = cv.clientWidth * devicePixelRatio; H = cv.height = cv.clientHeight * devicePixelRatio; }
 addEventListener('resize', rsz); rsz();
 
-// --- OYUN DEĞİŞKENLERİ ---
-var cat = { x: 0.5, targetX: 0.5, walkCycle: 0, swipeTimer: 0, swipeDir: 1, hat: 'red' };
-var buildings = [];
-var debris = [];
-var tanks = [];
-var shake = 0;
-var rage = 0;
-var laserMode = false;
+var cat = { x: 0.5, targetX: 0.5, walkCycle: 0, swipeTimer: 0, swipeDir: 1, hurtTimer: 0 };
+var buildings = [], debris = [], tanks = [], missiles = [], burgers = [];
+var boss = null;
+var shake = 0, rage = 0, laserMode = false;
 
 var BLD_TYPES = [
-  { name: "Gökdelen", color: "#3b82f6", roof: "#93c5fd", win: "#fef08a", w: 54, h: 140, icon: "" },
-  { name: "Burger Dükkanı", color: "#ef4444", roof: "#fbbf24", win: "#fff", w: 64, h: 85, icon: "🍔" },
-  { name: "Kripto Kulesi", color: "#8b5cf6", roof: "#c4b5fd", win: "#38bdf8", w: 58, h: 165, icon: "💎" },
-  { name: "Otel", color: "#10b981", roof: "#6ee7b7", win: "#fef9c3", w: 60, h: 115, icon: "" }
+  { color: "#3b82f6", roof: "#93c5fd", win: "#fef08a", w: 54, h: 140, icon: "" },
+  { color: "#ef4444", roof: "#fbbf24", win: "#fff", w: 64, h: 85, icon: "🍔" },
+  { color: "#8b5cf6", roof: "#c4b5fd", win: "#38bdf8", w: 58, h: 165, icon: "💎" },
+  { color: "#10b981", roof: "#6ee7b7", win: "#fef9c3", w: 60, h: 115, icon: "" }
 ];
 
 function spawnBuilding(){
-  if(buildings.length >= 6) return;
+  if(boss || buildings.length >= 6) return;
   var t = BLD_TYPES[Math.floor(Math.random() * BLD_TYPES.length)];
   var maxHp = Math.floor((20 + st.lvl * 15) * (t.h / 100));
-  var xPos = 0.12 + Math.random() * 0.76;
   buildings.push({
-    x: xPos,
-    type: t,
-    hp: maxHp,
-    maxHp: maxHp,
-    hitShake: 0,
+    x: 0.12 + Math.random() * 0.76,
+    type: t, hp: maxHp, maxHp: maxHp, hitShake: 0,
     reward: Math.floor((15 + st.lvl * 10) * (1 + (st.mult - 1) * 0.4))
   });
+}
+
+function spawnBoss(){
+  buildings = [];
+  var maxHp = Math.floor((350 + st.lvl * 180) * (1 + st.paw * 0.2));
+  boss = {
+    x: 0.5, dir: 1,
+    hp: maxHp, maxHp: maxHp,
+    timer: 15,
+    hitShake: 0,
+    reward: Math.floor((300 + st.lvl * 150) * (1 + (st.mult - 1) * 0.5))
+  };
+  document.getElementById('boss-ui').style.display = 'block';
+  playSound('meow');
 }
 
 function spawnTank(){
   if(tanks.length >= 3) return;
   var fromLeft = Math.random() < 0.5;
-  tanks.push({
-    x: fromLeft ? -0.1 : 1.1,
-    dir: fromLeft ? 1 : -1,
-    speed: 0.12 + Math.random() * 0.08
-  });
+  tanks.push({ x: fromLeft ? -0.1 : 1.1, dir: fromLeft ? 1 : -1, speed: 0.14, fireCd: 1.5 });
 }
 
 function spawnDebris(wx, wy, color, count){
@@ -145,23 +180,19 @@ function spawnDebris(wx, wy, color, count){
   for(var i = 0; i < count; i++){
     debris.push({
       x: wx, y: wy,
-      vx: (Math.random() - 0.5) * 12 * s,
-      vy: (-Math.random() * 10 - 3) * s,
+      vx: (Math.random() - 0.5) * 14 * s,
+      vy: (-Math.random() * 11 - 3) * s,
       sz: (Math.random() * 8 + 4) * s,
-      rot: Math.random() * 6,
-      vrot: (Math.random() - 0.5) * 0.3,
-      col: color,
-      alpha: 1
+      rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 0.3,
+      col: color, alpha: 1
     });
   }
 }
 
-// --- DEV SEVİMLİ KEDİ (MEOWZILLA) ÇİZİMİ ---
 function drawMeowzilla(now){
   var s = devicePixelRatio;
-  var cx = cat.x * W;
-  var groundY = H * 0.86;
-  var scale = Math.min(1.35, 0.9 + st.lvl * 0.03) * s;
+  var cx = cat.x * W, groundY = H * 0.86;
+  var scale = Math.min(1.35, 0.9 + st.lvl * 0.025) * s;
   var bob = Math.abs(Math.sin(cat.walkCycle)) * 6 * s;
 
   ctx.save();
@@ -171,15 +202,14 @@ function drawMeowzilla(now){
   ctx.fillStyle = "rgba(0,0,0,0.4)";
   ctx.beginPath(); ctx.ellipse(0, bob, 55 * scale, 14 * scale, 0, 0, 7); ctx.fill();
 
-  // Kuyruk (Sallanan beyaz kabarık kuyruk)
-  ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 14 * scale; ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(-30 * scale, -30 * scale);
-  ctx.quadraticCurveTo(-65 * scale, -50 * scale + Math.sin(now * 0.006) * 15 * scale, -55 * scale, -85 * scale);
-  ctx.stroke();
+  // Kuyruk
+  ctx.strokeStyle = cat.hurtTimer > 0 ? "#fca5a5" : "#f8fafc";
+  ctx.lineWidth = 14 * scale; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-30 * scale, -30 * scale);
+  ctx.quadraticCurveTo(-65 * scale, -50 * scale + Math.sin(now * 0.006) * 15 * scale, -55 * scale, -85 * scale); ctx.stroke();
 
-  // Tombul Beyaz Gövde
-  ctx.fillStyle = "#ffffff";
+  // Gövde
+  ctx.fillStyle = cat.hurtTimer > 0 ? "#fecaca" : "#ffffff";
   ctx.beginPath(); ctx.ellipse(0, -45 * scale, 42 * scale, 48 * scale, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2 * scale; ctx.stroke();
 
@@ -188,29 +218,27 @@ function drawMeowzilla(now){
   ctx.beginPath(); ctx.ellipse(-20 * scale, -4 * scale, 16 * scale, 10 * scale, 0, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.ellipse(20 * scale, -4 * scale, 16 * scale, 10 * scale, 0, 0, 7); ctx.fill();
 
-  // Kafa (Ekrandaki sevimli beyaz kedi yüzü)
+  // Kafa
   var headY = -98 * scale;
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = cat.hurtTimer > 0 ? "#fecaca" : "#ffffff";
   ctx.beginPath(); ctx.ellipse(0, headY, 44 * scale, 36 * scale, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
 
   // Kulaklar
-  ctx.fillStyle = "#ffffff";
   ctx.beginPath(); ctx.moveTo(-36 * scale, headY - 20 * scale); ctx.lineTo(-42 * scale, headY - 52 * scale); ctx.lineTo(-14 * scale, headY - 32 * scale); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(36 * scale, headY - 20 * scale); ctx.lineTo(42 * scale, headY - 52 * scale); ctx.lineTo(14 * scale, headY - 32 * scale); ctx.closePath(); ctx.fill();
-  // Pembe Kulak İçi
   ctx.fillStyle = "#fbcfe8";
   ctx.beginPath(); ctx.moveTo(-32 * scale, headY - 22 * scale); ctx.lineTo(-37 * scale, headY - 43 * scale); ctx.lineTo(-19 * scale, headY - 30 * scale); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(32 * scale, headY - 22 * scale); ctx.lineTo(37 * scale, headY - 43 * scale); ctx.lineTo(19 * scale, headY - 30 * scale); ctx.closePath(); ctx.fill();
 
-  // Kırmızı Şapka (Resimdeki 'M' Şapkası)
+  // Kırmızı Şapka ('M')
   ctx.fillStyle = "#dc2626";
   ctx.beginPath(); ctx.arc(0, headY - 26 * scale, 22 * scale, Math.PI, 0); ctx.fill();
   ctx.fillRect(-26 * scale, headY - 28 * scale, 52 * scale, 6 * scale);
   ctx.fillStyle = "#fde047"; ctx.font = "900 " + (14 * scale) + "px Arial"; ctx.textAlign = "center";
   ctx.fillText("M", 0, headY - 30 * scale);
 
-  // Gözler (Öfke modunda kırmızı parlar!)
+  // Gözler
   ctx.fillStyle = laserMode ? "#ef4444" : "#1e293b";
   ctx.beginPath(); ctx.arc(-16 * scale, headY - 2 * scale, 6.5 * scale, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(16 * scale, headY - 2 * scale, 6.5 * scale, 0, 7); ctx.fill();
@@ -220,137 +248,213 @@ function drawMeowzilla(now){
     ctx.beginPath(); ctx.arc(14 * scale, headY - 4 * scale, 2.5 * scale, 0, 7); ctx.fill();
   }
 
-  // Pembe Burun & Kedi Ağzı
+  // Burun & Ağız
   ctx.fillStyle = "#f472b6";
   ctx.beginPath(); ctx.arc(0, headY + 8 * scale, 4 * scale, 0, 7); ctx.fill();
   ctx.strokeStyle = "#475569"; ctx.lineWidth = 2 * scale;
   ctx.beginPath(); ctx.arc(-5 * scale, headY + 12 * scale, 5 * scale, 0, Math.PI); ctx.stroke();
   ctx.beginPath(); ctx.arc(5 * scale, headY + 12 * scale, 5 * scale, 0, Math.PI); ctx.stroke();
 
-  // Vuran Dev Kedi Patisi Animasyonu
+  // Patiler
   var pawOffset = cat.swipeTimer > 0 ? Math.sin(cat.swipeTimer * 20) * 35 * scale : 0;
   ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2 * scale;
-  // Sol Pati
   ctx.beginPath(); ctx.arc((-38 - (cat.swipeDir < 0 ? pawOffset : 0)) * scale, (-45 - (cat.swipeDir < 0 ? pawOffset*0.5 : 0)) * scale, 18 * scale, 0, 7); ctx.fill(); ctx.stroke();
-  // Sağ Pati
   ctx.beginPath(); ctx.arc((38 + (cat.swipeDir > 0 ? pawOffset : 0)) * scale, (-45 - (cat.swipeDir > 0 ? pawOffset*0.5 : 0)) * scale, 18 * scale, 0, 7); ctx.fill(); ctx.stroke();
-
-  // Pembe Pati Yastıkları
   ctx.fillStyle = "#f472b6";
   ctx.beginPath(); ctx.arc((38 + (cat.swipeDir > 0 ? pawOffset : 0)) * scale, (-45 - (cat.swipeDir > 0 ? pawOffset*0.5 : 0)) * scale, 7 * scale, 0, 7); ctx.fill();
 
   ctx.restore();
 
-  // Öfke Modu Lazer Göz Işınları!
-  if(laserMode && buildings.length > 0){
-    var targetB = buildings[0];
-    var bx = targetB.x * W, by = groundY - targetB.type.h * 0.5 * s;
-    ctx.save();
-    ctx.shadowBlur = 20 * s; ctx.shadowColor = "#ef4444";
-    ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 8 * s;
-    ctx.beginPath(); ctx.moveTo(cx - 16 * scale, groundY - bob + headY); ctx.lineTo(bx, by); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx + 16 * scale, groundY - bob + headY); ctx.lineTo(bx, by); ctx.stroke();
-    ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3 * s;
-    ctx.stroke();
-    ctx.restore();
+  // Lazer Göz Işınları (Binalara veya Boss'a)
+  if(laserMode){
+    var tx = null, ty = null;
+    if(boss){ tx = boss.x * W; ty = groundY - 70 * s; }
+    else if(buildings.length > 0){ tx = buildings[0].x * W; ty = groundY - buildings[0].type.h * 0.5 * s; }
+
+    if(tx !== null){
+      ctx.save();
+      ctx.shadowBlur = 22 * s; ctx.shadowColor = "#ef4444";
+      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 9 * s;
+      ctx.beginPath(); ctx.moveTo(cx - 16 * scale, groundY - bob + headY); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 16 * scale, groundY - bob + headY); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3 * s;
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 }
 
-// --- ŞEHİR VE BİNALAR ---
-var lastT = Date.now(), bSpawnT = 0, tSpawnT = 0;
+function drawBoss(now){
+  if(!boss) return;
+  var s = devicePixelRatio;
+  var bx = boss.x * W, groundY = H * 0.86;
+  if(boss.hitShake > 0){ bx += (Math.random() - 0.5) * 12 * s; boss.hitShake -= 0.02; }
+
+  ctx.save();
+  ctx.translate(bx, groundY);
+
+  // Dev Meka-Köpek Gövdesi
+  ctx.fillStyle = "#475569"; ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3 * s;
+  ctx.fillRect(-55 * s, -120 * s, 110 * s, 110 * s);
+  ctx.strokeRect(-55 * s, -120 * s, 110 * s, 110 * s);
+
+  // Kızgın Kırmızı Vizör Göz
+  ctx.fillStyle = "#ef4444";
+  ctx.fillRect(-35 * s, -95 * s, 70 * s, 18 * s);
+  ctx.fillStyle = "#fde047";
+  ctx.fillRect(-20 * s, -90 * s, 12 * s, 8 * s);
+  ctx.fillRect(8 * s, -90 * s, 12 * s, 8 * s);
+
+  // Metal Çene ve Dişler
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(-40 * s, -65 * s, 80 * s, 30 * s);
+  ctx.fillStyle = "#e2e8f0";
+  for(var dx = -30; dx <= 20; dx += 15){
+    ctx.beginPath(); ctx.moveTo(dx*s, -65*s); ctx.lineTo((dx+5)*s, -52*s); ctx.lineTo((dx+10)*s, -65*s); ctx.fill();
+  }
+
+  // Boss Can Çubuğu
+  var bw = 130 * s;
+  ctx.fillStyle = "rgba(0,0,0,0.8)"; ctx.fillRect(-bw/2, -142 * s, bw, 10 * s);
+  ctx.fillStyle = "#ef4444"; ctx.fillRect(-bw/2, -142 * s, bw * Math.max(0, boss.hp / boss.maxHp), 10 * s);
+
+  ctx.restore();
+}
+
+var lastT = Date.now(), bSpawnT = 0, tSpawnT = 0, burgerT = 0;
 function loop(){
   var now = Date.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   var s = devicePixelRatio;
 
-  // Gün Batımı Gökyüzü
   var bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, laserMode ? "#450a0a" : "#1e1b4b");
-  bg.addColorStop(0.6, laserMode ? "#991b1b" : "#be185d");
+  bg.addColorStop(0, boss ? "#450a0a" : (laserMode ? "#701a75" : "#1e1b4b"));
+  bg.addColorStop(0.6, boss ? "#991b1b" : "#be185d");
   bg.addColorStop(1, "#f59e0b");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
   ctx.save();
-  if(shake > 0){
-    shake -= dt * 30;
-    ctx.translate((Math.random() - 0.5) * shake * s, (Math.random() - 0.5) * shake * s);
-  }
+  if(shake > 0){ shake -= dt * 35; ctx.translate((Math.random() - 0.5) * shake * s, (Math.random() - 0.5) * shake * s); }
 
-  // Asfalt Yol ve Zemin
   var groundY = H * 0.86;
-  ctx.fillStyle = "#1e293b";
-  ctx.fillRect(0, groundY, W, H - groundY);
+  ctx.fillStyle = "#1e293b"; ctx.fillRect(0, groundY, W, H - groundY);
   ctx.fillStyle = "#facc15";
   for(var rx = 0; rx < W; rx += 40 * s) ctx.fillRect(rx, groundY + 14 * s, 20 * s, 4 * s);
 
-  // Bina Doğurma ve Çizim
-  bSpawnT -= dt;
-  if(bSpawnT <= 0){ spawnBuilding(); bSpawnT = 1.4; }
+  // Boss Güncelleme
+  if(boss){
+    boss.x += boss.dir * 0.25 * dt;
+    if(boss.x > 0.8) boss.dir = -1;
+    if(boss.x < 0.2) boss.dir = 1;
+    boss.timer -= dt;
+    document.getElementById('boss-time').textContent = Math.max(0, Math.ceil(boss.timer));
+    if(boss.timer <= 0){
+      boss = null;
+      document.getElementById('boss-ui').style.display = 'none';
+      floatTxt(innerWidth/2, innerHeight/3, "Boss Kaçtı!", "#ef4444");
+    }
+    drawBoss(now);
+  } else {
+    bSpawnT -= dt;
+    if(bSpawnT <= 0){ spawnBuilding(); bSpawnT = 1.3; }
+  }
 
+  // Binalar
   for(var i = buildings.length - 1; i >= 0; i--){
     var b = buildings[i];
     var bw = b.type.w * s, bh = b.type.h * s;
     var bx = b.x * W - bw / 2, by = groundY - bh;
     if(b.hitShake > 0){ bx += (Math.random() - 0.5) * 8 * s; b.hitShake -= dt; }
 
-    // Bina Gövdesi
-    ctx.fillStyle = b.type.color;
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.fillStyle = b.type.roof;
-    ctx.fillRect(bx - 3 * s, by - 6 * s, bw + 6 * s, 6 * s);
+    ctx.fillStyle = b.type.color; ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = b.type.roof; ctx.fillRect(bx - 3 * s, by - 6 * s, bw + 6 * s, 6 * s);
 
-    // Pencereler
     ctx.fillStyle = b.type.win;
     for(var wy = by + 12 * s; wy < groundY - 14 * s; wy += 18 * s){
-      for(var wx = bx + 8 * s; wx < bx + bw - 10 * s; wx += 14 * s){
-        ctx.fillRect(wx, wy, 7 * s, 10 * s);
-      }
+      for(var wx = bx + 8 * s; wx < bx + bw - 10 * s; wx += 14 * s) ctx.fillRect(wx, wy, 7 * s, 10 * s);
     }
 
     if(b.type.icon){
       ctx.font = (22 * s) + "px Arial"; ctx.textAlign = "center";
       ctx.fillText(b.type.icon, b.x * W, by - 12 * s);
     }
-
-    // Bina Can Çubuğu
     if(b.hp < b.maxHp){
       ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(bx, by - 14 * s, bw, 5 * s);
       ctx.fillStyle = "#ef4444"; ctx.fillRect(bx, by - 14 * s, bw * (b.hp / b.maxHp), 5 * s);
     }
   }
 
-  // Oyuncak Tanklar (Yolda gidip kediye ateş eder, ezince ekstra token verir)
+  // Tanklar ve Füzeleri
   tSpawnT -= dt;
-  if(tSpawnT <= 0){ spawnTank(); tSpawnT = 2.5; }
+  if(tSpawnT <= 0){ spawnTank(); tSpawnT = 2.8; }
   for(var t = tanks.length - 1; t >= 0; t--){
     var tk = tanks[t];
     tk.x += tk.dir * tk.speed * dt;
+    tk.fireCd -= dt;
+    if(tk.fireCd <= 0 && tk.x > 0.1 && tk.x < 0.9){
+      tk.fireCd = 3.2;
+      missiles.push({ x: tk.x, y: 0.84, vx: (cat.x - tk.x) * 0.6, vy: -0.45 });
+    }
     var tx = tk.x * W, ty = groundY - 12 * s;
     ctx.fillStyle = "#15803d"; ctx.fillRect(tx - 14 * s, ty, 28 * s, 12 * s);
     ctx.fillStyle = "#166534"; ctx.fillRect(tx - 8 * s, ty - 7 * s, 16 * s, 7 * s);
     if(tk.x < -0.2 || tk.x > 1.2) tanks.splice(t, 1);
   }
 
+  // Uçan Füzeler (Dokunup Havada Patlat!)
+  for(var m = missiles.length - 1; m >= 0; m--){
+    var ms = missiles[m];
+    ms.x += ms.vx * dt; ms.y += ms.vy * dt;
+    var mx = ms.x * W, my = ms.y * H;
+    ctx.font = (20 * s) + "px Arial"; ctx.textAlign = "center";
+    ctx.fillText("🚀", mx, my);
+
+    // Kediye çarparsa kısa sersemletme
+    if(Math.abs(ms.x - cat.x) < 0.08 && ms.y < 0.72 && ms.y > 0.55){
+      cat.hurtTimer = 0.4;
+      shake = 10;
+      playSound('boom');
+      spawnDebris(mx, my, "#ef4444", 12);
+      missiles.splice(m, 1);
+    } else if(ms.y < 0.1){
+      missiles.splice(m, 1);
+    }
+  }
+
+  // Öfke Modunda Yağan Altın Burgerler
+  if(laserMode){
+    burgerT -= dt;
+    if(burgerT <= 0){
+      burgerT = 0.45;
+      burgers.push({ x: 0.1 + Math.random() * 0.8, y: 0, vy: 0.45 });
+    }
+  }
+  for(var bgIdx = burgers.length - 1; bgIdx >= 0; bgIdx--){
+    var br = burgers[bgIdx];
+    br.y += br.vy * dt;
+    ctx.font = (26 * s) + "px Arial"; ctx.textAlign = "center";
+    ctx.fillText("🍔", br.x * W, br.y * H);
+    if(br.y > 0.9) burgers.splice(bgIdx, 1);
+  }
+
   // Kedi Hareketi & Lazer Hasarı
-  cat.x += (cat.targetX - cat.x) * 8 * dt;
+  cat.x += (cat.targetX - cat.x) * 9 * dt;
   if(Math.abs(cat.targetX - cat.x) > 0.01) cat.walkCycle += dt * 15;
   if(cat.swipeTimer > 0) cat.swipeTimer -= dt;
+  if(cat.hurtTimer > 0) cat.hurtTimer -= dt;
 
   if(laserMode){
-    rage -= (18 - Math.min(10, st.laser * 0.8)) * dt;
+    rage -= (16 - Math.min(9, st.laser * 0.7)) * dt;
     if(rage <= 0){ rage = 0; laserMode = false; }
-    if(buildings.length > 0){
-      damageBuilding(0, (15 + st.laser * 12) * dt * 4, buildings[0].x * W, groundY - 40 * s, false);
-    }
+    var lDmg = (20 + st.laser * 15) * dt * 4;
+    if(boss) damageBoss(lDmg, boss.x * W, groundY - 70 * s);
+    else if(buildings.length > 0) damageBuilding(0, lDmg, buildings[0].x * W, groundY - 40 * s, false);
   }
 
   document.getElementById('rage-fill').style.width = rage + '%';
   document.getElementById('rage-txt').textContent = laserMode ? "🔥 LAZER GÖZLER AKTİF!" : "ÖFKE BARI: " + Math.floor(rage) + "%";
 
-  // Kediyi Çiz
   drawMeowzilla(now);
 
-  // Yıkım Enkaz Parçacıkları
   for(var d = debris.length - 1; d >= 0; d--){
     var db = debris[d];
     db.x += db.vx; db.y += db.vy; db.vy += 0.45 * s; db.rot += db.vrot; db.alpha -= 0.025;
@@ -364,6 +468,26 @@ function loop(){
   requestAnimationFrame(loop);
 }
 
+function damageBoss(dmg, sx, sy){
+  if(!boss) return;
+  boss.hp -= dmg;
+  boss.hitShake = 0.15;
+  if(boss.hp <= 0){
+    var earn = boss.reward;
+    st.tokens += earn;
+    st.lvl++;
+    spawnDebris(boss.x * W, H * 0.7, "#ef4444", 35);
+    shake = 20;
+    playSound('boom');
+    playSound('meow');
+    boss = null;
+    document.getElementById('boss-ui').style.display = 'none';
+    floatTxt(sx / devicePixelRatio, sy / devicePixelRatio, "🏆 BOSS YENİLDİ! +" + fmt(earn) + " 💎", "#fde047");
+    if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    save(); ui();
+  }
+}
+
 function damageBuilding(idx, dmg, sx, sy, showText){
   var b = buildings[idx];
   if(!b) return;
@@ -373,57 +497,99 @@ function damageBuilding(idx, dmg, sx, sy, showText){
     var earn = b.reward;
     st.tokens += earn;
     st.destroyed++;
-    if(st.destroyed % 5 === 0) st.lvl++;
     spawnDebris(b.x * W, H * 0.86 - b.type.h * 0.5 * devicePixelRatio, b.type.color, 18);
     shake = 12;
+    playSound('boom');
     buildings.splice(idx, 1);
-    if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     floatTxt(sx / devicePixelRatio, sy / devicePixelRatio, "+" + fmt(earn) + " 💎", "#fde047");
+    if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+
+    if(st.destroyed % 6 === 0){
+      st.lvl++;
+      if(st.lvl % 3 === 0) spawnBoss();
+    }
     save(); ui();
   } else if(showText){
+    playSound('hit');
     spawnDebris(sx, sy, b.type.color, 5);
   }
 }
 
-// --- DOKUNMATİK SALDIRI ---
 cv.addEventListener('pointerdown', function(e){
   var rc = cv.getBoundingClientRect();
-  var clickNormX = (e.clientX - rc.left) / rc.width;
-  cat.targetX = Math.max(0.12, Math.min(0.88, clickNormX));
+  var nx = (e.clientX - rc.left) / rc.width;
+  var ny = (e.clientY - rc.top) / rc.height;
+
+  cat.targetX = Math.max(0.12, Math.min(0.88, nx));
   cat.swipeTimer = 0.25;
-  cat.swipeDir = clickNormX >= cat.x ? 1 : -1;
+  cat.swipeDir = nx >= cat.x ? 1 : -1;
 
-  if(!laserMode){
-    rage = Math.min(100, rage + 8);
-    if(rage >= 100) laserMode = true;
-  }
-
-  var hitAny = false;
-  var dmg = 8 + st.paw * 10;
-
-  // Tıklanan yerdeki binaya vur
-  for(var i = buildings.length - 1; i >= 0; i--){
-    if(Math.abs(buildings[i].x - clickNormX) < 0.14){
-      damageBuilding(i, dmg, e.clientX * devicePixelRatio, e.clientY * devicePixelRatio, true);
-      hitAny = true;
-      break;
+  // 1. Uçan Füzeye Tıklandıysa Havada Patlat!
+  for(var m = missiles.length - 1; m >= 0; m--){
+    if(Math.hypot(missiles[m].x - nx, missiles[m].y - ny) < 0.12){
+      var mBonus = 25 * st.mult;
+      st.tokens += mBonus;
+      playSound('boom');
+      spawnDebris(missiles[m].x * W, missiles[m].y * H, "#f97316", 14);
+      missiles.splice(m, 1);
+      floatTxt(e.clientX, e.clientY, "💥 FÜZE İMHA! +" + fmt(mBonus), "#38bdf8");
+      ui(); return;
     }
   }
 
-  // Yoldaki tankları ez
+  // 2. Yağan Altın Burgere Tıklandıysa Topla!
+  for(var bgIdx = burgers.length - 1; bgIdx >= 0; bgIdx--){
+    if(Math.hypot(burgers[bgIdx].x - nx, burgers[bgIdx].y - ny) < 0.14){
+      var bBonus = 40 * st.mult;
+      st.tokens += bBonus;
+      playSound('meow');
+      burgers.splice(bgIdx, 1);
+      floatTxt(e.clientX, e.clientY, "🍔 +" + fmt(bBonus) + " 💎", "#fde047");
+      ui(); return;
+    }
+  }
+
+  if(!laserMode){
+    rage = Math.min(100, rage + 8);
+    if(rage >= 100){ laserMode = true; playSound('meow'); }
+  }
+
+  var dmg = 10 + st.paw * 12;
+  var hitAny = false;
+
+  // 3. Boss Varsa Boss'a Vur
+  if(boss && Math.abs(boss.x - nx) < 0.22){
+    playSound('hit');
+    damageBoss(dmg, e.clientX * devicePixelRatio, e.clientY * devicePixelRatio);
+    hitAny = true;
+  }
+
+  // 4. Binalara Vur
+  if(!hitAny){
+    for(var i = buildings.length - 1; i >= 0; i--){
+      if(Math.abs(buildings[i].x - nx) < 0.15){
+        damageBuilding(i, dmg, e.clientX * devicePixelRatio, e.clientY * devicePixelRatio, true);
+        hitAny = true; break;
+      }
+    }
+  }
+
+  // 5. Tankları Ez
   for(var t = tanks.length - 1; t >= 0; t--){
-    if(Math.abs(tanks[t].x - clickNormX) < 0.12){
-      var bonus = 10 * st.mult;
-      st.tokens += bonus;
+    if(Math.abs(tanks[t].x - nx) < 0.13){
+      var tBonus = 15 * st.mult;
+      st.tokens += tBonus;
+      playSound('boom');
       spawnDebris(tanks[t].x * W, H * 0.85, "#15803d", 10);
       tanks.splice(t, 1);
-      floatTxt(e.clientX, e.clientY - 20, "💥 +" + fmt(bonus) + " 💎", "#38bdf8");
+      floatTxt(e.clientX, e.clientY - 20, "💥 +" + fmt(tBonus) + " 💎", "#38bdf8");
       ui();
     }
   }
 
   if(!hitAny){
     shake = 4;
+    playSound('hit');
     var tapEarn = Math.max(1, st.paw * st.mult);
     st.tokens += tapEarn;
     floatTxt(e.clientX, e.clientY, "🐾 +" + fmt(tapEarn), "#fbcfe8");
@@ -440,18 +606,16 @@ function buyUpg(type){
   if(st.tokens >= cost){
     st.tokens -= cost;
     st[type]++;
-    if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    playSound('meow');
     save(); ui();
   }
 }
 
 function floatTxt(x, y, t, c){
   var el = document.createElement('div'); el.className = 'float-txt'; el.textContent = t; el.style.color = c;
-  el.style.left = (x - 30) + 'px'; el.style.top = (y - 25) + 'px';
+  el.style.left = (x - 35) + 'px'; el.style.top = (y - 25) + 'px';
   document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 850);
 }
-
-function setTab(){} // Tek ekran odaklı arayüz
 
 function ui(){
   document.getElementById('u-tok').textContent = fmt(st.tokens);
@@ -461,7 +625,7 @@ function ui(){
   var cLas = Math.floor(80 * Math.pow(1.5, st.laser - 1));
   var cMul = Math.floor(100 * Math.pow(1.6, st.mult - 1));
 
-  document.getElementById('l-paw').textContent = "Lv." + st.paw + " (+" + (8 + st.paw * 10) + " Hasar)";
+  document.getElementById('l-paw').textContent = "Lv." + st.paw + " (+" + (10 + st.paw * 12) + " Hasar)";
   document.getElementById('b-paw').textContent = fmt(cPaw) + " 💎";
   document.getElementById('b-paw').disabled = st.tokens < cPaw;
 
