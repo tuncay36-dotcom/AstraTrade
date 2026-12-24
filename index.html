@@ -45,7 +45,7 @@
   .brand-logo { display: flex; align-items: baseline; font-weight: 800; font-size: 22px; letter-spacing: -0.5px; user-select: none; }
   .brand-logo .t-red { color: #d9534f; position: relative; }
   .brand-logo .t-red::before {
-    content: "^^"; position: absolute; top: -11px; left: 1px; font-size: 11px;
+    content: "^^"; position: absolute; top: -6px; left: 1px; font-size: 11px;
     color: #2c3e50; letter-spacing: -2px; font-weight: 900;
   }
   .brand-logo .rest { color: #2c3e50; }
@@ -571,7 +571,7 @@
   </div>
 </div>
 <script>
-  // --- FIREBASE INIT (PRESERVING EXISTING techcore_app DATA) ---
+  // --- FIREBASE INIT (YOUR LIVE DATABASE + ANTI-DELETE PROTECTION) ---
   const firebaseConfig = {
     databaseURL: "https://firebaseio.com"
   };
@@ -663,7 +663,7 @@
     closeModal("langModal");
   }
 
-  // --- APP STATE & DATA PRESERVATION ---
+  // --- APP STATE & STRICT ANTI-DELETE DATA GUARD ---
   let appSettings = {
     botUser: "Cointbot",
     channelUrl: "https://t.me",
@@ -692,14 +692,14 @@
     if (isAdmin) fillAdminSettingsForm();
   });
 
-  // Load or Initialize User WITHOUT Overwriting Existing Balance/Referrals
+  // Transaction-Safe Initialization (Never Overwrites Existing Balance or Referrals)
   const userRef = rootRef.child("users").child(userId);
   const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get("startapp") || "";
 
-  userRef.once("value").then((snap) => {
-    if (!snap.exists()) {
+  userRef.transaction((currentData) => {
+    if (currentData === null) {
       const refBy = (startParam && startParam !== userId) ? String(startParam) : "";
-      const initObj = {
+      return {
         id: userId,
         name: userName,
         username: userHandle,
@@ -710,39 +710,43 @@
         ref2Count: 0,
         channelClaimed: false,
         lastTick: Date.now(),
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        isNewRecord: true
       };
-      userRef.set(initObj);
-      if (refBy) {
-        rootRef.child("users").child(refBy).once("value").then((pSnap) => {
-          if (pSnap.exists()) {
-            const p = pSnap.val();
-            rootRef.child("users").child(refBy).update({
-              refCount: (Number(p.refCount) || 0) + 1,
-              bonus: (Number(p.bonus) || 0) + 12
-            });
-            if (p.refBy) {
-              rootRef.child("users").child(p.refBy).once("value").then((gpSnap) => {
-                if (gpSnap.exists()) {
-                  const gp = gpSnap.val();
-                  rootRef.child("users").child(p.refBy).update({
-                    ref2Count: (Number(gp.ref2Count) || 0) + 1
-                  });
-                }
+    }
+    // Existing user: preserve all balances, bonuses, and referral fields untouched
+    currentData.name = userName || currentData.name || "User";
+    currentData.username = userHandle || currentData.username || "";
+    return currentData;
+  }, (error, committed, snap) => {
+    if (committed && snap && snap.exists()) {
+      const val = snap.val();
+      if (val.isNewRecord) {
+        userRef.child("isNewRecord").remove();
+        if (val.refBy) {
+          rootRef.child("users").child(val.refBy).transaction((p) => {
+            if (!p) return p;
+            p.refCount = (Number(p.refCount) || 0) + 1;
+            p.bonus = (Number(p.bonus) || 0) + 12;
+            return p;
+          }, (err2, comm2, pSnap) => {
+            if (comm2 && pSnap && pSnap.exists() && pSnap.val().refBy) {
+              rootRef.child("users").child(pSnap.val().refBy).transaction((gp) => {
+                if (!gp) return gp;
+                gp.ref2Count = (Number(gp.ref2Count) || 0) + 1;
+                return gp;
               });
             }
-          }
-        });
+          });
+        }
       }
-    } else {
-      // Preserve balance/referrals, only sync latest profile name/username
-      userRef.update({ name: userName, username: userHandle });
     }
   });
 
   userRef.on("value", (snap) => {
     if (!snap.exists()) return;
     userData = snap.val();
+    localStorage.setItem("tc_backup_" + userId, JSON.stringify(userData));
     renderUserUI();
   });
 
@@ -771,21 +775,29 @@
     }
   }
 
-  // Real-time Per-Second Profit Accrual (Saved safely to Firebase)
+  // Atomic Balance Profit Accrual (Cannot Reset or Decrease Balance)
   setInterval(() => {
     if (!userData) return;
     const now = Date.now();
     const last = Number(userData.lastTick || now);
     const diffSec = Math.floor((now - last) / 1000);
     if (diffSec >= 5) {
-      const bal = Number(userData.balance || 0);
-      const bonus = Number(userData.bonus || 0);
-      const mainRate = Number(appSettings.dailyRate || 5.10) / 100 / 86400;
-      const bonusRate = 0.0001 / 86400;
-      const earned = (bal * mainRate + bonus * bonusRate) * diffSec;
-      if (earned > 0) {
-        userRef.update({ balance: bal + earned, lastTick: now });
-      }
+      userRef.transaction((u) => {
+        if (!u) return u;
+        const uLast = Number(u.lastTick || now);
+        const sec = Math.floor((now - uLast) / 1000);
+        if (sec < 5) return u;
+        const bal = Number(u.balance || 0);
+        const bonus = Number(u.bonus || 0);
+        const mainRate = Number(appSettings.dailyRate || 5.10) / 100 / 86400;
+        const bonusRate = 0.0001 / 86400;
+        const earned = (bal * mainRate + bonus * bonusRate) * sec;
+        if (earned > 0) {
+          u.balance = bal + earned;
+          u.lastTick = now;
+        }
+        return u;
+      });
     }
   }, 5000);
 
@@ -811,9 +823,11 @@
   function claimChannelBonus() {
     if (!userData || userData.channelClaimed) return;
     if (appSettings.channelUrl) window.open(appSettings.channelUrl, "_blank");
-    userRef.update({
-      bonus: Number(userData.bonus || 0) + 3,
-      channelClaimed: true
+    userRef.transaction((u) => {
+      if (!u || u.channelClaimed) return u;
+      u.bonus = (Number(u.bonus) || 0) + 3;
+      u.channelClaimed = true;
+      return u;
     });
     showToast("+3.00 USD bonus added!");
   }
@@ -882,20 +896,27 @@
     if (amt > avail) return showToast("Insufficient balance");
 
     const reqId = "wd_" + Date.now();
-    userRef.update({ balance: avail - amt });
-    rootRef.child("requests").child(reqId).set({
-      id: reqId,
-      type: "withdraw",
-      userId: userId,
-      username: userHandle || userName,
-      coin: coin,
-      wallet: wallet,
-      amount: amt,
-      status: "pending",
-      createdAt: Date.now()
+    userRef.transaction((u) => {
+      if (!u || Number(u.balance || 0) < amt) return;
+      u.balance = Number(u.balance) - amt;
+      return u;
+    }, (err, committed) => {
+      if (committed) {
+        rootRef.child("requests").child(reqId).set({
+          id: reqId,
+          type: "withdraw",
+          userId: userId,
+          username: userHandle || userName,
+          coin: coin,
+          wallet: wallet,
+          amount: amt,
+          status: "pending",
+          createdAt: Date.now()
+        });
+        document.getElementById("wdAmountInput").value = "";
+        showToast("Withdrawal request submitted!");
+      }
     });
-    document.getElementById("wdAmountInput").value = "";
-    showToast("Withdrawal request submitted!");
   }
 
   // --- USER TRANSACTION HISTORY ---
@@ -981,7 +1002,6 @@
   }
 
   if (isAdmin) {
-    // Load All Payment & Withdrawal Requests
     rootRef.child("requests").on("value", (snap) => {
       const box = document.getElementById("admRequestsList");
       if (!snap.exists()) { box.textContent = "No requests yet."; return; }
@@ -1004,7 +1024,6 @@
       `).join("");
     });
 
-    // Load All Help Desk Tickets for Admin Reply
     rootRef.child("tickets").on("value", (snap) => {
       const box = document.getElementById("admTicketsList");
       if (!snap.exists()) { box.textContent = "No support questions."; return; }
@@ -1020,7 +1039,6 @@
       `).join("");
     });
 
-    // Load Registered Users
     rootRef.child("users").on("value", (snap) => {
       const box = document.getElementById("admUsersList");
       if (!snap.exists()) { box.textContent = "No users."; return; }
@@ -1043,14 +1061,14 @@
       if (r.status !== "pending") return;
       rootRef.child("requests").child(reqId).update({ status: decision });
       const uRef = rootRef.child("users").child(r.userId);
-      uRef.once("value").then((uSnap) => {
-        if (!uSnap.exists()) return;
-        const u = uSnap.val();
+      uRef.transaction((u) => {
+        if (!u) return u;
         if (r.type === "deposit" && decision === "approved") {
-          uRef.update({ balance: (Number(u.balance) || 0) + Number(r.amount) });
+          u.balance = (Number(u.balance) || 0) + Number(r.amount);
         } else if (r.type === "withdraw" && decision === "rejected") {
-          uRef.update({ balance: (Number(u.balance) || 0) + Number(r.amount) });
+          u.balance = (Number(u.balance) || 0) + Number(r.amount);
         }
+        return u;
       });
       showToast("Request " + decision);
     });
