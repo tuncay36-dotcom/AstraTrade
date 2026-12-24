@@ -3,42 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mini App White-Label System</title>
+<title>TechCore • Cointbot</title>
 <script src="https://telegram.org"></script>
 <style>
 :root{--primary:#8b5cf6;--accent:#2e6f40;--bg:#f3f4f6}
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 body{background:var(--bg);color:#1e293b;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-/* 1. YETKİLENDİRME EKRANI */
-#auth-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;z-index:100}
-.auth-card{background:#ffffff;width:100%;max-width:360px;border-radius:22px;padding:32px 24px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.06);border:1px solid #e5e7eb}
-.auth-sub{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:1.2px;margin-top:14px}
-.auth-title{font-size:22px;font-weight:800;color:#111827;margin:6px 0 12px}
-.auth-desc{font-size:14px;color:#4b5563;line-height:1.5;margin-bottom:20px}
-.auth-user-pill{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:12px;padding:10px;font-size:13px;font-weight:700;color:var(--accent);margin-bottom:20px}
-.next-btn{width:100%;background:var(--primary);color:#ffffff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
-
-/* 2. DASHBOARD EKRANI */
-#dash-screen{display:none;flex-direction:column;height:100vh;width:100%}
-
 .header-wrap{padding:10px 14px 6px;background:var(--bg);z-index:20}
 .header{background:#ebebed;padding:10px 14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.04)}
-.menu-btn{background:transparent;border:none;font-size:15px;font-weight:600;color:#6b7280;display:flex;align-items:center;gap:6px;cursor:pointer}
+.menu-btn{background:transparent;border:none;font-size:15px;font-weight:600;color:#6b7280;display:flex;align-items:center;gap:8px;cursor:pointer}
 
-.logo-box{position:relative;display:inline-flex;align-items:baseline;font-size:25px;font-weight:900;letter-spacing:-0.8px;line-height:1;cursor:pointer}
-.logo-crown{position:absolute;top:-9px;left:1px;width:22px;height:10px}
+.logo-box{position:relative;display:inline-flex;align-items:baseline;font-size:26px;font-weight:900;letter-spacing:-0.8px;line-height:1;cursor:pointer}
+.logo-crown{position:absolute;top:-9px;left:1px;width:23px;height:10px}
 .logo-p1{color:#ea6666}
 .logo-p2{color:#1f2937}
 .logo-tag{position:absolute;top:-5px;right:-26px;font-size:10px;font-weight:800;color:#1f2937}
 
 .right-actions{display:flex;align-items:center;gap:6px}
 .admin-badge-btn{background:#111827;color:#fbbf24;border:1.5px solid #fbbf24;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;display:none}
-.flag-btn{background:#e11d48;width:36px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
+.flag-btn{background:#e11d48;width:36px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 
-.container{flex:1;overflow-y:auto;padding:8px 14px 24px;display:flex;flex-direction:column;gap:14px}
+.page{flex:1;overflow-y:auto;padding:8px 14px 24px;display:none;flex-direction:column;gap:14px}
+.page.active{display:flex}
 
-.card{background:#ffffff;border-radius:18px;padding:18px 16px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03);position:relative}
+.card{background:#ffffff;border-radius:18px;padding:18px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03);position:relative}
 .status-dot{position:absolute;top:12px;right:12px;width:16px;height:16px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;display:flex;align-items:center;justify-content:center}
 .status-dot.active::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .status-dot.gray::after{content:'';width:9px;height:9px;border-radius:50%;background:#52525b}
@@ -68,30 +57,49 @@ body{background:var(--bg);color:#1e293b;height:100vh;display:flex;flex-direction
 
 .dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mini-card{background:#ffffff;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.03);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px}
-.mini-ic{font-size:28px}
 .mini-txt{font-size:13px;font-weight:500;color:#374151;line-height:1.35}
-.mini-val{font-size:20px;font-weight:900;color:var(--accent);margin-top:4px}
+.mini-val{font-size:20px;font-weight:900;color:var(--accent)}
 
-.seg-row{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:2px}
+.seg-row{display:grid;grid-template-columns:1fr 1.15fr;gap:10px}
 .seg-btn{border:none;border-radius:12px;padding:13px 10px;font-size:13px;font-weight:700;cursor:pointer;position:relative;background:#ffffff;color:#1f2937;box-shadow:0 2px 6px rgba(0,0,0,.04)}
 .seg-btn.active{background:linear-gradient(90deg,#84a955 0%,var(--accent) 50%,var(--primary) 100%);color:#ffffff}
 .seg-badge{position:absolute;top:-12px;left:-6px;font-size:22px}
 
-.dynamic-box{background:#ffffff;border-radius:18px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .rank-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}
 .rank-row:last-child{border-bottom:none}
 
-.ref-card{background:#ffffff;border-radius:18px;padding:18px 0 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
-.ref-head{padding:0 18px 14px}
-.ref-head h3{font-size:16px;font-weight:800;color:#1f2937;margin-bottom:8px}
-.ref-head p{font-size:13px;color:#374151;line-height:1.4}
-.ref-strip{background:#ebebed;padding:12px 18px;font-size:14px;font-weight:800;color:#1f2937;margin-bottom:14px}
-.ref-body{padding:0 18px}
-.ref-sub{font-size:13px;color:#374151;line-height:1.45;margin-bottom:12px}
+.crypto-sec-title{font-size:14px;font-weight:800;color:#1f2937;margin:6px 0 2px}
+.coin-item{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:14px;cursor:pointer;margin-bottom:8px}
+.coin-circle{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px;flex-shrink:0}
+.coin-name{font-size:15px;font-weight:700;color:#1f2937}
+.coin-sub{font-size:12px;color:#6b7280}
+
+.aff-banner-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aff-grad-box{border-radius:16px;padding:16px 12px;color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.aff-grad-box.blue-g{background:linear-gradient(135deg,#6bb27a,#3b6e8c)}
+.aff-grad-box.green-g{background:linear-gradient(135deg,#99b85c,#2e6f40)}
+.lvl-row{background:#f3f4f6;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.lvl-num{font-size:22px;font-weight:700;color:#6b7280;width:24px;text-align:center;border-right:1px solid #d1d5db;padding-right:12px}
+
+.news-date{font-size:12px;color:#6b7280;margin-bottom:6px}
+.news-title{font-size:16px;font-weight:800;color:#1f2937;margin-bottom:8px}
+.news-p{font-size:13px;color:#374151;line-height:1.45;margin-bottom:10px}
+.news-art{width:100%;height:110px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:42px;margin-top:6px}
+
+.map-box{width:100%;height:180px;background:#e0f2fe;border-radius:14px;position:relative;overflow:hidden;border:1px solid #bae6fd;margin-top:10px}
+.map-road{position:absolute;background:#fff;height:8px;width:140%;transform:rotate(-22deg);top:80px;left:-20px}
+.map-road2{position:absolute;background:#fde047;height:10px;width:140%;transform:rotate(35deg);top:90px;left:-20px}
+.map-pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:32px}
+
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 2px}
+.lang-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:10px;border-radius:14px;background:#f8fafc;border:1px solid #e5e7eb}
+.lang-flag{font-size:36px;line-height:1}
+.lang-name{font-size:13px;font-weight:700;color:#1f2937}
+
 .link-box{background:#ebebed;border-radius:10px;padding:10px 14px;margin-bottom:14px}
 .link-lbl{font-size:11px;color:#6b7280;margin-bottom:3px}
 .link-url{font-size:13px;font-weight:700;color:var(--accent);word-break:break-all}
-.copy-full-btn{width:100%;background:var(--primary);color:#ffffff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
+.copy-full-btn{width:100%;background:var(--accent);color:#ffffff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
 
 .stat-card{background:#ffffff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .stat-title{font-size:13px;font-weight:700;color:#374151;margin-bottom:8px}
@@ -108,7 +116,12 @@ body{background:var(--bg);color:#1e293b;height:100vh;display:flex;flex-direction
 .icon-btn.blue{background:#2563eb}
 .green-badge{position:absolute;top:-3px;right:-3px;width:11px;height:11px;background:#22c55e;border-radius:50%;border:2px solid var(--bg)}
 
-/* White-Label Admin Paneli */
+.drawer-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.5);z-index:80}
+.drawer{width:270px;height:100%;background:#ffffff;padding:20px 16px;overflow-y:auto;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+.drawer-div{height:1px;background:#e5e7eb;margin:8px 0}
+.drawer-item{padding:11px 12px;border-radius:10px;font-size:14px;font-weight:600;color:#374151;display:flex;align-items:center;gap:12px;cursor:pointer}
+.drawer-item:hover,.drawer-item.active{background:#f3f4f6;color:var(--accent);font-weight:700}
+
 .admin-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.88);z-index:95;display:flex;justify-content:center;align-items:center;padding:14px}
 .admin-box{background:#111827;color:#f8fafc;width:100%;max-width:410px;max-height:90vh;border-radius:20px;border:2px solid #fbbf24;padding:18px;overflow-y:auto}
 .adm-title{font-size:16px;font-weight:900;color:#fbbf24;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #374151;padding-bottom:10px;margin-bottom:12px}
@@ -117,13 +130,6 @@ body{background:var(--bg);color:#1e293b;height:100vh;display:flex;flex-direction
 .adm-sub{font-size:10px;color:#9ca3af;margin-bottom:3px;display:block}
 .adm-input{width:100%;background:#0f172a;border:1px solid #4b5563;color:#fff;padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:8px}
 .adm-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.color-dots{display:flex;gap:8px;margin-top:4px}
-.c-dot{width:28px;height:28px;border-radius:50%;border:2px solid #fff;cursor:pointer}
-
-.drawer-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.5);z-index:80}
-.drawer{width:260px;height:100%;background:#ffffff;padding:24px 18px;display:flex;flex-direction:column;justify-content:space-between}
-.drawer-item{padding:13px 12px;border-radius:10px;font-size:14px;font-weight:700;color:#374151;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:4px}
-.drawer-item.active{background:#f3f4f6;color:var(--accent)}
 
 .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.6);display:flex;justify-content:center;align-items:center;z-index:90}
 .modal-box{background:#fff;width:86%;max-width:340px;border-radius:18px;padding:20px;text-align:center}
@@ -133,234 +139,352 @@ body{background:var(--bg);color:#1e293b;height:100vh;display:flex;flex-direction
 </head>
 <body>
 
-<!-- 1. TELEGRAM YETKİLENDİRME EKRANI -->
-<div id="auth-screen">
-  <div class="auth-card">
-    <div style="padding-right:24px;margin-bottom:10px">
-      <div class="logo-box" style="font-size:32px">
-        <svg class="logo-crown" viewBox="0 0 24 12" fill="none" style="width:28px;top:-11px">
+<div class="header-wrap">
+  <div class="header">
+    <button class="menu-btn" onclick="toggleDrawer(true)"><span style="font-size:18px">≡</span> Menu</button>
+    <div style="padding-right:20px">
+      <div class="logo-box" onclick="logoTap()">
+        <svg class="logo-crown" viewBox="0 0 24 12" fill="none">
           <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
         </svg>
-        <span class="logo-p1" id="a-brand1">Te</span><span class="logo-p2" id="a-brand2">ch</span>
-        <span class="logo-tag" id="a-brandTag" style="font-size:11px;right:-28px">core</span>
+        <span class="logo-p1" id="d-brand1">Te</span><span class="logo-p2" id="d-brand2">ch</span>
+        <span class="logo-tag" id="d-brandTag">core</span>
       </div>
     </div>
-    <div class="auth-sub" id="a-sub">Telegram Mini App</div>
-    <h2 class="auth-title">Dashboard</h2>
-    <p class="auth-desc">Telegram hesabınızla kişisel kontrol paneline bağlanmak için <b>Next</b> butonuna tıklayın.</p>
-    <div class="auth-user-pill" id="auth-user-label">Telegram Bağlantısı Hazır ✓</div>
-    <button class="next-btn" onclick="enterDashboard()">Next ➔</button>
+    <div class="right-actions">
+      <button class="admin-badge-btn" id="hdr-admin-btn" onclick="openAdmin()">🛡️ Admin</button>
+      <div class="flag-btn" id="flag-display" onclick="goPage('lang')">🇹🇷</div>
+    </div>
   </div>
 </div>
 
-<!-- 2. DASHBOARD EKRANI -->
-<div id="dash-screen">
-  <div class="header-wrap">
-    <div class="header">
-      <button class="menu-btn" onclick="toggleDrawer(true)"><span style="font-size:18px">≡</span> Menu</button>
-      
-      <div style="padding-right:20px">
-        <div class="logo-box" onclick="logoTap()">
-          <svg class="logo-crown" viewBox="0 0 24 12" fill="none">
-            <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
-          </svg>
-          <span class="logo-p1" id="d-brand1">Te</span><span class="logo-p2" id="d-brand2">ch</span>
-          <span class="logo-tag" id="d-brandTag">core</span>
+<!-- 1. CABINET -->
+<div id="p-cabinet" class="page active">
+  <div class="card">
+    <div class="status-dot active"></div>
+    <div class="card-grid">
+      <div class="col-left">
+        <div class="lbl">Cüzdanınız</div>
+        <div class="money-row">
+          <span class="m-sym">$</span>
+          <span class="m-int" id="u-int">0.</span>
+          <span class="m-dec" id="u-dec">00000000</span>
         </div>
       </div>
-
-      <div class="right-actions">
-        <button class="admin-badge-btn" id="hdr-admin-btn" onclick="openAdmin()">🛡️ Admin</button>
-        <div class="flag-btn" id="flag-display" onclick="cycleLang()">🇹🇷</div>
+      <div class="col-right">
+        <div class="lbl">Günlük</div>
+        <div class="val-rate">+<span id="u-rate">5.10</span>%</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goPage('topup')">Eklemek</button>
+      <button class="btn btn-gray" onclick="goPage('transfer')">Transferi</button>
+    </div>
+    <div class="promo-wrap">
+      <div class="bolt-icon">⚡</div>
+      <div class="promo-banner">
+        Botu maksimuma hızlandırın, <b>1 kişiyi davet edin</b> veya cüzdanınızı doldurun, bundan sonra bot daha da fazla gelir getirmeye başlayacaktır.
       </div>
     </div>
   </div>
 
-  <div class="container">
-    <div class="card">
-      <div class="status-dot active"></div>
-      <div class="card-grid">
-        <div class="col-left">
-          <div class="lbl" id="t-wallet">Cüzdanınız</div>
-          <div class="money-row">
-            <span class="m-sym" id="u-sym">$</span>
-            <span class="m-int" id="u-int">0.</span>
-            <span class="m-dec" id="u-dec">00000000</span>
-          </div>
-        </div>
-        <div class="col-right">
-          <div class="lbl" id="t-daily1">Günlük</div>
-          <div class="val-rate">+<span id="u-rate">5.10</span>%</div>
+  <div class="card">
+    <div class="status-dot gray"></div>
+    <div class="card-grid">
+      <div class="col-left">
+        <div class="lbl">Bonuslarınız</div>
+        <div class="money-row">
+          <span class="m-sym">$</span>
+          <span class="m-int" id="b-int">33.</span>
+          <span class="m-dec" id="b-dec">00</span>
         </div>
       </div>
-      <div class="btn-row">
-        <button class="btn btn-primary" id="t-add" onclick="openModal('deposit')">Eklemek</button>
-        <button class="btn btn-gray" id="t-trans" onclick="openModal('withdraw')">Transferi</button>
-      </div>
-      <div class="promo-wrap">
-        <div class="bolt-icon">⚡</div>
-        <div class="promo-banner" id="d-promo-text">
-          Sistemi maksimuma hızlandırın, <b>1 kişiyi davet edin</b> veya bakiyenizi artırın, bundan sonra daha yüksek hızda kazanç elde edersiniz.
-        </div>
+      <div class="col-right">
+        <div class="lbl">Günlük</div>
+        <div class="val-rate">+<span id="b-rate">0.01</span>%</div>
       </div>
     </div>
-
-    <div class="card">
-      <div class="status-dot gray"></div>
-      <div class="card-grid">
-        <div class="col-left">
-          <div class="lbl" id="t-bonus">Bonuslarınız</div>
-          <div class="money-row">
-            <span class="m-sym" id="b-sym">$</span>
-            <span class="m-int" id="b-int">33.</span>
-            <span class="m-dec" id="b-dec">00</span>
-          </div>
-        </div>
-        <div class="col-right">
-          <div class="lbl" id="t-daily2">Günlük</div>
-          <div class="val-rate">+<span id="b-rate">0.01</span>%</div>
-        </div>
-      </div>
-      <div class="info-banner">
-        Bonus hesabınızdan elde ettiğiniz kazançlar her saniye ana cüzdanınıza aktarılır.
-      </div>
-    </div>
-
-    <div class="dual-grid">
-      <div class="mini-card">
-        <div class="mini-ic">◔</div>
-        <div class="mini-txt">İlk yenileme için<br><b>cüzdanınız</b></div>
-        <div class="mini-val">+5%</div>
-      </div>
-      <div class="mini-card">
-        <div class="mini-ic">👨🏻‍💼</div>
-        <div class="mini-txt">İlk kayıt için<br><b>20 ortaklar</b></div>
-        <div class="mini-val">+<span id="d-career-rew">1000</span><span class="cur-u">$</span></div>
-      </div>
-    </div>
-
-    <div class="seg-row">
-      <button class="seg-btn" id="seg-profit" onclick="switchSeg('profit')">
-        <span class="seg-badge" style="font-size:16px;top:-6px;left:4px">✳️</span>
-        Karları artırın
-      </button>
-      <button class="seg-btn active" id="seg-career" onclick="switchSeg('career')">
-        <span class="seg-badge">👍</span>
-        Kariyer basamakları
-      </button>
-    </div>
-
-    <div class="dynamic-box" id="seg-panel"></div>
-
-    <div class="ref-card">
-      <div class="ref-head">
-        <h3>Telegram Ortaklık Programı</h3>
-        <p>Arkadaşlarınızı Telegram botuna davet edin ve her kayıt için <b><span id="d-ref-rew1">12</span><span class="cur-u">$</span></b> ödül kazanın</p>
-      </div>
-      <div class="ref-strip"><span id="d-ref-rew2">12</span><span class="cur-u">$</span> her Telegram daveti için</div>
-      <div class="ref-body">
-        <p class="ref-sub">
-          Size özel Telegram davet bağlantınızı kopyalayın ve arkadaşlarınıza gönderin.
-        </p>
-        <div class="link-box">
-          <div class="link-lbl">Telegram Davet Bağlantınız</div>
-          <div class="link-url" id="ref-url-text"></div>
-        </div>
-        <button class="copy-full-btn" onclick="copyRef()">Telegram Linkini Kopyala</button>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-title">Yenileme miktarı</div>
-      <div class="stat-bottom">
-        <div class="stat-num" id="st-dep">58 248 403 $</div>
-        <div class="stat-inc">+ 667 560 $ ▲</div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-title">Ödeme miktarı</div>
-      <div class="stat-bottom">
-        <div class="stat-num" id="st-pay">19 621 369 $</div>
-        <div class="stat-inc">+ 223 595 $ ▲</div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-title">Telegram Kullanıcıları</div>
-      <div class="stat-bottom">
-        <div class="stat-num" id="st-usr">530 398 İnsan</div>
-        <div class="stat-inc">+ 5 450 ▲</div>
-      </div>
-    </div>
-
-    <div class="footer">
-      <div style="padding-right:24px;flex-shrink:0">
-        <div class="logo-box" style="font-size:24px">
-          <svg class="logo-crown" viewBox="0 0 24 12" fill="none" style="width:20px;top:-8px">
-            <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
-          </svg>
-          <span class="logo-p1" id="f-brand1">Te</span><span class="logo-p2" id="f-brand2">ch</span>
-          <span class="logo-tag" id="f-brandTag" style="font-size:9px;right:-23px">core</span>
-        </div>
-      </div>
-      <div class="footer-txt" id="f-copy-txt">
-        TechCore Telegram Mini App • Tüm hakları saklıdır.
-      </div>
+    <div class="info-banner">
+      Bonus hesabınızdan elde ettiğiniz kazançlar her saniye cüzdanınıza aktarılır ve çekime hazır hale gelir.
     </div>
   </div>
 
-  <div class="bottom-bar">
-    <button class="invite-btn" onclick="shareRef()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-      Davet +<span id="d-ref-rew3">12</span><span class="cur-u">$</span>
+  <div class="dual-grid">
+    <div class="mini-card">
+      <div style="font-size:28px">◔</div>
+      <div class="mini-txt">İlk yenileme için<br><b>cüzdanınız</b></div>
+      <div class="mini-val">+5%</div>
+    </div>
+    <div class="mini-card">
+      <div style="font-size:28px">👨🏻‍💼</div>
+      <div class="mini-txt">İlk kayıt için<br><b>20 ortaklar</b></div>
+      <div class="mini-val">+1000$</div>
+    </div>
+  </div>
+
+  <div class="seg-row">
+    <button class="seg-btn" id="seg-profit" onclick="switchSeg('profit')">
+      <span class="seg-badge" style="font-size:16px;top:-6px;left:4px">✳️</span>
+      Karları artırın
     </button>
-    <button class="icon-btn" onclick="copyRef()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    <button class="seg-btn active" id="seg-career" onclick="switchSeg('career')">
+      <span class="seg-badge">👍</span>
+      Kariyer basamakları
     </button>
-    <button class="icon-btn blue" onclick="openModal('live')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
-      <div class="green-badge"></div>
-    </button>
+  </div>
+
+  <div class="card" id="seg-panel"></div>
+
+  <div class="card" style="padding:18px 0">
+    <div style="padding:0 18px 14px">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:6px">Ortaklık programı</h3>
+      <p style="font-size:13px;color:#374151">Arkadaşlarınızı davet edin ve kazanın <b><span class="ref-rew-u">12</span>$</b> ödül olarak</p>
+    </div>
+    <div style="background:#ebebed;padding:12px 18px;font-size:14px;font-weight:800;margin-bottom:14px"><span class="ref-rew-u">12</span>$ her arkadaş için</div>
+    <div style="padding:0 18px">
+      <div class="link-box">
+        <div class="link-lbl">Telegram Davet Bağlantınız</div>
+        <div class="link-url ref-url-display"></div>
+      </div>
+      <button class="copy-full-btn" style="background:var(--primary)" onclick="copyRef()">Kopyala</button>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-title">Yenileme miktarı</div>
+    <div class="stat-bottom">
+      <div class="stat-num" id="st-dep">58 248 403 $</div>
+      <div class="stat-inc">+ 667 560 $ ▲</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-title">Ödeme miktarı</div>
+    <div class="stat-bottom">
+      <div class="stat-num" id="st-pay">19 621 369 $</div>
+      <div class="stat-inc">+ 223 595 $ ▲</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-title">Kullanıcılar</div>
+    <div class="stat-bottom">
+      <div class="stat-num" id="st-usr">530 398 İnsan</div>
+      <div class="stat-inc">+ 5 450 ▲</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div style="padding-right:24px;flex-shrink:0">
+      <div class="logo-box" style="font-size:24px">
+        <svg class="logo-crown" viewBox="0 0 24 12" fill="none" style="width:20px;top:-8px">
+          <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-p1" id="f-brand1">Te</span><span class="logo-p2" id="f-brand2">ch</span>
+        <span class="logo-tag" id="f-brandTag" style="font-size:9px;right:-23px">core</span>
+      </div>
+    </div>
+    <div class="footer-txt">© 2015–2026 Estonia, Tallin, A. H. Tammsaare tee 47, 11316. All rights reserved.</div>
   </div>
 </div>
 
-<!-- 🛡️ WHITE-LABEL ADMIN PANELİ (SATIŞ & ÖZELLEŞTİRME) -->
+<!-- 2. TOP UP WALLET -->
+<div id="p-topup" class="page">
+  <div class="card">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:8px">Top up your wallet</h3>
+    <p style="font-size:13px;color:#4b5563;line-height:1.45;margin-bottom:14px">
+      Ödeme sonrasında tutar otomatik olarak <b>Cüzdanınıza</b> aktarılır ve her saniye kazanç üretmeye başlar.
+    </p>
+    <div id="crypto-list-container"></div>
+  </div>
+</div>
+
+<!-- 3. TRANSFER MONEY -->
+<div id="p-transfer" class="page">
+  <div class="card">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:8px">Transfer money</h3>
+    <p style="font-size:13px;color:#4b5563;margin-bottom:14px">Çekilebilir bakiyenizi kendi kripto cüzdanınıza aktarın.</p>
+    <div class="link-box">
+      <div class="link-lbl">Mevcut Bakiyeniz</div>
+      <div style="font-size:22px;font-weight:900;color:var(--accent)" id="tr-bal-show">$0.00000000</div>
+    </div>
+    <input type="text" class="adm-input" style="background:#f8fafc;color:#0f172a;border-color:#cbd5e1" id="tr-addr" placeholder="Alıcı Cüzdan Adresi (USDT / TON / BTC)">
+    <input type="number" class="adm-input" style="background:#f8fafc;color:#0f172a;border-color:#cbd5e1" id="tr-amt" placeholder="Miktar ($)">
+    <button class="copy-full-btn" style="background:var(--primary)" onclick="submitWithdraw()">Transfer Talebi Gönder</button>
+  </div>
+</div>
+
+<!-- 4. AFFILIATE PROGRAM -->
+<div id="p-affiliate" class="page">
+  <div class="card">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:8px">Affiliate link</h3>
+    <p style="font-size:13px;color:#4b5563;line-height:1.45;margin-bottom:12px">
+      Ortaklık bağlantınızı kopyalayın ve arkadaşlarınıza gönderin.
+    </p>
+    <div class="link-box">
+      <div class="link-lbl">Your link</div>
+      <div class="link-url ref-url-display"></div>
+    </div>
+    <button class="copy-full-btn" onclick="copyRef()">Copy</button>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:8px">Affiliate profit</h3>
+    <p style="font-size:13px;color:#4b5563;line-height:1.45;margin-bottom:14px">
+      Kayıt olan her kişi için <b><span class="ref-rew-u">12</span>$</b> ödül ve üç seviyeli ortaklık programında <b>7% / 3% / 1%</b> komisyon kazanın.
+    </p>
+    <div class="aff-banner-grid">
+      <div class="aff-grad-box blue-g">
+        <div style="font-weight:800;font-size:14px">For the partner</div>
+        <div style="font-size:11px">Yeni ortak kaydı için</div>
+        <div style="font-size:22px;font-weight:900">+<span class="ref-rew-u">12</span>$</div>
+      </div>
+      <div class="aff-grad-box green-g">
+        <div style="font-weight:800;font-size:14px">Bonus</div>
+        <div style="font-size:11px">İlk 20 ortak için</div>
+        <div style="font-size:22px;font-weight:900">+1000$</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:6px">Affiliate statistics</h3>
+    <p style="font-size:12px;color:#6b7280;margin-bottom:12px">Üç seviyeli ortaklık istatistikleriniz</p>
+    <div class="lvl-row"><div class="lvl-num">1</div><div><div style="font-size:12px;color:#6b7280">Partners</div><div style="font-weight:800"><span id="aff-l1">0</span> pll.</div></div></div>
+    <div class="lvl-row"><div class="lvl-num">2</div><div><div style="font-size:12px;color:#6b7280">Partners</div><div style="font-weight:800">0 pll.</div></div></div>
+    <div class="lvl-row"><div class="lvl-num">3</div><div><div style="font-size:12px;color:#6b7280">Partners</div><div style="font-weight:800">0 pll.</div></div></div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <h4 style="font-size:16px;font-weight:800;margin-bottom:6px" id="partner-empty-title">There are no partners</h4>
+    <p style="font-size:12px;color:#6b7280;margin-bottom:14px" id="partner-list-box">Henüz bağlantınız üzerinden kayıt olan kimse yok.</p>
+    <div style="font-size:44px">👔</div>
+  </div>
+</div>
+
+<!-- 5. SETTINGS -->
+<div id="p-settings" class="page">
+  <div class="card">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:6px">Senior Partner</h3>
+    <div class="link-box" style="margin-bottom:0">
+      <div style="font-weight:800;font-size:15px" id="set-senior-name">Direct Telegram</div>
+      <div style="font-size:12px;color:#6b7280" id="set-senior-id">ID: 115008</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:6px">Login</h3>
+    <div class="link-box" style="margin-bottom:0;font-weight:700" id="set-user-login">@user</div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:6px">Authorization type</h3>
+    <div class="link-box" style="margin-bottom:0;font-weight:800;color:var(--accent)">Telegram Mini App ✓</div>
+  </div>
+</div>
+
+<!-- 6. NEWS -->
+<div id="p-news" class="page">
+  <div class="card">
+    <h3 style="font-size:19px;font-weight:800;margin-bottom:12px">Haberler</h3>
+    <div class="news-date">Yayımlandı 3 gün geri</div>
+    <div class="news-title">👥 Kariyer basamakları</div>
+    <p class="news-p">Arkadaşlarınızı davet edin, ortaklık komisyonları kazanın:<br>
+    <b>1.</b> Davet edilen her kişi için <b>+12$</b> bonus;<br>
+    <b>2.</b> İlk 20 kişi için <b>+1000$</b> bonus;<br>
+    <b>3.</b> 500 referansa ulaştığınızda aylık <b>700$</b> sabit gelir!</p>
+    <div class="news-art" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">💰📈🧮</div>
+  </div>
+  <div class="card">
+    <div class="news-date">Yayımlandı 10 gün geri</div>
+    <div class="news-title">⚡ Davetlerden nasıl kazanç sağlanır?</div>
+    <p class="news-p">Referans bağlantınızla arkadaşlarınızı davet edin; üç seviyeli program kapsamında <b>7% / 3% / 1%</b> komisyon kazanın.</p>
+    <div class="news-art" style="background:linear-gradient(135deg,#d1fae5,#6ee7b7)">💳🪙🚀</div>
+  </div>
+</div>
+
+<!-- 7. CONTACTS -->
+<div id="p-contacts" class="page">
+  <div class="card">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:8px">Şirket iletişim bilgileri</h3>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="width:36px;height:36px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px">📍</div>
+      <div style="font-size:14px;font-weight:700;color:#1f2937">Estonia, Tallin, A. H. Tammsaare tee 47, 11316</div>
+    </div>
+    <div class="map-box">
+      <div class="map-road"></div>
+      <div class="map-road2"></div>
+      <div class="map-pin">📍</div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. LANGUAGE -->
+<div id="p-lang" class="page">
+  <div class="card" style="text-align:center">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:6px">Language selection</h3>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Dilinizi seçmek için bayrağa tıklayın</p>
+    <div class="lang-grid" id="lang-grid-box"></div>
+  </div>
+</div>
+
+<!-- ALT SABİT BAR -->
+<div class="bottom-bar">
+  <button class="invite-btn" onclick="shareRef()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    Davet +<span class="ref-rew-u">12</span>$
+  </button>
+  <button class="icon-btn" onclick="copyRef()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+  </button>
+  <button class="icon-btn blue" onclick="goPage('news')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+    <div class="green-badge"></div>
+  </button>
+</div>
+
+<!-- SOL YAN MENÜ -->
+<div class="drawer-overlay hidden" id="drawer-wrap" onclick="if(event.target===this)toggleDrawer(false)">
+  <div class="drawer">
+    <div style="padding:6px 0 16px 10px">
+      <div class="logo-box" style="font-size:28px">
+        <svg class="logo-crown" viewBox="0 0 24 12" fill="none" style="width:24px;top:-9px">
+          <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-p1" id="m-brand1">Te</span><span class="logo-p2" id="m-brand2">ch</span>
+        <span class="logo-tag" id="m-brandTag">core</span>
+      </div>
+    </div>
+
+    <div class="drawer-item active" onclick="goPage('cabinet')">🏠 Cabinet</div>
+    <div class="drawer-div"></div>
+    <div class="drawer-item" onclick="goPage('topup')">💳 Top up wallet</div>
+    <div class="drawer-item" onclick="goPage('transfer')">💸 Transfer money</div>
+    <div class="drawer-div"></div>
+    <div class="drawer-item" onclick="goPage('affiliate')">👥 Affiliate program</div>
+    <div class="drawer-item" onclick="openSupport()">❓ Help Desk</div>
+    <div class="drawer-item" onclick="goPage('transfer')">📊 Transaction history</div>
+    <div class="drawer-div"></div>
+    <div class="drawer-item" onclick="goPage('settings')">⚙️ Settings</div>
+    <div class="drawer-div"></div>
+    <div class="drawer-item" onclick="goPage('news')">📖 About the bot</div>
+    <div class="drawer-item" onclick="goPage('news')">📢 Reviews</div>
+    <div class="drawer-item" onclick="goPage('news')">📰 News</div>
+    <div class="drawer-item" onclick="goPage('contacts')">📞 Contacts</div>
+    <div class="drawer-div"></div>
+    <div class="drawer-item" id="drawer-admin-btn" style="display:none;color:#d97706" onclick="toggleDrawer(false);openAdmin()">🛡️ Admin Panel (@Tuncay3615)</div>
+  </div>
+</div>
+
+<!-- ADMIN PANELİ -->
 <div class="admin-modal hidden" id="admin-modal">
   <div class="admin-box">
     <div class="adm-title">
-      <span>🛡️ White-Label Yönetim Paneli</span>
+      <span>🛡️ White-Label Admin (@Tuncay3615)</span>
       <button style="background:none;border:none;color:#9ca3af;font-size:20px;cursor:pointer" onclick="closeAdmin()">✕</button>
     </div>
 
-    <!-- 1. Marka & Görünüm Özelleştirme -->
     <div class="adm-group">
-      <label class="adm-lbl">🎨 Marka Adı & Tema Rengi (Alıcı İçin)</label>
+      <label class="adm-lbl">🤖 Telegram Bot & Alıcı Yönetici</label>
       <div class="adm-row2">
         <div>
-          <span class="adm-sub">Ana İsim (Örn: Tech)</span>
-          <input type="text" class="adm-input" id="adm-brand-main">
-        </div>
-        <div>
-          <span class="adm-sub">Üst Etiket (Örn: core)</span>
-          <input type="text" class="adm-input" id="adm-brand-tag">
-        </div>
-      </div>
-      <span class="adm-sub">Tema Renk Paleti Seçin:</span>
-      <div class="color-dots">
-        <div class="c-dot" style="background:#8b5cf6" onclick="setTheme('#8b5cf6','#2e6f40')"></div>
-        <div class="c-dot" style="background:#2563eb" onclick="setTheme('#2563eb','#059669')"></div>
-        <div class="c-dot" style="background:#e11d48" onclick="setTheme('#e11d48','#1e293b')"></div>
-        <div class="c-dot" style="background:#d97706" onclick="setTheme('#d97706','#0f172a')"></div>
-      </div>
-    </div>
-
-    <!-- 2. Bot & Yeni Alıcı Yönetici Devri -->
-    <div class="adm-group">
-      <label class="adm-lbl">🤖 Telegram Bot & Yönetici Devri</label>
-      <div class="adm-row2">
-        <div>
-          <span class="adm-sub">Bot Adı (@ olmadan)</span>
+          <span class="adm-sub">Bot Kullanıcı Adı</span>
           <input type="text" class="adm-input" id="adm-bot-user">
         </div>
         <div>
@@ -368,17 +492,24 @@ body{background:var(--bg);color:#1e293b;height:100vh;display:flex;flex-direction
           <input type="text" class="adm-input" id="adm-owner-user">
         </div>
       </div>
-      <span class="adm-sub">Para Birimi Simgesi ($, €, TON, USDT, PUAN)</span>
-      <input type="text" class="adm-input" id="adm-currency">
-    </div>
-
-    <!-- 3. Oranlar ve Bonus Ayarları -->
-    <div class="adm-group">
-      <label class="adm-lbl">📊 Kazanç Oranları & Davet Ödülü</label>
       <div class="adm-row2">
         <div>
-          <span class="adm-sub">Hoş Geldin Bonusu</span>
-          <input type="number" class="adm-input" id="adm-bonus-val" step="1">
+          <span class="adm-sub">Marka Adı</span>
+          <input type="text" class="adm-input" id="adm-brand-main">
+        </div>
+        <div>
+          <span class="adm-sub">Üst Etiket</span>
+          <input type="text" class="adm-input" id="adm-brand-tag">
+        </div>
+      </div>
+    </div>
+
+    <div class="adm-group">
+      <label class="adm-lbl">📊 Oranlar & Ödüller</label>
+      <div class="adm-row2">
+        <div>
+          <span class="adm-sub">Hoş Geldin Bonusu ($)</span>
+          <input type="number" class="adm-input" id="adm-bonus-val">
         </div>
         <div>
           <span class="adm-sub">Günlük Kazanç (%)</span>
@@ -387,140 +518,315 @@ body{background:var(--bg);color:#1e293b;height:100vh;display:flex;flex-direction
       </div>
       <div class="adm-row2">
         <div>
-          <span class="adm-sub">Davet Başına Ödül</span>
-          <input type="number" class="adm-input" id="adm-ref-rew" step="1">
+          <span class="adm-sub">Davet Ödülü ($)</span>
+          <input type="number" class="adm-input" id="adm-ref-rew">
         </div>
         <div>
-          <span class="adm-sub">Alıcı Cüzdan Adresi</span>
+          <span class="adm-sub">Kripto Yatırım Cüzdanı</span>
           <input type="text" class="adm-input" id="adm-wallet-addr">
         </div>
       </div>
-      <button class="btn btn-primary" style="width:100%;padding:10px;margin-top:4px" onclick="saveAllWhiteLabel()">💾 Tüm Ayarları Uygula & Kaydet</button>
+      <button class="btn btn-primary" style="width:100%;padding:10px" onclick="saveAdminSettings()">💾 Ayarları Firebase'e Kaydet</button>
     </div>
 
-    <!-- 4. Test & Teslimat Araçları -->
     <div class="adm-group">
-      <label class="adm-lbl">🧪 Test & Müşteri Teslimat Araçları</label>
+      <label class="adm-lbl">🧪 Test & Bakiye İşlemleri</label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button class="btn btn-green" style="padding:9px;font-size:12px" onclick="admAddBal(50)">+50 Test Bakiye</button>
+        <button class="btn btn-green" style="padding:9px;font-size:12px" onclick="admAddBal(50)">+$50 Test Bakiye</button>
         <button class="btn btn-red" style="padding:9px;font-size:12px" onclick="resetAccount()">0.00000000 Sıfırla</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Sol Açılır Menü -->
-<div class="drawer-overlay hidden" id="drawer-wrap" onclick="if(event.target===this)toggleDrawer(false)">
-  <div class="drawer">
-    <div>
-      <div style="font-size:18px;font-weight:900;color:#1f2937;margin-bottom:20px;padding-left:10px" id="drawer-brand-title">Menu</div>
-      <div class="drawer-item active" onclick="toggleDrawer(false)">📊 Dashboard</div>
-      <div class="drawer-item" id="drawer-admin-btn" style="display:none;color:#d97706" onclick="toggleDrawer(false);openAdmin()">🛡️ White-Label Admin</div>
-      <div class="drawer-item" onclick="toggleDrawer(false);openModal('deposit')">💳 Eklemek</div>
-      <div class="drawer-item" onclick="toggleDrawer(false);openModal('withdraw')">💸 Transferi</div>
-      <div class="drawer-item" onclick="toggleDrawer(false);copyRef()">🔗 Telegram Davet Linki</div>
-    </div>
-    <button class="btn btn-gray" style="width:100%" onclick="logoutAuth()">Çıkış Yap</button>
-  </div>
-</div>
-
-<div class="toast" id="toast">İşlem tamamlandı!</div>
-
 <div class="modal hidden" id="modal" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
-    <h3 id="m-title" style="margin-bottom:10px;color:#1f2937">İşlem</h3>
+    <h3 id="m-title" style="margin-bottom:10px;color:#1f2937">Bilgi</h3>
     <p id="m-desc" style="font-size:13px;color:#4b5563;line-height:1.5;margin-bottom:16px"></p>
     <button class="btn btn-primary" style="width:100%" onclick="closeModal()">Tamam</button>
   </div>
 </div>
 
+<div class="toast" id="toast">İşlem tamamlandı!</div>
+
 <script>
+var FB_URL = ["https://gamelevel-5ce18-default-rtdb", "firebaseio", "com"].join(".");
 var SUPER_ADMIN = "Tuncay3615";
+
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 var userId = "125643";
+var userName = "Kullanıcı";
 var tgUsername = "";
+var startParam = "";
 var isAdmin = false;
-
-var st = {
-  brandMain: "Tech",
-  brandTag: "core",
-  primaryCol: "#8b5cf6",
-  accentCol: "#2e6f40",
-  botUser: "techcore_bot",
-  ownerUser: "Tuncay3615",
-  currency: "$",
-  adminWallet: "CUZDAN_ADRESI_BURAYA",
-  mainBal: 0.00000000,
-  bonusBal: 33.00,
-  dailyRate: 5.10,
-  bonusRate: 0.01,
-  refReward: 12,
-  refs: 0,
-  depTotal: 58248403,
-  payTotal: 19621369,
-  usrTotal: 530398
-};
-
-try{
-  var saved = localStorage.getItem('whiteLabelApp_v1');
-  if(saved) Object.assign(st, JSON.parse(saved));
-}catch(e){}
 
 if(tg){
   tg.expand();
   tg.ready();
-  if(tg.initDataUnsafe && tg.initDataUnsafe.user){
-    var u = tg.initDataUnsafe.user;
-    userId = u.id;
-    tgUsername = u.username || "";
-    document.getElementById('auth-user-label').textContent = u.first_name + (tgUsername ? " (@" + tgUsername + ")" : "") + " ✓";
-
-    if(tgUsername.toLowerCase() === SUPER_ADMIN.toLowerCase() || tgUsername.toLowerCase() === st.ownerUser.toLowerCase()){
-      isAdmin = true;
+  if(tg.initDataUnsafe){
+    if(tg.initDataUnsafe.start_param) startParam = tg.initDataUnsafe.start_param;
+    if(tg.initDataUnsafe.user){
+      var u = tg.initDataUnsafe.user;
+      userId = String(u.id);
+      userName = u.first_name || "Kullanıcı";
+      tgUsername = u.username || "";
+      if(tgUsername.toLowerCase() === SUPER_ADMIN.toLowerCase()){
+        isAdmin = true;
+      }
     }
   }
 }
 
-function save(){ localStorage.setItem('whiteLabelApp_v1', JSON.stringify(st)); }
-function fmtSpace(n){ return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+var cfg = {
+  brandMain: "Tech",
+  brandTag: "core",
+  botUser: "cointbot_app_bot",
+  ownerUser: "Tuncay3615",
+  adminWallet: "UQB_TON_VE_USDT_CUZDAN_ADRESINIZ",
+  dailyRate: 5.10,
+  bonusRate: 0.01,
+  refReward: 12,
+  initBonus: 33.00
+};
 
-function applyBranding(){
-  document.documentElement.style.setProperty('--primary', st.primaryCol);
-  document.documentElement.style.setProperty('--accent', st.accentCol);
+var userData = {
+  mainBal: 0.00000000,
+  bonusBal: 33.00,
+  refs: 0,
+  referredBy: "",
+  partners: []
+};
 
-  var b = st.brandMain || "Tech";
-  var half = Math.ceil(b.length / 2);
-  var p1 = b.slice(0, half);
-  var p2 = b.slice(half);
+var CRYPTO_LIST = [
+  { group: "Stablecoins", items: [
+    { name: "Tether", sym: "₮", col: "#10b981" },
+    { name: "USD Coin", sym: "$", col: "#2563eb" }
+  ]},
+  { group: "Cryptocurrency", items: [
+    { name: "Bitcoin", sym: "₿", col: "#f59e0b" },
+    { name: "DogeCoin", sym: "Ð", col: "#ca8a04" },
+    { name: "TRON", sym: "▼", col: "#ef4444" },
+    { name: "Binance Coin", sym: "❖", col: "#eab308" },
+    { name: "Polygon", sym: "∞", col: "#8b5cf6" },
+    { name: "Solana", sym: "☰", col: "#0f172a" },
+    { name: "TonCoin", sym: "▽", col: "#0284c7" },
+    { name: "Ethereum", sym: "♦", col: "#6366f1" },
+    { name: "LiteCoin", sym: "Ł", col: "#334155" },
+    { name: "Bitcoin Cash", sym: "₿", col: "#16a34a" },
+    { name: "Dash", sym: "Đ", col: "#0369a1" },
+    { name: "Ripple", sym: "✕", col: "#0284c7" },
+    { name: "Stellar", sym: "✦", col: "#1e293b" },
+    { name: "Monero", sym: "M", col: "#ea580c" },
+    { name: "Zcash", sym: "Ƶ", col: "#eab308" },
+    { name: "Shiba Inu", sym: "🐕", col: "#dc2626" },
+    { name: "Cardano", sym: "✺", col: "#1d4ed8" },
+    { name: "Avalanche", sym: "▲", col: "#dc2626" }
+  ]}
+];
 
-  ['a','d','f'].forEach(function(prefix){
-    document.getElementById(prefix + '-brand1').textContent = p1;
-    document.getElementById(prefix + '-brand2').textContent = p2;
-    document.getElementById(prefix + '-brandTag').textContent = st.brandTag;
-  });
+var LANGS = [
+  { flag: "🇩🇪", name: "Deutsch" }, { flag: "🇺🇸", name: "English" },
+  { flag: "🇷🇺", name: "Русский" }, { flag: "🇪🇸", name: "Español" },
+  { flag: "🇫🇷", name: "Français" }, { flag: "🇮🇳", name: "हिंदी (Hindi)" },
+  { flag: "🇮🇩", name: "Bahasa" }, { flag: "🇵🇹", name: "Português" },
+  { flag: "🇹🇭", name: "Thai" }, { flag: "🇵🇭", name: "Tagalog" },
+  { flag: "🇹🇷", name: "Türkçe" }, { flag: "🇺🇿", name: "O'zbekcha" }
+];
 
-  document.getElementById('a-sub').textContent = b + st.brandTag + " - Telegram App";
-  document.getElementById('drawer-brand-title').textContent = b + " Menu";
-  document.getElementById('f-copy-txt').textContent = b + st.brandTag + " Telegram Mini App • Tüm hakları saklıdır.";
-
-  document.getElementById('u-sym').textContent = st.currency;
-  document.getElementById('b-sym').textContent = st.currency;
-  document.querySelectorAll('.cur-u').forEach(function(el){ el.textContent = st.currency; });
-  document.getElementById('d-ref-rew1').textContent = st.refReward;
-  document.getElementById('d-ref-rew2').textContent = st.refReward;
-  document.getElementById('d-ref-rew3').textContent = st.refReward;
+function fbGet(path, cb){
+  fetch(FB_URL + "/techcore_app" + path + ".json").then(function(r){ return r.json(); }).then(cb).catch(function(){});
+}
+function fbPut(path, data){
+  fetch(FB_URL + "/techcore_app" + path + ".json", { method: "PUT", body: JSON.stringify(data) }).catch(function(){});
 }
 
-function setTheme(pCol, aCol){
-  st.primaryCol = pCol;
-  st.accentCol = aCol;
+function initApp(){
+  updateAdminVisibility();
+  buildCryptoList();
+  buildLangGrid();
   applyBranding();
-  save();
-  showToast("🎨 Tema rengi güncellendi!");
+  renderAll();
+  switchSeg('career');
+
+  fbGet("/config", function(remoteCfg){
+    if(remoteCfg) Object.assign(cfg, remoteCfg);
+    if(tgUsername && tgUsername.toLowerCase() === cfg.ownerUser.toLowerCase()) isAdmin = true;
+    updateAdminVisibility();
+    applyBranding();
+  });
+
+  fbGet("/users/" + userId, function(uData){
+    if(uData){
+      Object.assign(userData, uData);
+    } else {
+      userData.bonusBal = cfg.initBonus;
+      if(startParam && startParam.indexOf("ref_") === 0){
+        var inviterId = startParam.replace("ref_", "");
+        if(inviterId && inviterId !== userId){
+          userData.referredBy = inviterId;
+          fbGet("/users/" + inviterId, function(invData){
+            if(invData){
+              invData.bonusBal = (invData.bonusBal || 33) + cfg.refReward;
+              invData.refs = (invData.refs || 0) + 1;
+              invData.partners = invData.partners || [];
+              invData.partners.push(userName + " (ID:" + userId + ")");
+              fbPut("/users/" + inviterId, invData);
+            }
+          });
+        }
+      }
+      fbPut("/users/" + userId, userData);
+    }
+    renderAll();
+  });
 }
 
 function getTelegramRefLink(){
-  return ["https://t.me", st.botUser + "?start=ref_" + userId].join("/");
+  return ["https://t.me", cfg.botUser, "app?startapp=ref_" + userId].join("/");
+}
+
+function applyBranding(){
+  var b = cfg.brandMain || "Tech";
+  var half = Math.ceil(b.length / 2);
+  var p1 = b.slice(0, half), p2 = b.slice(half);
+  ['d','f','m'].forEach(function(pr){
+    document.getElementById(pr + '-brand1').textContent = p1;
+    document.getElementById(pr + '-brand2').textContent = p2;
+    document.getElementById(pr + '-brandTag').textContent = cfg.brandTag;
+  });
+  document.querySelectorAll('.ref-rew-u').forEach(function(el){ el.textContent = cfg.refReward; });
+  document.querySelectorAll('.ref-url-display').forEach(function(el){ el.textContent = getTelegramRefLink(); });
+}
+
+function renderAll(){
+  var parts = userData.mainBal.toFixed(8).split('.');
+  document.getElementById('u-int').textContent = parts[0] + '.';
+  document.getElementById('u-dec').textContent = parts[1];
+
+  var bParts = userData.bonusBal.toFixed(2).split('.');
+  document.getElementById('b-int').textContent = bParts[0] + '.';
+  document.getElementById('b-dec').textContent = bParts[1];
+  document.getElementById('u-rate').textContent = cfg.dailyRate.toFixed(2);
+  document.getElementById('b-rate').textContent = cfg.bonusRate.toFixed(2);
+
+  document.getElementById('tr-bal-show').textContent = "$" + userData.mainBal.toFixed(8);
+  document.getElementById('aff-l1').textContent = userData.refs || 0;
+  document.getElementById('set-user-login').textContent = tgUsername ? ("@" + tgUsername) : ("ID: " + userId);
+  if(userData.referredBy){
+    document.getElementById('set-senior-name').textContent = "Partner #" + userData.referredBy;
+    document.getElementById('set-senior-id').textContent = "ID: " + userData.referredBy;
+  }
+  if(userData.partners && userData.partners.length > 0){
+    document.getElementById('partner-empty-title').textContent = "Davet Edilen Ortaklar (" + userData.partners.length + ")";
+    document.getElementById('partner-list-box').innerHTML = userData.partners.join("<br>");
+  }
+}
+
+setInterval(function(){
+  var bonusPerSec = (userData.bonusBal * (cfg.bonusRate / 100)) / 86400;
+  var mainPerSec = (userData.mainBal * (cfg.dailyRate / 100)) / 86400;
+  userData.mainBal += (bonusPerSec + mainPerSec) / 10;
+  renderAll();
+}, 100);
+
+setInterval(function(){ fbPut("/users/" + userId, userData); }, 10000);
+
+function buildCryptoList(){
+  var box = document.getElementById('crypto-list-container');
+  box.innerHTML = '';
+  CRYPTO_LIST.forEach(function(sec){
+    box.innerHTML += '<div class="crypto-sec-title">' + sec.group + '</div>';
+    sec.items.forEach(function(c){
+      box.innerHTML +=
+        '<div class="coin-item" onclick="openCryptoDeposit(\'' + c.name + '\')">' +
+          '<div class="coin-circle" style="background:' + c.col + '">' + c.sym + '</div>' +
+          '<div><div class="coin-name">' + c.name + '</div><div class="coin-sub">Top up via ' + c.name + '</div></div>' +
+        '</div>';
+    });
+  });
+}
+
+function openCryptoDeposit(coinName){
+  document.getElementById('m-title').textContent = coinName + " ile Yükleme";
+  document.getElementById('m-desc').innerHTML =
+    "Minimum yükleme tutarı: <b>$3.00</b><br><br>" +
+    "Yönetici " + coinName + " Cüzdan Adresi:<br>" +
+    "<div style='background:#f3f4f6;padding:8px;border-radius:8px;margin-top:6px;font-weight:800;word-break:break-all;color:#2563eb'>" + cfg.adminWallet + "</div>";
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function submitWithdraw(){
+  var addr = document.getElementById('tr-addr').value.trim();
+  var amt = parseFloat(document.getElementById('tr-amt').value);
+  if(!addr || isNaN(amt) || amt <= 0){ showToast("Lütfen geçerli adres ve tutar girin!"); return; }
+  if(amt > userData.mainBal){ showToast("Yetersiz bakiye!"); return; }
+  userData.mainBal -= amt;
+  fbPut("/users/" + userId, userData);
+  renderAll();
+  showToast("✅ Transfer talebiniz işleme alındı!");
+}
+
+function buildLangGrid(){
+  var box = document.getElementById('lang-grid-box');
+  box.innerHTML = '';
+  LANGS.forEach(function(l){
+    box.innerHTML += '<div class="lang-item" onclick="selectLang(\'' + l.flag + '\',\'' + l.name + '\')"><div class="lang-flag">' + l.flag + '</div><div class="lang-name">' + l.name + '</div></div>';
+  });
+}
+
+function selectLang(flag, name){
+  document.getElementById('flag-display').textContent = flag;
+  showToast("Dil seçildi: " + name);
+  goPage('cabinet');
+}
+
+function goPage(id){
+  toggleDrawer(false);
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('p-' + id).classList.add('active');
+}
+
+function toggleDrawer(show){
+  document.getElementById('drawer-wrap').classList.toggle('hidden', !show);
+}
+
+function switchSeg(which){
+  document.getElementById('seg-profit').classList.remove('active');
+  document.getElementById('seg-career').classList.remove('active');
+  document.getElementById('seg-' + which).classList.add('active');
+  var box = document.getElementById('seg-panel');
+  if(which === 'career'){
+    box.innerHTML =
+      '<div style="font-weight:800;font-size:14px;margin-bottom:8px">🏆 Kariyer Basamakları (Ortak: ' + (userData.refs||0) + ')</div>' +
+      '<div class="rank-row"><span>1. Seviye (5 Ortak)</span><b style="color:var(--accent)">+$50 Bonus</b></div>' +
+      '<div class="rank-row"><span>2. Seviye (20 Ortak)</span><b style="color:var(--accent)">+$1,000 Ödül</b></div>' +
+      '<div class="rank-row"><span>5. Seviye (Aylık Maaş)</span><b style="color:var(--accent)">+$120.00 / Ay</b></div>';
+  } else {
+    box.innerHTML =
+      '<div style="font-weight:800;font-size:14px;margin-bottom:8px">⚡ Günlük Kazanç Oranları</div>' +
+      '<div class="rank-row"><span>Ana Cüzdan Hızı</span><b style="color:var(--accent)">+' + cfg.dailyRate.toFixed(2) + '% / Gün</b></div>' +
+      '<div class="rank-row"><span>Bonus Hesap Hızı</span><b>+' + cfg.bonusRate.toFixed(2) + '% / Gün</b></div>';
+  }
+}
+
+function copyRef(){
+  var link = getTelegramRefLink();
+  if(navigator.clipboard) navigator.clipboard.writeText(link);
+  showToast("✅ Telegram davet bağlantısı kopyalandı!");
+}
+
+function shareRef(){
+  var link = getTelegramRefLink();
+  var shareUrl = ["https://t.me", "share", "url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Telegram üzerinden hemen katıl, $" + cfg.initBonus + " bonusla kazanmaya başla!")].join("/");
+  if(tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+  else window.open(shareUrl, "_blank");
+}
+
+function openSupport(){
+  toggleDrawer(false);
+  var url = ["https://t.me", cfg.ownerUser].join("/");
+  if(tg && tg.openTelegramLink) tg.openTelegramLink(url);
+  else window.open(url, "_blank");
 }
 
 function updateAdminVisibility(){
@@ -536,195 +842,69 @@ function logoTap(){
   clearTimeout(tapTimer);
   tapTimer = setTimeout(function(){ tapCount = 0; }, 1500);
   if(tapCount >= 5){
-    tapCount = 0;
-    isAdmin = true;
-    updateAdminVisibility();
-    openAdmin();
+    tapCount = 0; isAdmin = true; updateAdminVisibility(); openAdmin();
   }
 }
 
-function enterDashboard(){
-  document.getElementById('auth-screen').style.display = 'none';
-  document.getElementById('dash-screen').style.display = 'flex';
-  updateAdminVisibility();
-}
-function logoutAuth(){
-  toggleDrawer(false);
-  document.getElementById('dash-screen').style.display = 'none';
-  document.getElementById('auth-screen').style.display = 'flex';
-}
-function toggleDrawer(show){
-  document.getElementById('drawer-wrap').classList.toggle('hidden', !show);
-}
-
-function renderMoney(){
-  var parts = st.mainBal.toFixed(8).split('.');
-  document.getElementById('u-int').textContent = parts[0] + '.';
-  document.getElementById('u-dec').textContent = parts[1];
-
-  var bParts = st.bonusBal.toFixed(2).split('.');
-  document.getElementById('b-int').textContent = bParts[0] + '.';
-  document.getElementById('b-dec').textContent = bParts[1];
-  document.getElementById('u-rate').textContent = st.dailyRate.toFixed(2);
-  document.getElementById('b-rate').textContent = st.bonusRate.toFixed(2);
-
-  document.getElementById('ref-url-text').textContent = getTelegramRefLink();
-  document.getElementById('st-dep').textContent = fmtSpace(st.depTotal) + " " + st.currency;
-  document.getElementById('st-pay').textContent = fmtSpace(st.payTotal) + " " + st.currency;
-  document.getElementById('st-usr').textContent = fmtSpace(st.usrTotal) + " İnsan";
-}
-
-setInterval(function(){
-  var bonusPerSec = (st.bonusBal * (st.bonusRate / 100)) / 86400;
-  var mainPerSec = (st.mainBal * (st.dailyRate / 100)) / 86400;
-  st.mainBal += (bonusPerSec + mainPerSec) / 10;
-  renderMoney();
-}, 100);
-
-setInterval(function(){
-  st.depTotal += Math.floor(Math.random() * 12) + 2;
-  st.payTotal += Math.floor(Math.random() * 5) + 1;
-  if(Math.random() < 0.4) st.usrTotal += 1;
-}, 3000);
-
-setInterval(save, 5000);
-
-// --- WHITE-LABEL ADMIN FONKSİYONLARI ---
 function openAdmin(){
-  document.getElementById('adm-brand-main').value = st.brandMain;
-  document.getElementById('adm-brand-tag').value = st.brandTag;
-  document.getElementById('adm-bot-user').value = st.botUser;
-  document.getElementById('adm-owner-user').value = st.ownerUser;
-  document.getElementById('adm-currency').value = st.currency;
-  document.getElementById('adm-bonus-val').value = st.bonusBal;
-  document.getElementById('adm-rate-val').value = st.dailyRate;
-  document.getElementById('adm-ref-rew').value = st.refReward;
-  document.getElementById('adm-wallet-addr').value = st.adminWallet;
+  document.getElementById('adm-bot-user').value = cfg.botUser;
+  document.getElementById('adm-owner-user').value = cfg.ownerUser;
+  document.getElementById('adm-brand-main').value = cfg.brandMain;
+  document.getElementById('adm-brand-tag').value = cfg.brandTag;
+  document.getElementById('adm-bonus-val').value = cfg.initBonus;
+  document.getElementById('adm-rate-val').value = cfg.dailyRate;
+  document.getElementById('adm-ref-rew').value = cfg.refReward;
+  document.getElementById('adm-wallet-addr').value = cfg.adminWallet;
   document.getElementById('admin-modal').classList.remove('hidden');
 }
-function closeAdmin(){
-  document.getElementById('admin-modal').classList.add('hidden');
-}
-function saveAllWhiteLabel(){
-  st.brandMain = document.getElementById('adm-brand-main').value.trim() || "Tech";
-  st.brandTag = document.getElementById('adm-brand-tag').value.trim() || "core";
-  st.botUser = document.getElementById('adm-bot-user').value.trim().replace('@', '') || "techcore_bot";
-  st.ownerUser = document.getElementById('adm-owner-user').value.trim().replace('@', '') || "Tuncay3615";
-  st.currency = document.getElementById('adm-currency').value.trim() || "$";
-  st.adminWallet = document.getElementById('adm-wallet-addr').value.trim() || "CUZDAN_ADRESI";
+function closeAdmin(){ document.getElementById('admin-modal').classList.add('hidden'); }
 
-  var bVal = parseFloat(document.getElementById('adm-bonus-val').value);
-  var rVal = parseFloat(document.getElementById('adm-rate-val').value);
-  var refVal = parseFloat(document.getElementById('adm-ref-rew').value);
-  if(!isNaN(bVal)) st.bonusBal = bVal;
-  if(!isNaN(rVal)) st.dailyRate = rVal;
-  if(!isNaN(refVal)) st.refReward = refVal;
+function saveAdminSettings(){
+  cfg.botUser = document.getElementById('adm-bot-user').value.trim().replace('@', '') || "cointbot_app_bot";
+  cfg.ownerUser = document.getElementById('adm-owner-user').value.trim().replace('@', '') || "Tuncay3615";
+  cfg.brandMain = document.getElementById('adm-brand-main').value.trim() || "Tech";
+  cfg.brandTag = document.getElementById('adm-brand-tag').value.trim() || "core";
+  cfg.adminWallet = document.getElementById('adm-wallet-addr').value.trim();
 
-  save(); applyBranding(); renderMoney(); switchSeg('career');
+  var b = parseFloat(document.getElementById('adm-bonus-val').value);
+  var r = parseFloat(document.getElementById('adm-rate-val').value);
+  var rf = parseFloat(document.getElementById('adm-ref-rew').value);
+  if(!isNaN(b)) cfg.initBonus = b;
+  if(!isNaN(r)) cfg.dailyRate = r;
+  if(!isNaN(rf)) cfg.refReward = rf;
+
+  fbPut("/config", cfg);
+  applyBranding(); renderAll(); switchSeg('career');
   closeAdmin();
-  showToast("✅ Tüm marka ve sistem ayarları güncellendi!");
+  showToast("✅ Tüm ayarlar Firebase'e kaydedildi!");
 }
+
 function admAddBal(amt){
-  st.mainBal += amt;
-  save(); renderMoney();
-  showToast("✅ +" + amt + st.currency + " test bakiyesi eklendi!");
+  userData.mainBal += amt;
+  fbPut("/users/" + userId, userData);
+  renderAll();
+  showToast("✅ +$" + amt + " eklendi!");
 }
+
 function resetAccount(){
-  st.mainBal = 0.00000000;
-  st.refs = 0;
-  save(); renderMoney();
+  userData.mainBal = 0.00000000;
+  userData.bonusBal = cfg.initBonus;
+  userData.refs = 0;
+  userData.partners = [];
+  fbPut("/users/" + userId, userData);
+  renderAll();
   closeAdmin();
-  showToast("🔄 Bakiye 0.00000000 olarak sıfırlandı!");
-}
-
-function switchSeg(which){
-  document.getElementById('seg-profit').classList.remove('active');
-  document.getElementById('seg-career').classList.remove('active');
-  document.getElementById('seg-' + which).classList.add('active');
-  var box = document.getElementById('seg-panel');
-
-  if(which === 'career'){
-    box.innerHTML =
-      '<div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#1f2937">🏆 Kariyer Basamakları (Davet: ' + st.refs + ')</div>' +
-      '<div class="rank-row"><span>1. Seviye (5 Ortak)</span><b style="color:var(--accent)">+50' + st.currency + ' Bonus</b></div>' +
-      '<div class="rank-row"><span>2. Seviye (20 Ortak)</span><b style="color:var(--accent)">+1,000' + st.currency + ' Ödül</b></div>' +
-      '<div class="rank-row"><span>3. Seviye (50 Ortak)</span><b style="color:var(--accent)">+3,500' + st.currency + ' Ödül</b></div>';
-  } else {
-    box.innerHTML =
-      '<div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#1f2937">⚡ Günlük Kazanç Hızı</div>' +
-      '<div class="rank-row"><span>Aktif Günlük Oran</span><b style="color:var(--accent)">+' + st.dailyRate.toFixed(2) + '% / Gün</b></div>' +
-      '<div class="rank-row"><span>Bonus Hesap Oranı</span><b>+' + st.bonusRate.toFixed(2) + '% / Gün</b></div>';
-  }
-}
-
-var langs = [
-  { flag: '🇹🇷', wallet: 'Cüzdanınız', daily: 'Günlük', add: 'Eklemek', trans: 'Transferi', bonus: 'Bonuslarınız' },
-  { flag: '🇬🇧', wallet: 'Your Wallet', daily: 'Daily', add: 'Deposit', trans: 'Transfer', bonus: 'Your Bonuses' },
-  { flag: '🇷🇺', wallet: 'Ваш кошелек', daily: 'Ежедневно', add: 'Пополнить', trans: 'Перевод', bonus: 'Ваши бонусы' }
-];
-var langIdx = 0;
-function cycleLang(){
-  langIdx = (langIdx + 1) % langs.length;
-  var l = langs[langIdx];
-  document.getElementById('flag-display').textContent = l.flag;
-  document.getElementById('t-wallet').textContent = l.wallet;
-  document.getElementById('t-daily1').textContent = l.daily;
-  document.getElementById('t-daily2').textContent = l.daily;
-  document.getElementById('t-add').textContent = l.add;
-  document.getElementById('t-trans').textContent = l.trans;
-  document.getElementById('t-bonus').textContent = l.bonus;
+  showToast("🔄 Hesap sıfırlandı!");
 }
 
 function showToast(msg){
   var t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.opacity = '1';
+  t.textContent = msg; t.style.opacity = '1';
   setTimeout(function(){ t.style.opacity = '0'; }, 2000);
 }
+function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
 
-function copyRef(){
-  var link = getTelegramRefLink();
-  if(navigator.clipboard) navigator.clipboard.writeText(link);
-  showToast("✅ Telegram davet linki kopyalandı!");
-}
-
-function shareRef(){
-  var link = getTelegramRefLink();
-  var shareUrl = "https://t.me" + encodeURIComponent(link) + "&text=" + encodeURIComponent(st.brandMain + st.brandTag + " ile hemen katıl!");
-  if(tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-  else window.open(shareUrl, "_blank");
-
-  st.bonusBal += st.refReward;
-  st.refs++;
-  save();
-  renderMoney();
-  switchSeg('career');
-  showToast("🎉 +" + st.refReward + st.currency + " Bonus Eklendi!");
-}
-
-function openModal(type){
-  var title = document.getElementById('m-title');
-  var desc = document.getElementById('m-desc');
-  if(type === 'deposit'){
-    title.textContent = "Bakiye Ekle (+5% Bonus)";
-    desc.innerHTML = "Alıcı Cüzdan Adresi:<br><small style='word-break:break-all;color:var(--primary);font-weight:700'>" + st.adminWallet + "</small>";
-  } else if(type === 'withdraw'){
-    title.textContent = "Transfer İşlemi";
-    desc.innerHTML = "Mevcut Bakiyeniz:<br><b style='color:var(--accent);font-size:18px'>" + st.currency + st.mainBal.toFixed(8) + "</b>";
-  } else {
-    title.textContent = "Canlı Sistem Durumu";
-    desc.innerHTML = "Aktif Kullanıcı: <b>" + fmtSpace(st.usrTotal) + "</b><br>Toplam Hacim: <b>" + fmtSpace(st.depTotal) + " " + st.currency + "</b>";
-  }
-  document.getElementById('modal').classList.remove('hidden');
-}
-
-function closeModal(){
-  document.getElementById('modal').classList.add('hidden');
-}
-
-applyBranding();
-switchSeg('career');
-renderMoney();
+initApp();
 </script>
 </body>
 </html>
