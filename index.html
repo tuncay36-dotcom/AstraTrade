@@ -16,7 +16,7 @@ body{background:#090d16;color:#e2e8f0;overflow:hidden;height:100vh;display:flex;
 .stat-val.gold{color:#fbbf24}
 .stat-val.hot{color:#ef4444}
 
-#rig-canvas{width:100%;height:40%;display:block;background:#050811;border-bottom:2px solid #1e293b;touch-action:manipulation}
+#rig-canvas{width:100%;height:42%;display:block;background:#050811;border-bottom:2px solid #1e293b;touch-action:manipulation}
 
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 14px;background:#0f172a;border-bottom:1px solid #1e293b}
 .m-item{font-size:11px;font-weight:700}
@@ -83,13 +83,9 @@ body{background:#090d16;color:#e2e8f0;overflow:hidden;height:100vh;display:flex;
     <button class="tab" onclick="setTab('tasks',this)">🎁 Görevler</button>
   </div>
 
-  <!-- 1. EKRAN KARTLARI -->
   <div id="t-gpu" class="content active"><div id="l-gpu"></div></div>
-
-  <!-- 2. SOĞUTMA VE GÜÇ -->
   <div id="t-infra" class="content"><div id="l-infra"></div></div>
 
-  <!-- 3. SORUNSUZ TON ÖDEME & VIP MAĞAZA -->
   <div id="t-vip" class="content">
     <div class="hw-card" style="flex-direction:column;align-items:stretch;border-color:#fbbf24">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -99,9 +95,7 @@ body{background:#090d16;color:#e2e8f0;overflow:hidden;height:100vh;display:flex;
         </div>
         <span style="font-size:24px">🚀</span>
       </div>
-      
-      <div class="wallet-box" id="admin-wallet-text">UQBfIS7FTxkCyMjSVAg4PVDmxn8O-IwA_WZ-lLTphgLp9lH5</div>
-      
+      <div class="wallet-box" id="admin-wallet-text">UQB_SENIN_TON_CUZDAN_ADRESIN_BURAYA</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <button class="btn" onclick="copyWallet()">📋 Adresi Kopyala</button>
         <button class="btn gold" onclick="openTonkeeper()">💎 Tonkeeper Aç</button>
@@ -112,14 +106,10 @@ body{background:#090d16;color:#e2e8f0;overflow:hidden;height:100vh;display:flex;
     </div>
   </div>
 
-  <!-- 4. SPONSORLU GÖREVLER -->
-  <div id="t-tasks" class="content">
-    <div id="l-tasks"></div>
-  </div>
+  <div id="t-tasks" class="content"><div id="l-tasks"></div></div>
 </div>
 
 <script>
-// BURAYA KENDİ GERÇEK TON CÜZDAN ADRESİNİ YAZ:
 var MY_TON_WALLET = "UQB_SENIN_TON_CUZDAN_ADRESIN_BURAYA";
 
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -128,10 +118,10 @@ if(tg){ tg.expand(); tg.ready(); }
 document.getElementById('admin-wallet-text').textContent = MY_TON_WALLET;
 
 var GPUS = [
-  {id:0,name:"GTX 1660 Super",hash:32,watt:125,heat:4,baseCost:25,color:"#10b981"},
-  {id:1,name:"RTX 3070 Ti",hash:85,watt:240,heat:9,baseCost:120,color:"#38bdf8"},
-  {id:2,name:"RTX 4090 OC",hash:195,watt:420,heat:16,baseCost:550,color:"#a855f7"},
-  {id:3,name:"ASIC S21 Pro",hash:650,watt:1100,heat:35,baseCost:2400,color:"#f59e0b"}
+  {id:0,name:"GTX 1660 Super",tag:"GTX",hash:32,watt:125,heat:4,baseCost:25,color:"#10b981"},
+  {id:1,name:"RTX 3070 Ti",tag:"RTX",hash:85,watt:240,heat:9,baseCost:120,color:"#38bdf8"},
+  {id:2,name:"RTX 4090 OC",tag:"4090",hash:195,watt:420,heat:16,baseCost:550,color:"#a855f7"},
+  {id:3,name:"ASIC S21 Pro",tag:"ASIC",hash:650,watt:1100,heat:35,baseCost:2400,color:"#f59e0b"}
 ];
 
 var INFRA = [
@@ -156,10 +146,10 @@ var st = {
 };
 
 function load(){
-  var r = localStorage.getItem('deepRig_v2');
+  var r = localStorage.getItem('deepRig_v3');
   if(r) try{ Object.assign(st, JSON.parse(r)); }catch(e){}
 }
-function save(){ localStorage.setItem('deepRig_v2', JSON.stringify(st)); }
+function save(){ localStorage.setItem('deepRig_v3', JSON.stringify(st)); }
 
 function getStats(){
   var rawHash = st.vip ? 2500 : 0;
@@ -192,96 +182,157 @@ function getStats(){
   };
 }
 
-// --- SORUNSUZ ÖDEME & GÖREV FONKSİYONLARI ---
 function copyWallet(){
-  if(navigator.clipboard){
-    navigator.clipboard.writeText(MY_TON_WALLET);
-  }
-  alert("Cüzdan adresi kopyalandı:\n" + MY_TON_WALLET + "\n\nTelegram Cüzdanından 0.5 TON gönderip onay butonuna basabilirsiniz.");
+  if(navigator.clipboard) navigator.clipboard.writeText(MY_TON_WALLET);
+  alert("Cüzdan adresi kopyalandı:\n" + MY_TON_WALLET);
 }
 
 function openTonkeeper(){
-  // 0.5 TON = 500000000 nanotons
   var link = "https://tonkeeper.com" + MY_TON_WALLET + "?amount=500000000&text=VIP_Paket";
-  if(tg && tg.openLink){
-    tg.openLink(link);
-  } else {
-    window.open(link, "_blank");
-  }
+  if(tg && tg.openLink) tg.openLink(link);
+  else window.open(link, "_blank");
 }
 
 function activateVip(){
   if(st.vip) return;
-  st.vip = true;
-  st.tokens += 5000;
-  save(); ui();
-  alert("🎉 VIP Paket Aktif Edildi! +2,500 MH/s kalıcı güç ve 2x kazım hızı hesabınıza tanımlandı.");
+  st.vip = true; st.tokens += 5000; save(); ui();
+  alert("🎉 VIP Paket Aktif Edildi!");
 }
 
 function doTask(i){
   var t = TASKS[i];
-  if(tg && tg.openTelegramLink){
-    tg.openTelegramLink(t.url);
-  } else {
-    window.open(t.url, "_blank");
-  }
-  if(!st.tasks[i]){
-    st.tasks[i] = true;
-    st.tokens += t.reward;
-    save(); ui();
-  }
+  if(tg && tg.openTelegramLink) tg.openTelegramLink(t.url);
+  else window.open(t.url, "_blank");
+  if(!st.tasks[i]){ st.tasks[i] = true; st.tokens += t.reward; save(); ui(); }
 }
 
-// --- CANVAS ÇİZİM MOTORU ---
+// --- GERÇEKÇİ MADENCİLİK DONANIMI ÇİZİM MOTORU ---
 var cv = document.getElementById('rig-canvas'), ctx = cv.getContext('2d'), W, H;
 function rsz(){ W = cv.width = cv.clientWidth * devicePixelRatio; H = cv.height = cv.clientHeight * devicePixelRatio; }
 addEventListener('resize', rsz); rsz();
 
 var fanAngle = 0, boostTimer = 0;
 
+function drawRealisticHardware(gx, gy, gw, gh, gpu, s, speedMult){
+  var mainCol = st.vip ? "#fbbf24" : gpu.color;
+
+  // 1. Güç Kabloları (Üstten sarkan sarı/siyah PCIe kabloları)
+  ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.5 * s;
+  ctx.beginPath(); ctx.moveTo(gx + gw * 0.25, gy - 4 * s); ctx.lineTo(gx + gw * 0.25, gy + 2 * s); ctx.stroke();
+  ctx.strokeStyle = "#334155";
+  ctx.beginPath(); ctx.moveTo(gx + gw * 0.35, gy - 4 * s); ctx.lineTo(gx + gw * 0.35, gy + 2 * s); ctx.stroke();
+
+  // 2. Metalik Ekran Kartı / ASIC Gövdesi (Gradient & Gölge)
+  var bodyGrad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
+  bodyGrad.addColorStop(0, "#334155");
+  bodyGrad.addColorStop(0.5, "#1e293b");
+  bodyGrad.addColorStop(1, "#0f172a");
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, 4 * s); ctx.fill();
+  ctx.strokeStyle = "#475569"; ctx.lineWidth = 1 * s; ctx.stroke();
+
+  // 3. Bakır Soğutma Kanatçıkları (Heatsink çizgileri)
+  ctx.strokeStyle = "rgba(217, 119, 6, 0.45)";
+  ctx.lineWidth = 1 * s;
+  for(var hx = gx + 4 * s; hx < gx + gw - 4 * s; hx += 3 * s){
+    ctx.beginPath(); ctx.moveTo(hx, gy + 4 * s); ctx.lineTo(hx, gy + gh - 4 * s); ctx.stroke();
+  }
+
+  // 4. Parlayan RGB LED Şeridi & Model Etiketi
+  ctx.save();
+  ctx.shadowBlur = 8 * s; ctx.shadowColor = mainCol;
+  ctx.fillStyle = mainCol;
+  ctx.fillRect(gx + 2 * s, gy + 1.5 * s, gw - 4 * s, 2.5 * s);
+  ctx.restore();
+
+  // 5. Gerçekçi 9 Kanatlı Türbin Fan (ASIC ise çift fan, GPU ise büyük merkez fan)
+  var fanCount = gpu.id === 3 ? 2 : 1;
+  for(var f = 0; f < fanCount; f++){
+    var fcx = fanCount === 1 ? (gx + gw * 0.5) : (gx + gw * (0.3 + f * 0.4));
+    var fcy = gy + gh * 0.54;
+    var fr = Math.min(gw / (fanCount * 1.4), gh * 0.36);
+
+    // Fan Yuvası (Koyu Çukur)
+    ctx.fillStyle = "#050811";
+    ctx.beginPath(); ctx.arc(fcx, fcy, fr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.2 * s; ctx.stroke();
+
+    // Dönen 9 Fan Kanadı
+    ctx.save();
+    ctx.translate(fcx, fcy);
+    ctx.rotate(fanAngle * speedMult + f);
+    ctx.fillStyle = "#94a3b8";
+    for(var b = 0; b < 9; b++){
+      ctx.rotate((Math.PI * 2) / 9);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(fr * 0.35, -fr * 0.4, fr * 0.88, -fr * 0.15);
+      ctx.lineTo(fr * 0.82, fr * 0.2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Fan Merkez Göbeği & Parlayan Nokta
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath(); ctx.arc(fcx, fcy, fr * 0.28, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = mainCol;
+    ctx.beginPath(); ctx.arc(fcx, fcy, fr * 0.14, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Alt Köşe Model Yazısı (GTX / RTX / 4090 / ASIC)
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "900 " + (7 * s) + "px sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(gpu.tag, gx + gw - 3 * s, gy + gh - 3 * s);
+}
+
 function drawRigRoom(){
   var s = devicePixelRatio, stats = getStats();
   ctx.clearRect(0, 0, W, H);
 
-  ctx.strokeStyle = "rgba(30, 41, 59, 0.6)"; ctx.lineWidth = 1 * s;
+  // Arka Plan Sunucu Odası Izgarası
+  ctx.strokeStyle = "rgba(30, 41, 59, 0.5)"; ctx.lineWidth = 1 * s;
   for(var x = 0; x < W; x += 24 * s){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
   for(var y = 0; y < H; y += 24 * s){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-  var rackW = W * 0.86, rackH = H * 0.78;
+  // Endüstriyel Çelik Madencilik Rafı (Server Rack)
+  var rackW = W * 0.90, rackH = H * 0.82;
   var rx = (W - rackW) / 2, ry = (H - rackH) / 2;
 
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = "#0b1120";
   ctx.strokeStyle = st.vip ? "#fbbf24" : (stats.temp > 80 ? "#ef4444" : "#334155");
   ctx.lineWidth = 3 * s;
   ctx.fillRect(rx, ry, rackW, rackH);
   ctx.strokeRect(rx, ry, rackW, rackH);
 
+  // Raf Yan Dikmeleri ve Vida Delikleri
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(rx, ry, 6 * s, rackH);
+  ctx.fillRect(rx + rackW - 6 * s, ry, 6 * s, rackH);
+
   var shelfH = rackH / 4, gpuList = [];
   GPUS.forEach(function(g, idx){ for(var c = 0; c < st.gpus[idx]; c++) gpuList.push(g); });
 
+  var speedMult = (boostTimer > 0 || st.vip) ? 2.5 : 1.0;
+
   for(var row = 0; row < 4; row++){
     var sy = ry + row * shelfH;
-    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2 * s;
-    ctx.beginPath(); ctx.moveTo(rx, sy + shelfH); ctx.lineTo(rx + rackW, sy + shelfH); ctx.stroke();
+    // Çelik Raf Tablası
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(rx, sy + shelfH - 3 * s, rackW, 3 * s);
 
-    for(var col = 0; col < 6; col++){
-      var gIdx = row * 6 + col;
+    // Her rafa 4 geniş ve detaylı ekran kartı çiz
+    for(var col = 0; col < 4; col++){
+      var gIdx = row * 4 + col;
       if(gIdx >= gpuList.length) break;
       var gpu = gpuList[gIdx];
-      var gw = (rackW - 28 * s) / 6, gh = shelfH - 12 * s;
-      var gx = rx + 8 * s + col * (gw + 4 * s), gy = sy + 6 * s;
+      var gw = (rackW - 32 * s) / 4;
+      var gh = shelfH - 12 * s;
+      var gx = rx + 10 * s + col * (gw + 4 * s);
+      var gy = sy + 6 * s;
 
-      ctx.fillStyle = "#1e293b"; ctx.fillRect(gx, gy, gw, gh);
-      ctx.fillStyle = st.vip ? "#fbbf24" : gpu.color; ctx.fillRect(gx, gy, gw, 3 * s);
-
-      var fcx = gx + gw / 2, fcy = gy + gh / 2 + 2 * s, fr = Math.min(gw, gh) * 0.32;
-      ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.5 * s;
-      ctx.beginPath(); ctx.arc(fcx, fcy, fr, 0, 7); ctx.stroke();
-
-      ctx.save(); ctx.translate(fcx, fcy); ctx.rotate(fanAngle * (boostTimer > 0 || st.vip ? 2.5 : 1));
-      ctx.strokeStyle = st.vip ? "#fbbf24" : gpu.color; ctx.lineWidth = 1.5 * s;
-      for(var b = 0; b < 3; b++){ ctx.rotate(2.09); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, fr * 0.85); ctx.stroke(); }
-      ctx.restore();
+      drawRealisticHardware(gx, gy, gw, gh, gpu, s, speedMult);
     }
   }
 }
@@ -294,6 +345,7 @@ cv.addEventListener('pointerdown', function(e){
   var el = document.createElement('div'); el.className = 'float-txt'; el.textContent = '+' + bonus.toFixed(2) + ' 💎';
   el.style.left = (e.clientX - 25) + 'px'; el.style.top = (e.clientY - 20) + 'px';
   document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 800);
+  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
   updateTopHUD();
 });
 
@@ -355,7 +407,7 @@ function ui(){
 var lastT = Date.now();
 function loop(){
   var now = Date.now(), dt = (now - lastT) / 1000; lastT = now;
-  fanAngle += 6 * dt;
+  fanAngle += 8 * dt;
   if(boostTimer > 0) boostTimer -= dt;
 
   var stats = getStats();
