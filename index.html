@@ -7,67 +7,110 @@
 ["https://telegram.org"+"/js/telegram-web-app.js","https://gstatic.com"+"/firebasejs/10.7.1/firebase-app-compat.js","https://gstatic.com"+"/firebasejs/10.7.1/firebase-database-compat.js"].forEach(s=>{document.write('<script src="'+s+'"><\/script>');});
 </script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
-body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
-.hdr{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:12px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);position:sticky;top:0;z-index:10}
-.logo{font-size:24px;font-weight:900;color:#e05666;letter-spacing:-1px}.logo span{color:#1c2b4b;font-size:12px;vertical-align:top}
-.st{font-size:10px;padding:2px 6px;border-radius:10px;background:#e6f4ea;color:#137333;font-weight:700}
-.st.off{background:#fce8e6;color:#c5221f}
-.card{background:#fff;border-radius:16px;padding:16px;margin:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#f1f3f6;color:#1e2329;padding-bottom:82px}
+.hdr{display:flex;align-items:center;justify-content:space-between;background:#fff;margin:10px 12px;padding:10px 14px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.05);position:sticky;top:8px;z-index:10}
+.logo{font-size:26px;font-weight:900;color:#eb5767;letter-spacing:-1px;display:inline-flex;align-items:flex-start;line-height:1}
+.logo b{color:#1c2b4b;font-weight:800}.logo sup{font-size:11px;color:#1c2b4b;margin-left:2px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:#28a745;box-shadow:0 0 0 3px rgba(40,167,69,.2)}
+.dot.off{background:#888;box-shadow:0 0 0 3px rgba(136,136,136,.2)}
+.card{background:#fff;border-radius:16px;padding:16px;margin:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .row{display:flex;justify-content:space-between;align-items:center}
-.bal{font-size:28px;font-weight:800;color:#1c2b4b;margin:6px 0}
-.btn{border:none;border-radius:12px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;width:100%}
+.bal{font-size:28px;font-weight:800;color:#1c2b4b;margin:8px 0}.bal span{color:#287d4f}
+.btn{border:none;border-radius:12px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;width:100%;transition:.15s}
 .p-btn{background:#7b61ff;color:#fff}.g-btn{background:#6c757d;color:#fff}.gr-btn{background:#287d4f;color:#fff}.r-btn{background:#dc3545;color:#fff}
-.boost{background:linear-gradient(90deg,#fff3cd,#ffe69c);padding:12px;border-radius:12px;font-size:12px;margin-top:12px;color:#5c4800}
-.coin{display:flex;justify-content:space-between;align-items:center;padding:13px;background:#f8f9fa;border-radius:12px;margin-top:8px;cursor:pointer;font-weight:600}
-.inp{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:13px}
+.grad-btn{background:linear-gradient(135deg,#667eea,#38a169);color:#fff}
+.boost{background:linear-gradient(135deg,#fff8db,#eed269);padding:12px;border-radius:12px;font-size:12px;margin-top:12px;color:#3d3200;line-height:1.4}
+.info-box{background:#eaedf1;padding:12px;border-radius:12px;font-size:12px;color:#4a5568;margin-top:10px;line-height:1.4}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px}
+.mini-card{background:#fff;border-radius:16px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.g-card{border-radius:16px;padding:16px;color:#fff;text-align:center;background:linear-gradient(180deg,#64a889,#355c7d)}
+.g-card.alt{background:linear-gradient(180deg,#9bb66b,#3d7a5b)}
+.coin{display:flex;align-items:center;gap:12px;padding:12px;background:#f8f9fb;border:1px solid #eceff3;border-radius:14px;margin-top:8px;cursor:pointer}
+.c-ico{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex-shrink:0}
+.inp{width:100%;padding:11px;border:1px solid #dce1e7;border-radius:10px;margin:6px 0;font-size:13px;background:#f9fafb}
 .lbl{font-size:11px;font-weight:700;color:#555;margin-top:6px;display:block}
-.drawer{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:none}
-.menu{width:260px;background:#fff;height:100%;padding:20px;overflow-y:auto}
-.m-item{padding:12px 0;border-bottom:1px solid #f0f0f0;font-weight:600;cursor:pointer}
-.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px;display:flex;gap:8px;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25;display:none}
+.menu{width:270px;background:#fff;height:100%;padding:20px 16px;overflow-y:auto}
+.m-item{padding:12px 4px;border-bottom:1px solid #f0f2f5;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px;display:flex;gap:8px;box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:15}
 .sec{display:none}.sec.act{display:block}
-.badge{font-size:11px;padding:3px 7px;border-radius:6px;background:#eee}
-.tabs{display:flex;gap:6px;margin:10px 0}.tab{flex:1;padding:8px;text-align:center;background:#eee;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}.tab.on{background:#1c2b4b;color:#fff}
+.badge{font-size:11px;padding:3px 8px;border-radius:6px;background:#e9ecef;font-weight:700}
+.tabs{display:flex;gap:5px;margin:10px 0}.tab{flex:1;padding:8px 4px;text-align:center;background:#eee;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}.tab.on{background:#1c2b4b;color:#fff}
+.lvl-row{display:flex;align-items:center;gap:14px;background:#f4f5f7;padding:12px 16px;border-radius:12px;margin-top:8px}
+.lvl-num{font-size:28px;font-weight:800;color:#8c95a2;width:28px;text-align:center;border-right:1px solid #dce1e7;padding-right:10px}
+.foot{display:flex;align-items:center;gap:10px;padding:16px;color:#7a828e;font-size:11px}
 </style>
 </head>
 <body>
 
 <div class="hdr">
-  <div onclick="toggleMenu(1)" style="font-size:20px;cursor:pointer">☰ <span data-t="menu" style="font-size:14px;font-weight:600">Menu</span></div>
-  <div class="logo">Tach<span>core</span> <span id="netSt" class="st">ONLINE</span></div>
-  <div id="langBtn" onclick="toggleLang()" style="font-size:22px;cursor:pointer">🇺🇸</div>
+  <div onclick="toggleMenu(1)" style="font-size:18px;cursor:pointer;display:flex;align-items:center;gap:6px">☰ <span data-t="menu" style="font-size:14px;font-weight:600">Menu</span></div>
+  <div class="logo">T<b>ach</b><sup>core</sup></div>
+  <div id="langBtn" onclick="el('langModal').style.display='flex'" style="font-size:24px;cursor:pointer">🇺🇸</div>
 </div>
 
 <!-- CABINET -->
 <div id="cab" class="sec act">
   <div class="card">
-    <div class="row"><span data-t="wallet">Your wallet</span><span style="color:#28a745;font-weight:700">+<span id="wRate">5.10</span>% <small data-t="day">Per day</small></span></div>
-    <div class="bal">$ <span id="wBal">0.00000000</span></div>
-    <div class="row" style="gap:10px">
+    <div class="row"><span style="font-weight:600" data-t="wallet">Your wallet</span><div style="display:flex;align-items:center;gap:8px"><span style="color:#666;font-size:13px" data-t="day">Per day</span><span id="netDot" class="dot"></span></div></div>
+    <div class="row"><div class="bal"><span>$</span> <span id="wBal">0.00000000</span></div><div style="font-size:20px;font-weight:800">+<span id="wRate">5.10</span>%</div></div>
+    <div class="row" style="gap:10px;margin-top:4px">
       <button class="btn p-btn" onclick="go('topup')" data-t="topup">Top up</button>
       <button class="btn g-btn" onclick="go('withdraw')" data-t="transfer">Transfer</button>
     </div>
-    <div class="boost">⚡ <span data-t="boost">Boost the bot to the maximum, invite 1 person or top up your wallet.</span></div>
+    <div class="boost">⚡ <b data-t="boostB">Boost the bot to the maximum</b>, <span data-t="boost">invite 1 person or top up your wallet, and after that it will start generating even more income.</span></div>
   </div>
+
   <div class="card">
-    <div class="row"><span data-t="bonuses">Your bonuses</span><span style="color:#666;font-weight:700">+<span id="bRate">0.01</span>% <small data-t="day">Per day</small></span></div>
-    <div class="bal">$ <span id="bBal">33.00</span></div>
-    <p style="font-size:12px;color:#666" data-t="bInfo">Profits from your bonus account are credited to your wallet every second.</p>
+    <div class="row"><span style="font-weight:600" data-t="bonuses">Your bonuses</span><div style="display:flex;align-items:center;gap:8px"><span style="color:#666;font-size:13px" data-t="day">Per day</span><span class="dot off"></span></div></div>
+    <div class="row"><div class="bal"><span>$</span> <span id="bBal">33.00</span></div><div style="font-size:20px;font-weight:800">+<span id="bRate">0.01</span>%</div></div>
+    <div class="info-box" data-t="bInfo">Profits from your bonus account are credited to your wallet every second and become available for withdrawal.</div>
   </div>
+
+  <div class="card" style="text-align:center" onclick="claimCh()">
+    <h3 style="margin-bottom:10px" data-t="ch">Channel</h3>
+    <div style="width:44px;height:44px;border-radius:50%;background:#2aabee;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:8px">✈</div>
+    <p style="font-size:15px"><b>+3$</b> <span data-t="gift">gift bonus for subscription</span></p>
+    <p id="chSt" style="color:#287d4f;font-weight:700;margin-top:8px;cursor:pointer">Claim +$3</p>
+  </div>
+
+  <div class="grid2">
+    <div class="mini-card"><div style="font-size:26px;margin-bottom:6px">🥧</div><p style="font-size:12px;color:#555" data-t="fRep">For the first replenishment your wallet</p><h3 style="margin-top:8px">+5%</h3></div>
+    <div class="mini-card"><div style="font-size:26px;margin-bottom:6px">👨‍💼</div><p style="font-size:12px;color:#555" data-t="fReg">For the first registration 20 partners</p><h3 style="margin-top:8px">+1000$</h3></div>
+  </div>
+
+  <div class="grid2">
+    <button class="btn" style="background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.05)" onclick="go('topup')" data-t="incP">Increase profits</button>
+    <button class="btn grad-btn" onclick="go('aff')" data-t="carL">Career ladder</button>
+  </div>
+
+  <div class="card">
+    <h3 data-t="affTitle">Affiliate program</h3>
+    <p style="font-size:12px;color:#666;margin:8px 0" data-t="affDesc">Copy your affiliate link and send it to your friends and acquaintances as a recommendation to register.</p>
+    <div style="background:#f1f3f6;padding:10px;border-radius:10px;margin:8px 0"><small style="color:#777" data-t="ylink">Your link</small><input id="refLink" style="width:100%;border:none;background:transparent;font-weight:600;font-size:13px;margin-top:2px" readonly></div>
+    <button class="btn p-btn" onclick="copyText(el('refLink').value)" data-t="copy">Copy</button>
+  </div>
+
+  <div class="card"><div style="font-size:13px;color:#555" data-t="stat1">Replenishments</div><div class="row" style="margin-top:6px"><b>58 732 633 $</b><span style="color:#287d4f;font-size:12px;font-weight:700">+ 50 562 $ ▲</span></div></div>
+  <div class="card"><div style="font-size:13px;color:#555" data-t="stat2">Amount of payments</div><div class="row" style="margin-top:6px"><b>19 783 407 $</b><span style="color:#287d4f;font-size:12px;font-weight:700">+ 17 031 $ ▲</span></div></div>
+  <div class="card"><div style="font-size:13px;color:#555" data-t="stat3">Users</div><div class="row" style="margin-top:6px"><b>534 350 pll.</b><span style="color:#287d4f;font-size:12px;font-weight:700">+ 414 ▲</span></div></div>
 </div>
 
 <!-- TOP UP -->
 <div id="topup" class="sec card">
   <h3 data-t="topupTitle">Top up your wallet</h3>
-  <div id="coinList"></div>
-  <div id="payBox" style="display:none;margin-top:12px">
-    <b id="selCoin">USDT TRC-20</b>
-    <div class="inp" id="admWallet" style="background:#f1f1f1;word-break:break-all;font-size:12px"></div>
+  <p style="font-size:12px;color:#666;margin:6px 0 12px" data-t="topupDesc">After payment, funds will be transferred to Your wallet and will immediately be put into operation, with profits credited every second.</p>
+  <div id="payBox" style="display:none;background:#f4f6f9;padding:12px;border-radius:12px;margin-bottom:12px">
+    <b id="selCoin">Tether</b>
+    <div class="inp" id="admWallet" style="background:#fff;word-break:break-all;font-size:12px"></div>
     <button class="btn g-btn" onclick="copyText(el('admWallet').innerText)" data-t="copyW">Copy Wallet</button>
     <input id="depAmt" type="number" class="inp" placeholder="Amount USD (min 10)">
     <button class="btn gr-btn" onclick="sendReq('deposit')" data-t="paid">I Completed Payment</button>
   </div>
+  <b style="font-size:13px">Stablecoins</b><div id="stableList"></div>
+  <b style="font-size:13px;display:block;margin-top:14px">Cryptocurrency</b><div id="coinList"></div>
 </div>
 
 <!-- WITHDRAW -->
@@ -81,12 +124,26 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 </div>
 
 <!-- AFFILIATE -->
-<div id="aff" class="sec card">
-  <h3 data-t="affTitle">Affiliate program</h3>
-  <p style="margin:8px 0">Telegram ID: <b id="uId">-</b> | Partner: <b id="uRef">-</b></p>
-  <p>Level 1: <b id="l1">0</b> | Level 2: <b id="l2">0</b></p>
-  <input id="refLink" class="inp" readonly>
-  <button class="btn gr-btn" onclick="copyText(el('refLink').value)" data-t="copyL">Copy Link</button>
+<div id="aff" class="sec">
+  <div class="grid2">
+    <div class="g-card"><b style="font-size:14px">For the partner</b><p style="font-size:11px;margin:6px 0;opacity:.9">For registering a new partner</p><h2 style="margin-top:8px">+12$</h2></div>
+    <div class="g-card alt"><b style="font-size:14px">Bonus</b><p style="font-size:11px;margin:6px 0;opacity:.9">For the first registration 20 Partners</p><h2 style="margin-top:8px">+1000$</h2></div>
+  </div>
+  <div class="card">
+    <h3 data-t="affStat">Affiliate statistics</h3>
+    <p style="font-size:12px;color:#666;margin:6px 0">Telegram ID: <b id="uId">-</b> | Partner: <b id="uRef">-</b></p>
+    <div class="lvl-row"><div class="lvl-num">1</div><div><small style="color:#666">Partners</small><br><b id="l1">0</b> pll.</div></div>
+    <div class="lvl-row"><div class="lvl-num">2</div><div><small style="color:#666">Partners</small><br><b id="l2">0</b> pll.</div></div>
+    <div class="lvl-row"><div class="lvl-num">3</div><div><small style="color:#666">Partners</small><br><b>0</b> pll.</div></div>
+    <button class="btn p-btn" style="margin-top:12px" onclick="copyText(el('refLink').value)" data-t="copyL">Copy Link</button>
+  </div>
+</div>
+
+<!-- SETTINGS / PROFILE -->
+<div id="set" class="sec">
+  <div class="card"><h4>Senior Partner</h4><div class="info-box"><b id="spName">Not involved</b><br><small id="spId">ID: -</small></div></div>
+  <div class="card"><h4>Login</h4><div class="info-box" id="uLogin">@user</div></div>
+  <div class="card" style="text-align:center"><h4>Authorization type</h4><div style="width:42px;height:42px;border-radius:50%;background:#2aabee;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin:10px 0">✈</div><br><b>Telegram</b><p style="color:#287d4f;font-weight:700;margin-top:6px">Connected</p></div>
 </div>
 
 <!-- HELP DESK -->
@@ -102,6 +159,10 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
   <h3 data-t="histTitle">Transaction history</h3>
   <div id="histList" style="margin-top:10px"></div>
 </div>
+
+<!-- ABOUT & CONTACTS -->
+<div id="about" class="sec card"><h3>About the bot's work TachCore</h3><p style="font-size:13px;color:#555;margin-top:8px;line-height:1.5">TachCore is an automated infrastructure integrated into dozens of the world's largest crypto exchanges, conducting over 1000 transactions every second and generating income credited to your account every second.</p></div>
+<div id="cont" class="sec card"><h3>Company contacts "TachCore"</h3><p style="font-size:13px;color:#555;margin:8px 0">To contact our support team, please submit your request in Help Desk.</p><div class="info-box">📍 <b>Estonia, Tallin, A. H. Tammsaare tee 47, 11316</b></div></div>
 
 <!-- ADMIN PANEL -->
 <div id="admin" class="sec card">
@@ -130,17 +191,32 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
   <div id="tUsr" class="atab" style="display:none"><div id="admUsrs">Loading...</div></div>
 </div>
 
+<div class="foot"><div class="logo" style="font-size:20px">T<b>ach</b><sup>core</sup></div><div>© 2015—2026 Estonia, Tallin, A. H. Tammsaare tee 47, 11316. All rights reserved.</div></div>
+
+<!-- LANGUAGE MODAL -->
+<div id="langModal" class="modal" onclick="if(event.target==this)this.style.display='none'">
+  <div class="card" style="width:88%;max-width:340px;text-align:center">
+    <h3>Language selection</h3><p style="font-size:12px;color:#666;margin:6px 0 14px">Click on the flag of your language layout</p>
+    <div class="grid2">
+      <div class="mini-card" onclick="setLang('en','🇺🇸')" style="cursor:pointer"><div style="font-size:32px">🇺🇸</div><b>English</b></div>
+      <div class="mini-card" onclick="setLang('ru','🇷🇺')" style="cursor:pointer"><div style="font-size:32px">🇷🇺</div><b>Русский</b></div>
+    </div>
+  </div>
+</div>
+
 <!-- MENU DRAWER -->
 <div id="drawer" class="drawer" onclick="if(event.target==this)toggleMenu(0)">
   <div class="menu">
-    <div class="logo" style="margin-bottom:15px">Tach<span>core</span></div>
+    <div class="logo" style="margin-bottom:16px">T<b>ach</b><sup>core</sup></div>
     <div class="m-item" onclick="go('cab')" data-t="cab">🏠 Cabinet</div>
     <div class="m-item" onclick="go('topup')" data-t="topupW">💳 Top up wallet</div>
     <div class="m-item" onclick="go('withdraw')" data-t="transM">💸 Transfer money</div>
     <div class="m-item" onclick="go('aff')" data-t="affTitle">👥 Affiliate program</div>
     <div class="m-item" onclick="go('help')" data-t="helpTitle">❓ Help Desk</div>
     <div class="m-item" onclick="go('hist')" data-t="histTitle">📊 Transaction history</div>
-    <div class="m-item" onclick="toggleLang();toggleMenu(0)" data-t="langM">🌐 Language: EN / RU</div>
+    <div class="m-item" onclick="go('set')" data-t="setM">⚙ Settings</div>
+    <div class="m-item" onclick="go('about')" data-t="abtM">📖 About the bot</div>
+    <div class="m-item" onclick="go('cont')" data-t="cntM">📞 Contacts</div>
     <div id="admMenu" class="m-item" style="display:none;color:#d9534f" onclick="openAdmin()">🛡 Admin Panel</div>
   </div>
 </div>
@@ -148,30 +224,33 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 <!-- BOTTOM BAR -->
 <div class="bar">
   <button class="btn gr-btn" style="flex:1" onclick="inviteTg()">✈ <span data-t="inv">Invite +$12</span></button>
-  <button class="btn g-btn" style="width:50px" onclick="copyText(el('refLink').value)">❐</button>
-  <button class="btn p-btn" style="width:50px" onclick="go('help')">💬</button>
+  <button class="btn" style="width:52px;background:#287d4f;color:#fff" onclick="copyText(el('refLink').value)">❐</button>
+  <button class="btn" style="width:52px;background:#5c7cfa;color:#fff" onclick="go('help')">((•))</button>
 </div>
 
 <script>
 const el=id=>document.getElementById(id);
 let LANG="en";
 let CFG={trc:"TYourTronAddress",bep:"0xYourBep20Address",btc:"bc1YourBtcAddress",sol:"YourSolAddress",ton:"UQYourTonAddress",bot:"Cointbot",wr:5.10,br:0.01,wb:33,rb:12};
-let UDATA={bal:0,bonus:33,l1:0,l2:0,ref:"",lastTick:Date.now()};
+let UDATA={bal:0,bonus:33,l1:0,l2:0,ref:"",chClaim:0,lastTick:Date.now()};
 const TG_BASE="https://t"+".me/";
 
 const T={
-  en:{menu:"Menu",wallet:"Your wallet",day:"Per day",topup:"Top up",transfer:"Transfer",boost:"Boost the bot to the maximum, invite 1 person or top up your wallet.",bonuses:"Your bonuses",bInfo:"Profits from your bonus account are credited to your wallet every second.",topupTitle:"Top up your wallet",copyW:"Copy Wallet",paid:"I Completed Payment",wdTitle:"Transfer money",avail:"Available:",affTitle:"Affiliate program",copyL:"Copy Link",helpTitle:"Help Desk",send:"Send",histTitle:"Transaction history",cab:"🏠 Cabinet",topupW:"💳 Top up wallet",transM:"💸 Transfer money",langM:"🌐 Language: EN / RU",inv:"Invite +$12",ok:"Done!"},
-  ru:{menu:"Меню",wallet:"Ваш кошелек",day:"В день",topup:"Пополнить",transfer:"Перевод",boost:"Ускорьте бота на максимум, пригласите 1 человека или пополните кошелек.",bonuses:"Ваши бонусы",bInfo:"Прибыль с бонусного счета начисляется каждую секунду.",topupTitle:"Пополнить кошелек",copyW:"Копировать адрес",paid:"Я оплатил",wdTitle:"Перевод средств",avail:"Доступно:",affTitle:"Партнерская программа",copyL:"Копировать ссылку",helpTitle:"Служба поддержки",send:"Отправить",histTitle:"История операций",cab:"🏠 Кабинет",topupW:"💳 Пополнить кошелек",transM:"💸 Перевод средств",langM:"🌐 Язык: EN / RU",inv:"Пригласить +$12",ok:"Готово!"}
+  en:{menu:"Menu",wallet:"Your wallet",day:"Per day",topup:"Top up",transfer:"Transfer",boostB:"Boost the bot to the maximum",boost:"invite 1 person or top up your wallet, and after that it will start generating even more income.",bonuses:"Your bonuses",bInfo:"Profits from your bonus account are credited to your wallet every second and become available for withdrawal.",ch:"Channel",gift:"gift bonus for subscription",fRep:"For the first replenishment your wallet",fReg:"For the first registration 20 partners",incP:"Increase profits",carL:"Career ladder",affTitle:"Affiliate program",affDesc:"Copy your affiliate link and send it to your friends and acquaintances as a recommendation to register.",ylink:"Your link",copy:"Copy",stat1:"Replenishments",stat2:"Amount of payments",stat3:"Users",topupTitle:"Top up your wallet",topupDesc:"After payment, funds will be transferred to Your wallet and will immediately be put into operation, with profits credited every second.",copyW:"Copy Wallet",paid:"I Completed Payment",wdTitle:"Transfer money",avail:"Available:",affStat:"Affiliate statistics",copyL:"Copy Link",helpTitle:"Help Desk",send:"Send",histTitle:"Transaction history",cab:"🏠 Cabinet",topupW:"💳 Top up wallet",transM:"💸 Transfer money",setM:"⚙ Settings",abtM:"📖 About the bot",cntM:"📞 Contacts",inv:"Invite +$12",ok:"Done!"},
+  ru:{menu:"Меню",wallet:"Ваш кошелек",day:"В день",topup:"Пополнить",transfer:"Перевод",boostB:"Ускорьте бота на максимум",boost:"пригласите 1 человека или пополните кошелек, чтобы получать еще больше дохода.",bonuses:"Ваши бонусы",bInfo:"Прибыль с бонусного счета начисляется каждую секунду и доступна для вывода.",ch:"Канал",gift:"подарочный бонус за подписку",fRep:"За первое пополнение кошелька",fReg:"За регистрацию 20 партнеров",incP:"Увеличить доход",carL:"Карьерная лестница",affTitle:"Партнерская программа",affDesc:"Скопируйте партнерскую ссылку и отправьте друзьям для регистрации.",ylink:"Ваша ссылка",copy:"Копировать",stat1:"Пополнения",stat2:"Сумма выплат",stat3:"Пользователи",topupTitle:"Пополнить кошелек",topupDesc:"После оплаты средства зачислятся на Ваш кошелек и сразу начнут приносить прибыль каждую секунду.",copyW:"Копировать адрес",paid:"Я оплатил",wdTitle:"Перевод средств",avail:"Доступно:",affStat:"Статистика партнеров",copyL:"Копировать ссылку",helpTitle:"Служба поддержки",send:"Отправить",histTitle:"История операций",cab:"🏠 Кабинет",topupW:"💳 Пополнить кошелек",transM:"💸 Перевод средств",setM:"⚙ Настройки",abtM:"📖 О боте",cntM:"📞 Контакты",inv:"Пригласить +$12",ok:"Готово!"}
 };
-function toggleLang(){LANG=LANG==="en"?"ru":"en";el("langBtn").innerText=LANG==="en"?"🇺🇸":"🇷🇺";document.querySelectorAll("[data-t]").forEach(e=>{if(T[LANG][e.dataset.t])e.innerText=T[LANG][e.dataset.t]});}
+function setLang(l,flag){LANG=l;el("langBtn").innerText=flag;el("langModal").style.display="none";document.querySelectorAll("[data-t]").forEach(e=>{if(T[LANG][e.dataset.t])e.innerText=T[LANG][e.dataset.t]});}
 function toggleMenu(s){el("drawer").style.display=s?"block":"none";}
-function go(id){if(id==="admin"&&!isAdmin())return;document.querySelectorAll(".sec").forEach(s=>s.classList.remove("act"));el(id).classList.add("act");toggleMenu(0);}
+function go(id){if(id==="admin"&&!isAdmin())return;document.querySelectorAll(".sec").forEach(s=>s.classList.remove("act"));el(id).classList.add("act");toggleMenu(0);window.scrollTo(0,0);}
 function admTab(id,btn){document.querySelectorAll(".atab").forEach(t=>t.style.display="none");document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));el(id).style.display="block";btn.classList.add("on");}
 function copyText(t){if(!t)return;navigator.clipboard?.writeText(t);alert(T[LANG].ok);}
 
-const coins=[{n:"USDT (TRC-20)",k:"trc"},{n:"USDT (BEP-20)",k:"bep"},{n:"Bitcoin (BTC)",k:"btc"},{n:"Solana (SOL)",k:"sol"},{n:"TonCoin (TON)",k:"ton"}];
-el("coinList").innerHTML=coins.map(c=>`<div class="coin" onclick="selPay('${c.n}','${c.k}')"><span>${c.n}</span><span>›</span></div>`).join("");
-function selPay(name,key){el("selCoin").innerText=name;el("admWallet").innerText=CFG[key]||CFG.trc;el("payBox").style.display="block";}
+const stables=[{n:"Tether",k:"trc",c:"#26a17b",i:"₮"},{n:"USD Coin",k:"bep",c:"#2775ca",i:"$"}];
+const cryptos=[{n:"Bitcoin",k:"btc",c:"#f7931a",i:"₿"},{n:"DogeCoin",k:"bep",c:"#c2a633",i:"Ð"},{n:"TRON",k:"trc",c:"#ef0027",i:"◈"},{n:"Binance Coin",k:"bep",c:"#f3ba2f",i:"❖"},{n:"Polygon",k:"bep",c:"#8247e5",i:"∞"},{n:"Solana",k:"sol",c:"#14f195",i:"≡"},{n:"TonCoin",k:"ton",c:"#0098ea",i:"▼"},{n:"Ethereum",k:"bep",c:"#627eea",i:"♦"},{n:"LiteCoin",k:"btc",c:"#345d9d",i:"Ł"},{n:"Bitcoin Cash",k:"btc",c:"#8dc351",i:"₿"},{n:"Dash",k:"btc",c:"#008ce7",i:"Đ"},{n:"Ripple",k:"trc",c:"#23292f",i:"✕"},{n:"Stellar",k:"trc",c:"#14b6e7",i:"S"},{n:"Monero",k:"btc",c:"#ff6600",i:"M"},{n:"Zcash",k:"btc",c:"#ecb244",i:"ⓩ"},{n:"Shiba Inu",k:"bep",c:"#ffa409",i:"🐕"},{n:"Cardano",k:"bep",c:"#0033ad",i:"✺"},{n:"Avalanche",k:"bep",c:"#e84142",i:"▲"}];
+const renderCoin=x=>`<div class="coin" onclick="selPay('${x.n}','${x.k}')"><div class="c-ico" style="background:${x.c}">${x.i}</div><div><b>${x.n}</b><br><small style="color:#777">Top up via ${x.n}</small></div></div>`;
+el("stableList").innerHTML=stables.map(renderCoin).join("");
+el("coinList").innerHTML=cryptos.map(renderCoin).join("");
+function selPay(name,key){el("selCoin").innerText=name;el("admWallet").innerText=CFG[key]||CFG.trc;el("payBox").style.display="block";window.scrollTo(0,0);}
 
 function getTgUser(){
   const tg=window.Telegram?.WebApp;
@@ -201,8 +280,7 @@ const db=firebase.database().ref("techcore_app");
 
 firebase.database().ref(".info/connected").on("value",snap=>{
   const ok=snap.val()===true;
-  el("netSt").innerText=ok?"ONLINE":"RECONNECTING";
-  el("netSt").className=ok?"st":"st off";
+  el("netDot").className=ok?"dot":"dot off";
   if(!ok)try{firebase.database().goOnline();}catch(e){}
 });
 setInterval(()=>{if(navigator.onLine)try{firebase.database().goOnline();}catch(e){}},15000);
@@ -222,14 +300,14 @@ db.child("settings").on("value",s=>{
 
 function initUser(id,uname){
   UID=String(id); el("uId").innerText=UID;
+  el("uLogin").innerText=uname?"@"+uname:"ID: "+UID;
   el("refLink").value=TG_BASE+CFG.bot+"?startapp="+UID;
-  if(isAdmin())el("admMenu").style.display="block";
+  if(isAdmin())el("admMenu").style.display="flex";
 
   db.child("users/"+UID).once("value",s=>{
     if(!s.exists()){
       const ref=(START_REF&&START_REF!==UID)?START_REF:"";
-      const initObj={id:UID,user:uname||"",bal:0,bonus:Number(CFG.wb||33),l1:0,l2:0,ref:ref,lastTick:Date.now()};
-      db.child("users/"+UID).set(initObj);
+      db.child("users/"+UID).set({id:UID,user:uname||"",bal:0,bonus:Number(CFG.wb||33),l1:0,l2:0,ref:ref,chClaim:0,lastTick:Date.now()});
       if(ref) db.child("users/"+ref).once("value",rs=>{if(rs.exists()){const r=rs.val();db.child("users/"+ref).update({l1:(r.l1||0)+1,bonus:Number(r.bonus||33)+Number(CFG.rb||12)});if(r.ref)db.child("users/"+r.ref+"/l2").transaction(x=>(x||0)+1);}});
     }
   });
@@ -244,20 +322,28 @@ function initUser(id,uname){
     UDATA={...d,bal:syncedBal,lastTick:now};
     if(elapsed>3) db.child("users/"+UID).update({bal:syncedBal,lastTick:now});
     el("uRef").innerText=UDATA.ref||"-";
+    if(UDATA.ref){el("spName").innerText="Partner";el("spId").innerText="ID: "+UDATA.ref;}
     el("l1").innerText=UDATA.l1||0; el("l2").innerText=UDATA.l2||0;
     el("bBal").innerText=Number(UDATA.bonus||33).toFixed(2);
     el("wdAvail").innerText=syncedBal.toFixed(4);
+    if(UDATA.chClaim)el("chSt").innerText="Received!";
   });
 
   db.child("requests").orderByChild("uid").equalTo(UID).on("value",s=>{
     const list=[]; s.forEach(c=>list.push(c.val()));
-    el("histList").innerHTML=list.reverse().map(r=>`<div class="coin"><div><b>${r.type.toUpperCase()}</b> $${r.amt}<br><small>${r.detail}</small></div><span class="badge">${r.status}</span></div>`).join("")||"-";
+    el("histList").innerHTML=list.reverse().map(r=>`<div class="coin" style="justify-content:space-between"><div><b>${r.type.toUpperCase()}</b> $${r.amt}<br><small>${r.detail}</small></div><span class="badge">${r.status}</span></div>`).join("")||"-";
   });
 
   db.child("tickets").orderByChild("uid").equalTo(UID).on("value",s=>{
     const list=[]; s.forEach(c=>list.push(c.val()));
     el("chatList").innerHTML=list.reverse().map(m=>`<div style="background:#f8f9fa;padding:10px;border-radius:10px;margin-top:8px"><b>You:</b> ${m.q}${m.a?`<br><b style="color:#287d4f">Support:</b> ${m.a}`:""}</div>`).join("");
   });
+}
+
+function claimCh(){
+  if(!UID||UDATA.chClaim)return;
+  db.child("users/"+UID).update({chClaim:1,bonus:Number(UDATA.bonus||33)+3});
+  alert("+$3 Bonus Received!");
 }
 
 if(UID) initUser(UID,tgU.username);
@@ -323,7 +409,7 @@ function loadAdmin(){
     el("admMsgs").innerHTML=h||"No messages";
   });
   db.child("users").on("value",s=>{
-    let h=""; s.forEach(c=>{const u=c.val();h+=`<div class="coin"><div><b>${u.user||u.id}</b><br><small>ID: ${u.id} | L1: ${u.l1||0}</small></div><div>$${Number(u.bal||0).toFixed(4)}</div></div>`;});
+    let h=""; s.forEach(c=>{const u=c.val();h+=`<div class="coin" style="justify-content:space-between"><div><b>${u.user||u.id}</b><br><small>ID: ${u.id} | L1: ${u.l1||0}</small></div><div>$${Number(u.bal||0).toFixed(4)}</div></div>`;});
     el("admUsrs").innerHTML=h||"No users";
   });
 }
