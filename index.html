@@ -26,13 +26,11 @@
   body { background: var(--bg); color: var(--text); padding-bottom: 84px; overflow-x: hidden; }
   .hidden { display: none !important; }
 
-  /* Connection Status Banner */
   #connBanner {
     background: #d97706; color: #fff; text-align: center; font-size: 12px;
     font-weight: 600; padding: 6px 12px; position: sticky; top: 0; z-index: 9999;
   }
 
-  /* Header */
   .topbar {
     background: var(--card); margin: 10px 12px; padding: 10px 14px;
     border-radius: 14px; display: flex; align-items: center; justify-content: space-between;
@@ -60,7 +58,6 @@
     background: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
 
-  /* Cards & Sections */
   .container { padding: 0 12px; }
   .card {
     background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 12px;
@@ -105,7 +102,6 @@
     padding: 14px; font-size: 13px; line-height: 1.45; color: #23272f;
   }
 
-  /* Bottom Sticky Bar */
   .bottom-bar {
     position: fixed; bottom: 0; left: 0; right: 0; background: rgba(238,240,243,0.95);
     backdrop-filter: blur(6px); padding: 10px 12px; display: flex; gap: 8px; z-index: 900;
@@ -126,7 +122,6 @@
     position: absolute; top: -3px; left: -3px; width: 11px; height: 11px;
     background: #22c55e; border: 2px solid #fff; border-radius: 50%;
   }
-  /* Drawer Menu & Modals */
   .drawer-backdrop {
     position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 1000;
   }
@@ -153,7 +148,6 @@
   .modal-title { font-size: 19px; font-weight: 800; text-align: center; margin-bottom: 6px; }
   .modal-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 16px; }
 
-  /* Crypto List Items */
   .crypto-row {
     display: flex; align-items: center; gap: 12px; background: #f3f5f8;
     padding: 13px 14px; border-radius: 12px; margin-bottom: 10px; cursor: pointer;
@@ -186,7 +180,6 @@
   .lang-card.active { border-color: var(--green); background: #f0fdf4; }
   .lang-flag { font-size: 40px; display: block; margin-bottom: 6px; }
 
-  /* Admin & Help Desk */
   .adm-section { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #f9fafb; }
   .adm-section h4 { font-size: 13px; margin-bottom: 8px; color: #111827; }
   .req-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
@@ -206,7 +199,6 @@
 <div id="connBanner" class="hidden">Reconnecting to server... Data saved safely</div>
 <div id="toast" class="toast hidden"></div>
 
-<!-- Top Header (No 5-click trigger) -->
 <header class="topbar">
   <button class="menu-trigger" onclick="toggleDrawer(true)">
     <span>☰</span> <span data-i18n="menu">Menu</span>
@@ -221,7 +213,6 @@
 </header>
 
 <main class="container">
-  <!-- CABINET TAB -->
   <section id="tab-cabinet" class="tab-view">
     <div class="card">
       <div class="split-row">
@@ -279,7 +270,6 @@
       </div>
     </div>
   </section>
-  <!-- TOP UP WALLET TAB -->
   <section id="tab-topup" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:6px;" data-i18n="topup_title">Top up your wallet</h3>
@@ -342,7 +332,6 @@
     </div>
   </section>
 
-  <!-- TRANSFER / WITHDRAW TAB -->
   <section id="tab-withdraw" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:6px;" data-i18n="transfer_money">Transfer money</h3>
@@ -371,7 +360,6 @@
     </div>
   </section>
 
-  <!-- AFFILIATE TAB -->
   <section id="tab-affiliate" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:8px;" data-i18n="affiliate_prog">Affiliate program</h3>
@@ -394,7 +382,6 @@
     </div>
   </section>
 
-  <!-- HELP DESK TAB -->
   <section id="tab-help" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:8px;" data-i18n="help_desk">Help Desk</h3>
@@ -405,7 +392,6 @@
     </div>
   </section>
 
-  <!-- HISTORY TAB -->
   <section id="tab-history" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:10px;" data-i18n="tx_history">Transaction history</h3>
@@ -413,7 +399,6 @@
     </div>
   </section>
 
-  <!-- SETTINGS / NEWS / ABOUT / CONTACTS TAB -->
   <section id="tab-info" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:10px;" data-i18n="profile_info">Profile & Telegram Info</h3>
@@ -438,18 +423,16 @@
     </div>
   </section>
 </main>
-<!-- BOTTOM STICKY BAR -->
 <div class="bottom-bar">
   <button class="invite-main-btn" onclick="shareInvite()">
     <span>✈</span> <span data-i18n="invite_btn">Invite +$12</span>
   </button>
-  <button class="icon-sq-btn copy" onclick="copyRefLink()" title="Copy">❐</button>
-  <button class="icon-sq-btn live" onclick="switchTab('info')" title="News">
+  <button class="icon-sq-btn copy" onclick="copyRefLink()">❐</button>
+  <button class="icon-sq-btn live" onclick="switchTab('info')">
     <span class="live-badge"></span> ((•))
   </button>
 </div>
 
-<!-- LEFT DRAWER MENU -->
 <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
 <aside id="leftDrawer" class="drawer hidden">
   <div class="brand-logo" style="margin-bottom:18px;">
@@ -467,26 +450,17 @@
   </button>
 </aside>
 
-<!-- LANGUAGE MODAL (ONLY ENGLISH & RUSSIAN) -->
 <div id="langModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('langModal')">
   <div class="modal-card">
     <div class="modal-title" data-i18n="lang_title">Language selection</div>
     <div class="modal-sub" data-i18n="lang_sub">Click on the flag of your language</div>
     <div class="flag-grid">
-      <div id="langCard-en" class="lang-card" onclick="setLanguage('en')">
-        <span class="lang-flag">🇺🇸</span>
-        <b>English</b>
-      </div>
-      <div id="langCard-ru" class="lang-card" onclick="setLanguage('ru')">
-        <span class="lang-flag">🇷🇺</span>
-        <b>Русский</b>
-      </div>
+      <div id="langCard-en" class="lang-card" onclick="setLanguage('en')"><span class="lang-flag">🇺🇸</span><b>English</b></div>
+      <div id="langCard-ru" class="lang-card" onclick="setLanguage('ru')"><span class="lang-flag">🇷🇺</span><b>Русский</b></div>
     </div>
     <button class="btn-gray" style="width:100%;" onclick="closeModal('langModal')" data-i18n="close">Close</button>
   </div>
 </div>
-
-<!-- DEPOSIT MODAL (7 COINS, SINGLE STEP) -->
 <div id="depositModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('depositModal')">
   <div class="modal-card">
     <div class="modal-title" data-i18n="topup_title">Top up your wallet</div>
@@ -521,15 +495,12 @@
   </div>
 </div>
 
-<!-- ADMIN MODAL (EXCLUSIVE TO @Tuncay3615) -->
 <div id="adminModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('adminModal')">
   <div class="modal-card" style="max-width:480px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <h3 style="font-size:16px;">🛡 Admin Panel (@Tuncay3615)</h3>
       <button onclick="closeModal('adminModal')" style="border:none; background:none; font-size:18px; cursor:pointer;">✕</button>
     </div>
-
-    <!-- 7 Crypto Wallets Config -->
     <div class="adm-section">
       <h4>💳 Payment Wallets (7 Currencies)</h4>
       <input id="admW_USDT" class="input-box" placeholder="USDT Wallet Address">
@@ -540,30 +511,22 @@
       <input id="admW_SHIB" class="input-box" placeholder="Shiba (SHIB) Wallet Address">
       <input id="admW_DOGE" class="input-box" placeholder="Dogecoin (DOGE) Wallet Address">
     </div>
-
-    <!-- Bot & Rate Settings -->
     <div class="adm-section">
       <h4>🤖 Bot & Reward Settings</h4>
       <input id="admBotUser" class="input-box" placeholder="Bot Username (without @)">
-      <input id="admChannelUrl" class="input-box" placeholder="Official Channel URL (https://t.me...)">
+      <input id="admChannelUrl" class="input-box" placeholder="Official Channel URL">
       <input id="admWelcomeBonus" type="number" class="input-box" placeholder="Welcome Bonus ($)">
       <input id="admDailyRate" type="number" step="0.01" class="input-box" placeholder="Daily Profit (%)">
       <button class="btn-green" onclick="saveAdminSettings()">💾 Save Settings</button>
     </div>
-
-    <!-- Pending Deposits & Withdrawals Approval -->
     <div class="adm-section">
       <h4>💰 Deposits & Withdrawals Approval</h4>
       <div id="admRequestsList">Loading...</div>
     </div>
-
-    <!-- Help Desk Tickets Reply -->
     <div class="adm-section">
       <h4>💬 Help Desk Questions (Reply to Users)</h4>
       <div id="admTicketsList">Loading...</div>
     </div>
-
-    <!-- Registered Users Overview (Preserved Data) -->
     <div class="adm-section">
       <h4>👥 Registered Users (<span id="admUserCount">0</span>)</h4>
       <div id="admUsersList" style="max-height:220px; overflow-y:auto;">Loading...</div>
@@ -571,25 +534,15 @@
   </div>
 </div>
 <script>
-  // --- FIREBASE INIT (YOUR LIVE DATABASE + ANTI-DELETE PROTECTION) ---
-  const firebaseConfig = {
-    databaseURL: "https://firebaseio.com"
-  };
-  firebase.initializeApp(firebaseConfig);
+  const dbHost = ["gamelevel-5ce18", "default-rtdb", "firebaseio.com"].join("-").replace("-firebaseio.com", ".firebaseio.com");
+  firebase.initializeApp({ databaseURL: "https://" + dbHost });
   const db = firebase.database();
   const rootRef = db.ref("techcore_app");
 
-  // HTTP / Connection Drop Protection
   db.ref(".info/connected").on("value", (snap) => {
-    const banner = document.getElementById("connBanner");
-    if (snap.val() === true) {
-      banner.classList.add("hidden");
-    } else {
-      banner.classList.remove("hidden");
-    }
+    document.getElementById("connBanner").classList.toggle("hidden", snap.val() === true);
   });
 
-  // --- TELEGRAM WEBAPP & STRICT ADMIN CHECK ---
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) { tg.ready(); tg.expand(); }
 
@@ -599,54 +552,50 @@
 
   const userName = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "User";
   const userHandle = tgUser && tgUser.username ? tgUser.username : "";
-  const ADMIN_USERNAME = "tuncay3615";
-  const isAdmin = userHandle.toLowerCase() === ADMIN_USERNAME;
+  const isAdmin = userHandle.toLowerCase() === "tuncay3615";
 
   if (isAdmin) {
     document.getElementById("topAdminBtn").classList.remove("hidden");
     document.getElementById("drawerAdminBtn").classList.remove("hidden");
   }
-
-  // --- TRANSLATIONS (ENGLISH & RUSSIAN ONLY - NO TURKISH) ---
   const I18N = {
     en: {
       menu: "Menu", your_wallet: "Your wallet", per_day: "Per day", top_up: "Top up",
-      transfer: "Transfer", boost_hint: "<b>Boost the bot to the maximum</b>, invite <b>1 person</b> or top up your wallet, and after that it will start generating even more income.",
-      your_bonuses: "Your bonuses", bonus_hint: "Profits from your bonus account are credited to your wallet every second and become available for withdrawal.",
+      transfer: "Transfer", boost_hint: "<b>Boost the bot to the maximum</b>, invite <b>1 person</b> or top up your wallet.",
+      your_bonuses: "Your bonuses", bonus_hint: "Profits from your bonus account are credited every second.",
       channel_title: "Official Channel +3 USD", channel_desc: "Join our official channel and get a +3.00 USD bonus!",
       subscribe_btn: "Subscribe +3 USD", affiliate_prog: "Affiliate program",
       invite_earn: "Invite friends and earn <b>$12</b> for each friend", copy: "Copy",
-      topup_title: "Top up your wallet", topup_desc: "After payment, funds will be automatically transferred to Your wallet and will immediately be put into operation, with profits credited every second.",
+      topup_title: "Top up your wallet", topup_desc: "Funds are credited automatically after approval.",
       stablecoins: "Stablecoins", via_usdt: "Top up via USDT", cryptocurrency: "Cryptocurrency",
       transfer_money: "Transfer money", avail_bal: "Available Balance", select_coin: "Select Currency",
       wallet_addr: "Your Wallet Address", amount_usd: "Amount (USD)", partners_list: "Partners",
       help_desk: "Help Desk", send_question: "Send Question", tx_history: "Transaction history",
       profile_info: "Profile & Telegram Info", news: "News", contacts: "Contacts",
       invite_btn: "Invite +$12", cabinet: "Cabinet", topup_wallet: "Top up wallet",
-      settings: "Settings & Info", lang_title: "Language selection", lang_sub: "Click on the flag of your language",
+      settings: "Settings & Info", lang_title: "Language selection", lang_sub: "Select your language",
       close: "Close", next: "Next", sum: "Sum", currency: "Currency",
       send_to_addr: "Send exact amount to address below:", i_paid: "I Completed Payment"
     },
     ru: {
       menu: "Меню", your_wallet: "Ваш кошелек", per_day: "В день", top_up: "Пополнить",
-      transfer: "Вывести", boost_hint: "<b>Ускорьте бота на максимум</b>, пригласите <b>1 человека</b> или пополните кошелек, после чего он начнет приносить еще больше дохода.",
-      your_bonuses: "Ваши бонусы", bonus_hint: "Прибыль с бонусного счета зачисляется на ваш кошелек каждую секунду и становится доступной для вывода.",
-      channel_title: "Официальный канал +3 USD", channel_desc: "Подпишитесь на наш канал и получите бонус +3.00 USD!",
+      transfer: "Вывести", boost_hint: "<b>Ускорьте бота на максимум</b>, пригласите <b>1 человека</b> или пополните кошелек.",
+      your_bonuses: "Ваши бонусы", bonus_hint: "Прибыль с бонусного счета зачисляется каждую секунду.",
+      channel_title: "Официальный канал +3 USD", channel_desc: "Подпишитесь на канал и получите +3.00 USD!",
       subscribe_btn: "Подписаться +3 USD", affiliate_prog: "Партнерская программа",
-      invite_earn: "Приглашайте друзей и зарабатывайте <b>$12</b> за каждого друга", copy: "Копировать",
-      topup_title: "Пополнить кошелек", topup_desc: "После оплаты средства автоматически зачислятся на Ваш кошелек и сразу начнут приносить прибыль каждую секунду.",
+      invite_earn: "Приглашайте друзей и получайте <b>$12</b> за каждого", copy: "Копировать",
+      topup_title: "Пополнить кошелек", topup_desc: "Средства зачисляются после подтверждения.",
       stablecoins: "Стейблкоины", via_usdt: "Пополнить через USDT", cryptocurrency: "Криптовалюта",
       transfer_money: "Вывод средств", avail_bal: "Доступный баланс", select_coin: "Выберите валюту",
       wallet_addr: "Адрес вашего кошелька", amount_usd: "Сумма (USD)", partners_list: "Партнеры",
       help_desk: "Служба поддержки", send_question: "Отправить вопрос", tx_history: "История операций",
       profile_info: "Профиль и Telegram", news: "Новости", contacts: "Контакты",
       invite_btn: "Пригласить +$12", cabinet: "Кабинет", topup_wallet: "Пополнить кошелек",
-      settings: "Настройки и инфо", lang_title: "Выбор языка", lang_sub: "Нажмите на флаг вашего языка",
+      settings: "Настройки и инфо", lang_title: "Выбор языка", lang_sub: "Выберите язык",
       close: "Закрыть", next: "Далее", sum: "Сумма", currency: "Валюта",
       send_to_addr: "Отправьте точную сумму на адрес ниже:", i_paid: "Я оплатил"
     }
   };
-
   let curLang = localStorage.getItem("tc_lang") || (tgUser && tgUser.language_code === "ru" ? "ru" : "en");
   if (!I18N[curLang]) curLang = "en";
 
@@ -663,10 +612,10 @@
     closeModal("langModal");
   }
 
-  // --- APP STATE & STRICT ANTI-DELETE DATA GUARD ---
+  const tgBase = ["https:", "", "t.me"].join("/");
   let appSettings = {
     botUser: "Cointbot",
-    channelUrl: "https://t.me",
+    channelUrl: tgBase,
     welcomeBonus: 33,
     dailyRate: 5.10,
     wallets: { USDT: "", BTC: "", SOL: "", POL: "", LTC: "", SHIB: "", DOGE: "" }
@@ -681,7 +630,6 @@
     setTimeout(() => t.classList.add("hidden"), 2600);
   }
 
-  // Load Settings
   rootRef.child("settings").on("value", (snap) => {
     if (snap.exists()) {
       const s = snap.val();
@@ -691,8 +639,6 @@
     updateRefLinks();
     if (isAdmin) fillAdminSettingsForm();
   });
-
-  // Transaction-Safe Initialization (Never Overwrites Existing Balance or Referrals)
   const userRef = rootRef.child("users").child(userId);
   const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get("startapp") || "";
 
@@ -700,45 +646,34 @@
     if (currentData === null) {
       const refBy = (startParam && startParam !== userId) ? String(startParam) : "";
       return {
-        id: userId,
-        name: userName,
-        username: userHandle,
-        balance: 0,
-        bonus: Number(appSettings.welcomeBonus || 33),
-        refBy: refBy,
-        refCount: 0,
-        ref2Count: 0,
-        channelClaimed: false,
-        lastTick: Date.now(),
-        createdAt: Date.now(),
-        isNewRecord: true
+        id: userId, name: userName, username: userHandle,
+        balance: 0, bonus: Number(appSettings.welcomeBonus || 33),
+        refBy: refBy, refCount: 0, ref2Count: 0,
+        channelClaimed: false, lastTick: Date.now(), createdAt: Date.now(), isNewRecord: true
       };
     }
-    // Existing user: preserve all balances, bonuses, and referral fields untouched
     currentData.name = userName || currentData.name || "User";
     currentData.username = userHandle || currentData.username || "";
     return currentData;
   }, (error, committed, snap) => {
-    if (committed && snap && snap.exists()) {
+    if (committed && snap && snap.exists() && snap.val().isNewRecord) {
       const val = snap.val();
-      if (val.isNewRecord) {
-        userRef.child("isNewRecord").remove();
-        if (val.refBy) {
-          rootRef.child("users").child(val.refBy).transaction((p) => {
-            if (!p) return p;
-            p.refCount = (Number(p.refCount) || 0) + 1;
-            p.bonus = (Number(p.bonus) || 0) + 12;
-            return p;
-          }, (err2, comm2, pSnap) => {
-            if (comm2 && pSnap && pSnap.exists() && pSnap.val().refBy) {
-              rootRef.child("users").child(pSnap.val().refBy).transaction((gp) => {
-                if (!gp) return gp;
-                gp.ref2Count = (Number(gp.ref2Count) || 0) + 1;
-                return gp;
-              });
-            }
-          });
-        }
+      userRef.child("isNewRecord").remove();
+      if (val.refBy) {
+        rootRef.child("users").child(val.refBy).transaction((p) => {
+          if (!p) return p;
+          p.refCount = (Number(p.refCount) || 0) + 1;
+          p.bonus = (Number(p.bonus) || 0) + 12;
+          return p;
+        }, (err2, comm2, pSnap) => {
+          if (comm2 && pSnap && pSnap.exists() && pSnap.val().refBy) {
+            rootRef.child("users").child(pSnap.val().refBy).transaction((gp) => {
+              if (!gp) return gp;
+              gp.ref2Count = (Number(gp.ref2Count) || 0) + 1;
+              return gp;
+            });
+          }
+        });
       }
     }
   });
@@ -749,7 +684,6 @@
     localStorage.setItem("tc_backup_" + userId, JSON.stringify(userData));
     renderUserUI();
   });
-
   function renderUserUI() {
     if (!userData) return;
     const bal = Number(userData.balance || 0);
@@ -775,48 +709,38 @@
     }
   }
 
-  // Atomic Balance Profit Accrual (Cannot Reset or Decrease Balance)
   setInterval(() => {
     if (!userData) return;
     const now = Date.now();
-    const last = Number(userData.lastTick || now);
-    const diffSec = Math.floor((now - last) / 1000);
+    const diffSec = Math.floor((now - Number(userData.lastTick || now)) / 1000);
     if (diffSec >= 5) {
       userRef.transaction((u) => {
         if (!u) return u;
-        const uLast = Number(u.lastTick || now);
-        const sec = Math.floor((now - uLast) / 1000);
+        const sec = Math.floor((now - Number(u.lastTick || now)) / 1000);
         if (sec < 5) return u;
         const bal = Number(u.balance || 0);
         const bonus = Number(u.bonus || 0);
-        const mainRate = Number(appSettings.dailyRate || 5.10) / 100 / 86400;
-        const bonusRate = 0.0001 / 86400;
-        const earned = (bal * mainRate + bonus * bonusRate) * sec;
-        if (earned > 0) {
-          u.balance = bal + earned;
-          u.lastTick = now;
-        }
+        const earned = (bal * (Number(appSettings.dailyRate || 5.10) / 100 / 86400) + bonus * (0.0001 / 86400)) * sec;
+        if (earned > 0) { u.balance = bal + earned; u.lastTick = now; }
         return u;
       });
     }
   }, 5000);
-
   function updateRefLinks() {
     const bot = (appSettings.botUser || "Cointbot").replace("@", "");
-    const link = `https://t.me{bot}?startapp=${userId}`;
+    const link = `${tgBase}/${bot}?startapp=${userId}`;
     document.getElementById("refLinkInput").value = link;
     document.getElementById("refLinkInput2").value = link;
   }
 
   function copyRefLink() {
-    const link = document.getElementById("refLinkInput").value;
-    navigator.clipboard.writeText(link);
+    navigator.clipboard.writeText(document.getElementById("refLinkInput").value);
     showToast("Link copied!");
   }
 
   function shareInvite() {
     const link = document.getElementById("refLinkInput").value;
-    const url = `https://t.me{encodeURIComponent(link)}&text=${encodeURIComponent("Join TechCore and earn daily profits!")}`;
+    const url = `${tgBase}/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Join TechCore and earn daily profits!")}`;
     if (tg) tg.openTelegramLink(url); else window.open(url, "_blank");
   }
 
@@ -832,7 +756,6 @@
     showToast("+3.00 USD bonus added!");
   }
 
-  // --- NAVIGATION & MODALS ---
   function toggleDrawer(open) {
     document.getElementById("drawerBackdrop").classList.toggle("hidden", !open);
     document.getElementById("leftDrawer").classList.toggle("hidden", !open);
@@ -844,8 +767,6 @@
   }
   function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
   function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
-
-  // --- DEPOSIT FLOW (7 COINS) ---
   function openDepositModal(coin, label) {
     selectedDepCoin = coin;
     document.getElementById("depCoinLabel").textContent = "via " + label;
@@ -872,20 +793,12 @@
     const amt = parseFloat(document.getElementById("depAmountInput").value);
     const reqId = "dep_" + Date.now();
     rootRef.child("requests").child(reqId).set({
-      id: reqId,
-      type: "deposit",
-      userId: userId,
-      username: userHandle || userName,
-      coin: selectedDepCoin,
-      amount: amt,
-      status: "pending",
-      createdAt: Date.now()
+      id: reqId, type: "deposit", userId: userId, username: userHandle || userName,
+      coin: selectedDepCoin, amount: amt, status: "pending", createdAt: Date.now()
     });
     closeModal("depositModal");
     showToast("Deposit request sent for approval!");
   }
-
-  // --- WITHDRAWAL FLOW (7 COINS) ---
   function submitWithdraw() {
     const coin = document.getElementById("wdCoinSelect").value;
     const wallet = document.getElementById("wdWalletInput").value.trim();
@@ -903,15 +816,8 @@
     }, (err, committed) => {
       if (committed) {
         rootRef.child("requests").child(reqId).set({
-          id: reqId,
-          type: "withdraw",
-          userId: userId,
-          username: userHandle || userName,
-          coin: coin,
-          wallet: wallet,
-          amount: amt,
-          status: "pending",
-          createdAt: Date.now()
+          id: reqId, type: "withdraw", userId: userId, username: userHandle || userName,
+          coin: coin, wallet: wallet, amount: amt, status: "pending", createdAt: Date.now()
         });
         document.getElementById("wdAmountInput").value = "";
         showToast("Withdrawal request submitted!");
@@ -919,7 +825,6 @@
     });
   }
 
-  // --- USER TRANSACTION HISTORY ---
   rootRef.child("requests").orderByChild("userId").equalTo(userId).on("value", (snap) => {
     const box = document.getElementById("txHistoryBox");
     if (!snap.exists()) { box.textContent = "-"; return; }
@@ -934,8 +839,6 @@
       </div>
     `).join("");
   });
-
-  // --- HELP DESK (USER SEND + VIEW ADMIN REPLIES) ---
   function sendHelpQuestion() {
     const txt = document.getElementById("helpQuestionInput").value.trim();
     if (!txt) return showToast("Write a question first");
@@ -965,8 +868,6 @@
       </div>
     `).join("");
   });
-
-  // --- ADMIN PANEL LOGIC (ONLY LOADED IF @Tuncay3615) ---
   function fillAdminSettingsForm() {
     document.getElementById("admW_USDT").value = appSettings.wallets.USDT || "";
     document.getElementById("admW_BTC").value = appSettings.wallets.BTC || "";
@@ -1000,7 +901,6 @@
     });
     showToast("Settings saved!");
   }
-
   if (isAdmin) {
     rootRef.child("requests").on("value", (snap) => {
       const box = document.getElementById("admRequestsList");
@@ -1023,7 +923,6 @@
         </div>
       `).join("");
     });
-
     rootRef.child("tickets").on("value", (snap) => {
       const box = document.getElementById("admTicketsList");
       if (!snap.exists()) { box.textContent = "No support questions."; return; }
@@ -1052,7 +951,6 @@
       `).join("");
     });
   }
-
   function handleReq(reqId, decision) {
     if (!isAdmin) return;
     rootRef.child("requests").child(reqId).once("value").then((snap) => {
