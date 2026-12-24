@@ -3,70 +3,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pirate Cove 3D</title>
+<title>Crystal Kingdom 3D</title>
 <script src="https://telegram.org"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',sans-serif}
-body{background:#0284c7;color:#1e293b;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+body{background:#1e1b4b;color:#fff;overflow:hidden;height:100vh;display:flex;flex-direction:column}
 .top-bar{position:absolute;top:0;left:0;width:100%;padding:10px 12px;display:flex;justify-content:space-between;z-index:15;pointer-events:none}
-.pill{background:rgba(15,23,42,.88);border:2px solid #f59e0b;border-radius:50px;padding:6px 12px;box-shadow:0 4px 12px rgba(0,0,0,.35);font-weight:800;font-size:13px;color:#fcd34d}
-.pill.lvl{border-color:#38bdf8;color:#7dd3fc}
-.pill.pre{border-color:#f43f5e;color:#fda4af}
-#sea-canvas{width:100%;height:56%;display:block;touch-action:none}
-.float-txt{position:absolute;font-weight:900;font-size:16px;pointer-events:none;z-index:30;text-shadow:0 2px 5px #000;animation:fUp .9s ease-out forwards}
-@keyframes fUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.2)}}
-.panel{height:44%;background:#1e1b18;border-top:3px solid #d97706;border-radius:24px 24px 0 0;box-shadow:0 -6px 25px rgba(0,0,0,.5);display:flex;flex-direction:column;z-index:15;color:#fef3c7}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#292524;padding:5px;border-radius:20px 20px 0 0;gap:4px}
-.tab{background:transparent;border:none;padding:8px 2px;border-radius:12px;font-weight:800;font-size:11px;color:#a8a29e;cursor:pointer}
-.tab.active{background:#44403c;color:#fbbf24;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.pill{background:rgba(30,27,75,.85);backdrop-filter:blur(6px);border:2px solid #f472b6;border-radius:50px;padding:6px 14px;box-shadow:0 4px 15px rgba(244,114,182,.35);font-weight:900;font-size:13px;color:#fbcfe8}
+.pill.gold{border-color:#fbbf24;color:#fde047;box-shadow:0 4px 15px rgba(251,191,36,.35)}
+.pill.lvl{border-color:#34d399;color:#6ee7b7;box-shadow:0 4px 15px rgba(52,211,153,.35)}
+
+/* Ateş Modu (Fever Bar) */
+.fever-wrap{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:65%;max-width:260px;z-index:15;pointer-events:none;text-align:center}
+.fever-bar-bg{width:100%;height:8px;background:rgba(255,255,255,.2);border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.4)}
+.fever-bar-fill{width:0%;height:100%;background:linear-gradient(90deg,#f472b6,#fbbf24,#34d399);transition:width .1s}
+.fever-txt{font-size:10px;font-weight:800;color:#fde047;text-shadow:0 1px 3px #000;margin-top:2px}
+
+#world-canvas{width:100%;height:56%;display:block;touch-action:none}
+.float-txt{position:absolute;font-weight:900;font-size:18px;pointer-events:none;z-index:30;text-shadow:0 2px 8px rgba(0,0,0,.8);animation:fUp .9s ease-out forwards}
+@keyframes fUp{0%{opacity:1;transform:translateY(0) scale(.9)}100%{opacity:0;transform:translateY(-70px) scale(1.3)}}
+
+.panel{height:44%;background:linear-gradient(180deg,#ffffff 0%,#fdf2f8 100%);border-top:3px solid #f472b6;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(236,72,153,.3);display:flex;flex-direction:column;z-index:15;color:#1e293b}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#fce7f3;padding:5px;border-radius:22px 22px 0 0;gap:4px}
+.tab{background:transparent;border:none;padding:8px 2px;border-radius:14px;font-weight:800;font-size:11px;color:#9d174d;cursor:pointer;transition:all .2s}
+.tab.active{background:#fff;color:#db2777;box-shadow:0 2px 8px rgba(219,39,119,.15)}
 .content{flex:1;overflow-y:auto;padding:10px 12px;display:none}
 .content.active{display:block}
-.row-card{background:#292524;border:1px solid #44403c;border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.btn{background:linear-gradient(45deg,#f59e0b,#b45309);color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer}
-.btn:disabled{background:#44403c;color:#78716c}
-.btn.blue{background:linear-gradient(45deg,#0284c7,#0369a1)}
-.btn.red{background:linear-gradient(45deg,#e11d48,#9f1239)}
+
+.row-card{background:#fff;border:1.5px solid #fbcfe8;border-radius:16px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.btn{background:linear-gradient(45deg,#ec4899,#db2777);color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:800;font-size:11px;cursor:pointer;box-shadow:0 3px 10px rgba(236,72,153,.3)}
+.btn:disabled{background:#e2e8f0;color:#94a3b8;box-shadow:none}
+.btn.gold{background:linear-gradient(45deg,#f59e0b,#d97706);box-shadow:0 3px 10px rgba(245,158,11,.3)}
+.btn.cyan{background:linear-gradient(45deg,#06b6d4,#0284c7);box-shadow:0 3px 10px rgba(6,182,212,.3)}
+
+/* Sandık & Yadigar Kartları */
+.chest-box{background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #f59e0b;border-radius:18px;padding:14px;text-align:center;margin-bottom:10px}
+.relic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.relic-item{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:8px 4px;text-align:center;font-size:11px}
+.relic-item.owned{border-color:#a855f7;background:#faf5ff}
 </style>
 </head>
 <body>
 <div class="top-bar">
-  <div class="pill">🪙 <span id="u-gold">150</span></div>
-  <div class="pill lvl">⚓ Filo Lv.<span id="u-lvl">1</span></div>
-  <div class="pill pre">☠️ <span id="u-pre">1.00</span>x</div>
+  <div class="pill gold">💎 <span id="u-mana">100</span></div>
+  <div class="pill lvl">✨ Kule Lv.<span id="u-lvl">1</span></div>
+  <div class="pill">🔥 <span id="u-mult">1.00</span>x</div>
 </div>
-<canvas id="sea-canvas"></canvas>
+
+<div class="fever-wrap">
+  <div class="fever-bar-bg"><div class="fever-bar-fill" id="fever-fill"></div></div>
+  <div class="fever-txt" id="fever-txt">KOMBO GÜCÜ: 1x</div>
+</div>
+
+<canvas id="world-canvas"></canvas>
+
 <div class="panel">
   <div class="tabs">
-    <button class="tab active" onclick="setTab('ship',this)">⛵ Kalyon</button>
-    <button class="tab" onclick="setTab('island',this)">🏝️ Korsan Koyu</button>
-    <button class="tab" onclick="setTab('hunt',this)">🗺️ Hazine Avı</button>
-    <button class="tab" onclick="setTab('legend',this)">☠️ Efsane</button>
+    <button class="tab active" onclick="setTab('magic',this)">🔮 Büyüler</button>
+    <button class="tab" onclick="setTab('mines',this)">🌈 Kristaller</button>
+    <button class="tab" onclick="setTab('chest',this)">🎁 Sandık</button>
+    <button class="tab" onclick="setTab('ascend',this)">👑 Yükseliş</button>
   </div>
 
-  <!-- 1. KALYON MODİFİYESİ -->
-  <div id="t-ship" class="content active"><div id="l-ship"></div></div>
+  <div id="t-magic" class="content active"><div id="l-magic"></div></div>
+  <div id="t-mines" class="content"><div id="l-mines"></div></div>
 
-  <!-- 2. KORSAN KOYU YAPILARI -->
-  <div id="t-island" class="content"><div id="l-island"></div></div>
-
-  <!-- 3. HAZİNE HARİTASI KEŞFİ -->
-  <div id="t-hunt" class="content">
-    <div class="row-card" style="flex-direction:column;text-align:center;gap:8px;border-color:#d97706">
-      <h4 style="color:#fbbf24;font-size:14px">🗺️ Kayıp Hazine Seferi (Bölge <span id="h-zone">1</span>)</h4>
-      <p style="font-size:11px;color:#d6d3d1">Mürettebatın adalarda gömülü sandıkları kazıp çıkarıyor!</p>
-      <div style="width:100%;height:10px;background:#44403c;border-radius:10px;overflow:hidden">
-        <div id="h-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);transition:width .2s"></div>
-      </div>
-      <button class="btn blue" style="width:100%" id="b-crew" onclick="upgradeCrew()">Keşif Ekibini Büyüt (80 🪙)</button>
+  <!-- 3. SÜRPRİZ SANDIK & YADİGAR KOLEKSİYONU -->
+  <div id="t-chest" class="content">
+    <div class="chest-box">
+      <div style="font-size:32px;margin-bottom:4px" id="chest-icon">🎁</div>
+      <h4 style="color:#92400e;font-size:14px">Efsanevi Yadigar Sandığı</h4>
+      <p style="font-size:11px;color:#b45309;margin:4px 0 10px">İçinden kalıcı güç veren nadir eserler çıkar!</p>
+      <button class="btn gold" style="width:100%;padding:10px;font-size:12px" id="b-chest" onclick="openChest()">Sandık Aç (250 💎)</button>
     </div>
+    <div class="relic-grid" id="l-relics"></div>
   </div>
 
-  <!-- 4. KORSAN EFSANESİ (PRESTİJ) -->
-  <div id="t-legend" class="content">
-    <div class="row-card" style="flex-direction:column;text-align:center;gap:8px;border-color:#e11d48">
-      <h3 style="color:#fda4af;font-size:15px">☠️ Yedi Denizin Hakimi</h3>
-      <p style="font-size:11px;color:#d6d3d1">Hazinelerini gömüp yeni okyanuslara açıl! Her <b>Korsan Mührü</b> tüm ganimet ve ada gelirlerini kalıcı olarak <b>+%35</b> artırır.</p>
-      <button class="btn red" id="b-pre" onclick="doPrestige()" style="width:100%;padding:10px">Yeni Okyanusa Açıl</button>
+  <!-- 4. YÜKSELİŞ (PRESTİJ) -->
+  <div id="t-ascend" class="content">
+    <div class="row-card" style="flex-direction:column;text-align:center;gap:8px;border-color:#c084fc;background:#faf5ff">
+      <h3 style="color:#6b21a8;font-size:15px">👑 Kristal Yükselişi</h3>
+      <p style="font-size:11px;color:#581c87">Krallığını yeniden kurarak kalıcı <b>Yıldız Özü</b> kazan! Her öz tüm kazançları <b>+%40</b> artırır.</p>
+      <button class="btn" id="b-pre" onclick="doPrestige()" style="width:100%;padding:10px">Yükselişe Geç</button>
     </div>
   </div>
 </div>
@@ -75,388 +93,313 @@ body{background:#0284c7;color:#1e293b;overflow:hidden;height:100vh;display:flex;
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if(tg){ tg.expand(); tg.ready(); }
 
-var SHIP_UPG = [
-  {id:0,name:"Ağır Top Bataryası",ic:"💣",base:40,pow:12,desc:"Düşman gemilerine verilen top hasarını artırır"},
-  {id:1,name:"Çelik Kaplama Gövde",ic:"🛡️",base:60,pow:15,desc:"Gemi dayanıklılığını ve ganimet kapasitesini artırır"},
-  {id:2,name:"İpek Korsan Yelkeni",ic:"⛵",base:90,pow:10,desc:"Geminin denizdeki hızını ve atış sıklığını artırır"},
-  {id:3,name:"Ada Savunma Kulesi",ic:"🏰",base:200,pow:30,desc:"Adadan düşman gemilerine otomatik top atışı yapar!"}
+var SPELLS = [
+  {id:0,name:"Işık Dokunuşu",ic:"✨",base:25,pow:2,desc:"Kristale dokunma başına +2 Mana"},
+  {id:1,name:"Gökkuşağı Prizması",ic:"🌈",base:120,pow:10,desc:"Dokunma başına +10 Mana"},
+  {id:2,name:"Peri Ordusu",ic:"🧚‍♀️",base:450,pow:35,desc:"Etrafta uçan periler otomatik mana toplar"},
+  {id:3,name:"Yıldız Patlaması",ic:"🌟",base:1800,pow:140,desc:"Kristal enerjisini patlayıcı güce çevirir"}
 ];
 
-var ISLAND_BLD = [
-  {id:0,name:"Korsan Meyhanesi",ic:"🍺",base:100,inc:8,desc:"Korsanlardan toplanan haraç (+Altın/sn)"},
-  {id:1,name:"Altın Dökümhanesi",ic:"🪙",base:450,inc:35,desc:"Ele geçirilen ganimetleri sikkeye çevirir"},
-  {id:2,name:"Kaçakçı İskelesi",ic:"⚓",base:1800,inc:150,desc:"Egzotik mallar satarak dev gelir sağlar"},
-  {id:3,name:"Korsan Kalesi",ic:"🏴‍☠️",base:7500,inc:720,desc:"Tüm deniz ticaretinden vergi toplar"}
+var MINES = [
+  {id:0,name:"Zümrüt Bahçesi",ic:"💚",base:80,inc:8,color:"#34d399",desc:"Saniyede +8 canlı yeşil mana"},
+  {id:1,name:"Safir Şelalesi",ic:"💙",base:400,inc:38,color:"#38bdf8",desc:"Saniyede +38 okyanus manası"},
+  {id:2,name:"Yakut Volkanı",ic:"❤️",base:1600,inc:160,color:"#fb7185",desc:"Saniyede +160 ateş manası"},
+  {id:3,name:"Ametist Tapınağı",ic:"💜",base:7000,inc:750,color:"#c084fc",desc:"Saniyede +750 kozmik mana"}
+];
+
+var RELICS = [
+  {id:0,name:"Güneş Tacı",ic:"👑",bonus:0.20,desc:"+%20 Gelir"},
+  {id:1,name:"Zaman Kumsaati",ic:"⏳",bonus:0.25,desc:"+%25 Gelir"},
+  {id:2,name:"Ejder Kalbi",ic:"🐉",bonus:0.35,desc:"+%35 Gelir"},
+  {id:3,name:"Anka Tüyü",ic:"🪶",bonus:0.40,desc:"+%40 Gelir"},
+  {id:4,name:"Ay Küresi",ic:"🔮",bonus:0.50,desc:"+%50 Gelir"},
+  {id:5,name:"Sonsuzluk Taşı",ic:"💠",bonus:0.75,desc:"+%75 Gelir"}
 ];
 
 var st = {
-  gold:150, xp:0, lvl:1, skulls:0,
-  ship:[1,1,1,0],
-  bld:[0,0,0,0],
-  hZone:1, hProg:0, crewCost:80, crewLvl:1
+  mana:100, xp:0, lvl:1, stars:0,
+  spells:[1,0,0,0],
+  mines:[0,0,0,0],
+  relics:[0,0,0,0,0,0],
+  chestCost:250
 };
 
-// Oyuncu Gemisi
-var playerShip = { angle: 0, radius: 1.55, x: 0, y: 0, fireCd: 0, recoil: 0 };
-var enemies = [];
-var cannonballs = [];
-var explosions = [];
-var floatingLoot = [];
-var waves = [];
-for(var w=0; w<25; w++) waves.push({x:Math.random(), y:Math.random(), len:Math.random()*25+15, sp:Math.random()*0.02+0.01});
-
-function spawnEnemy(){
-  if(enemies.length >= 4) return;
-  var ang = Math.random() * Math.PI * 2;
-  var maxHp = Math.floor((35 + st.lvl * 25) * Math.pow(1.15, st.lvl - 1));
-  var isBoss = Math.random() < 0.2;
-  enemies.push({
-    angle: ang,
-    radius: 2.35 + (enemies.length % 2) * 0.35,
-    speed: (isBoss ? 0.18 : 0.28) * (Math.random() < 0.5 ? 1 : -1),
-    hp: isBoss ? maxHp * 2.5 : maxHp,
-    maxHp: isBoss ? maxHp * 2.5 : maxHp,
-    reward: Math.floor((25 + st.lvl * 18) * (isBoss ? 3 : 1)),
-    isBoss: isBoss,
-    hitFlash: 0
-  });
-}
+var fever = 0; // 0 ile 100 arası kombo barı
+var isFever = false;
+var crystalPulse = 0;
+var shockwaves = [];
+var particles = [];
+var fairies = [];
+for(var f=0; f<12; f++) fairies.push({ang:Math.random()*7, rad:0.8+Math.random()*0.9, sp:0.8+Math.random()*0.8, col:["#fde047","#f472b6","#38bdf8","#34d399"][f%4], sz:Math.random()*3+2});
 
 function load(){
-  var raw = localStorage.getItem('pirateCove3D_v1');
+  var raw = localStorage.getItem('crystalKingdom_v1');
   if(!raw) return;
   try{ Object.assign(st, JSON.parse(raw)); }catch(e){}
 }
-function save(){ localStorage.setItem('pirateCove3D_v1', JSON.stringify(st)); }
-function mult(){ return 1 + st.skulls * 0.35; }
-function fmt(n){ return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":Math.floor(n); }
+function save(){ localStorage.setItem('crystalKingdom_v1', JSON.stringify(st)); }
+
+function totalMult(){
+  var relicBonus = 0;
+  RELICS.forEach(function(r, i){ relicBonus += r.bonus * st.relics[i]; });
+  var feverBonus = isFever ? 2.0 : 1.0;
+  return (1 + st.stars * 0.40 + relicBonus) * feverBonus;
+}
+
+function clickPower(){
+  var base = 1 + st.spells[0]*2 + st.spells[1]*10 + st.spells[3]*140;
+  return Math.floor(base * totalMult());
+}
+
+function passiveIncome(){
+  var base = st.spells[2] * 35;
+  MINES.forEach(function(m, i){ base += m.inc * st.mines[i]; });
+  return base * totalMult();
+}
+
+function fmt(n){ return n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":Math.floor(n); }
 function addXp(a){
   st.xp += a;
-  if(st.xp >= st.lvl * 120){
-    st.xp -= st.lvl * 120;
+  if(st.xp >= st.lvl * 150){
+    st.xp -= st.lvl * 150;
     st.lvl++;
-    floatTxt(innerWidth/2, innerHeight/3, "⚓ FİLO LV." + st.lvl + "!", "#38bdf8");
+    floatTxt(innerWidth/2, innerHeight/3, "✨ KULE LV." + st.lvl + "!", "#fde047");
   }
 }
 
-// --- 3D İZOMETRİK DENİZ VE KORSAN ADASI MOTORU ---
-var cv = document.getElementById('sea-canvas'), ctx = cv.getContext('2d'), W, H;
+// --- CANLI & RENKLİ 3D FANTASTİK DÜNYA MOTORU ---
+var cv = document.getElementById('world-canvas'), ctx = cv.getContext('2d'), W, H;
 function rsz(){ W = cv.width = cv.clientWidth * devicePixelRatio; H = cv.height = cv.clientHeight * devicePixelRatio; }
 addEventListener('resize', rsz); rsz();
 
 function iso(gx, gy, gz){
-  var tw = W * 0.26, th = tw * 0.52;
-  return { x: W * 0.5 + (gx - gy) * (tw / 2), y: H * 0.52 + (gx + gy) * (th / 2) - (gz || 0) };
+  var tw = W * 0.27, th = tw * 0.52;
+  return { x: W * 0.5 + (gx - gy) * (tw / 2), y: H * 0.58 + (gx + gy) * (th / 2) - (gz || 0) };
 }
 
-function drawIsoCylinder(gx, gy, rx, ry, h, topC, sideC){
-  var p = iso(gx, gy, 0);
-  // Yan derinlik
-  ctx.fillStyle = sideC;
-  ctx.beginPath();
-  ctx.ellipse(p.x, p.y + h, rx, ry, 0, 0, Math.PI);
-  ctx.lineTo(p.x - rx, p.y);
-  ctx.lineTo(p.x + rx, p.y);
-  ctx.closePath();
-  ctx.fill();
-  // Üst yüzey
-  ctx.fillStyle = topC;
-  ctx.beginPath();
-  ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawPalmTree(gx, gy, now){
-  var s = devicePixelRatio, p = iso(gx, gy, 0);
-  var sway = Math.sin(now * 0.002 + gx * 5) * 3 * s;
-  // Gövde
-  ctx.strokeStyle = "#78350f"; ctx.lineWidth = 4 * s;
-  ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo(p.x + sway*0.5, p.y - 16*s, p.x + sway, p.y - 30*s); ctx.stroke();
-  // Yapraklar
-  ctx.fillStyle = "#16a34a";
-  for(var i = 0; i < 5; i++){
-    var ang = (i * Math.PI * 2 / 5) + sway * 0.03;
-    ctx.beginPath();
-    ctx.ellipse(p.x + sway + Math.cos(ang)*10*s, p.y - 30*s + Math.sin(ang)*5*s, 11*s, 3.5*s, ang, 0, 7);
-    ctx.fill();
-  }
-}
-
-function drawShip(gx, gy, angle, isPlayer, isBoss, hpRatio, hitFlash, now){
-  var s = devicePixelRatio, p = iso(gx, gy, 0);
-  var bob = Math.sin(now * 0.005 + gx * 3) * 2.5 * s;
-  var scale = isPlayer ? (1 + st.ship[1] * 0.03) : (isBoss ? 1.35 : 0.95);
-
+function drawCrystalPillar(x, y, w, h, cLight, cMid, cDark, glowColor){
+  var s = devicePixelRatio;
   ctx.save();
-  ctx.translate(p.x, p.y - bob);
+  ctx.shadowBlur = 18 * s;
+  ctx.shadowColor = glowColor;
 
-  // Su dalga halkası
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)"; ctx.lineWidth = 1.5 * s;
-  ctx.beginPath(); ctx.ellipse(0, 4*s + bob, 22*s*scale, 10*s*scale, 0, 0, 7); ctx.stroke();
-
-  // Gemi Gövdesi (3D Ahşap Tekne)
-  ctx.fillStyle = hitFlash > 0 ? "#ffffff" : (isPlayer ? "#78350f" : (isBoss ? "#7f1d1d" : "#9a3412"));
-  ctx.beginPath();
-  ctx.moveTo(-18*s*scale, -4*s*scale);
-  ctx.lineTo(18*s*scale, -4*s*scale);
-  ctx.lineTo(12*s*scale, 7*s*scale);
-  ctx.lineTo(-12*s*scale, 7*s*scale);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1 * s; ctx.stroke();
-
-  // Direk
-  ctx.strokeStyle = "#451a03"; ctx.lineWidth = 2.5 * s;
-  ctx.beginPath(); ctx.moveTo(0, -4*s*scale); ctx.lineTo(0, -32*s*scale); ctx.stroke();
-
-  // Yelken
-  ctx.fillStyle = isPlayer ? "#1e293b" : (isBoss ? "#dc2626" : "#f8fafc");
-  ctx.beginPath();
-  ctx.moveTo(0, -30*s*scale);
-  ctx.quadraticCurveTo(14*s*scale, -18*s*scale, 0, -8*s*scale);
-  ctx.closePath();
-  ctx.fill();
-
-  // Oyuncu Gemisinde Kuru Kafa / Altın Simgesi
-  if(isPlayer){
-    ctx.font = (10*s) + "px Arial"; ctx.textAlign = "center";
-    ctx.fillText("☠️", 5*s*scale, -15*s*scale);
-  }
+  // Sol Yüz
+  ctx.fillStyle = cMid;
+  ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x, y + w*0.5); ctx.lineTo(x, y - h + w*0.5); ctx.lineTo(x - w, y - h); ctx.closePath(); ctx.fill();
+  // Sağ Yüz
+  ctx.fillStyle = cDark;
+  ctx.beginPath(); ctx.moveTo(x + w, y); ctx.lineTo(x, y + w*0.5); ctx.lineTo(x, y - h + w*0.5); ctx.lineTo(x + w, y - h); ctx.closePath(); ctx.fill();
+  // Sivri Tepe Piramidi
+  ctx.fillStyle = cLight;
+  ctx.beginPath(); ctx.moveTo(x, y - h - w*0.9); ctx.lineTo(x - w, y - h); ctx.lineTo(x, y - h + w*0.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = cMid;
+  ctx.beginPath(); ctx.moveTo(x, y - h - w*0.9); ctx.lineTo(x + w, y - h); ctx.lineTo(x, y - h + w*0.5); ctx.closePath(); ctx.fill();
 
   ctx.restore();
-
-  // Düşman Can Çubuğu
-  if(!isPlayer && hpRatio < 1){
-    var bw = 28 * s, bh = 4 * s;
-    ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(p.x - bw/2, p.y - 38*s, bw, bh);
-    ctx.fillStyle = "#ef4444"; ctx.fillRect(p.x - bw/2, p.y - 38*s, bw * Math.max(0, hpRatio), bh);
-  }
 }
 
-function drawIsland(now){
+function spawnParticles(x, y, colors, count){
   var s = devicePixelRatio;
-  var rx = W * 0.24, ry = rx * 0.52;
-
-  // 1. Sığ Turkuaz Su Halkası
-  drawIsoCylinder(0, 0, rx * 1.25, ry * 1.25, 0, "rgba(56, 189, 248, 0.45)", "transparent");
-  // 2. Altın Kumlu Plaj
-  drawIsoCylinder(0, 0, rx, ry, 10 * s, "#fde047", "#ca8a04");
-  // 3. Yeşil Tropik Tepe
-  drawIsoCylinder(0, 0, rx * 0.72, ry * 0.72, 14 * s, "#22c55e", "#15803d");
-
-  // 4. Ahşap İskele
-  var dockP = iso(0.6, 0.6, 0);
-  ctx.fillStyle = "#92400e";
-  ctx.beginPath(); ctx.moveTo(dockP.x, dockP.y); ctx.lineTo(dockP.x + 26*s, dockP.y + 13*s);
-  ctx.lineTo(dockP.x + 20*s, dockP.y + 18*s); ctx.lineTo(dockP.x - 6*s, dockP.y + 5*s); ctx.fill();
-
-  // 5. Korsan Kalesi / Meyhane ve Savunma Kulesi
-  var bldP = iso(-0.2, -0.2, 14 * s);
-  ctx.fillStyle = "#b45309"; ctx.fillRect(bldP.x - 16*s, bldP.y - 20*s, 32*s, 20*s);
-  ctx.fillStyle = "#dc2626";
-  ctx.beginPath(); ctx.moveTo(bldP.x - 20*s, bldP.y - 20*s); ctx.lineTo(bldP.x, bldP.y - 34*s); ctx.lineTo(bldP.x + 20*s, bldP.y - 20*s); ctx.fill();
-
-  // Savunma Kulesi (Varsa)
-  if(st.ship[3] > 0){
-    var twP = iso(0.25, -0.35, 14 * s);
-    ctx.fillStyle = "#475569"; ctx.fillRect(twP.x - 7*s, twP.y - 28*s, 14*s, 28*s);
-    ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(twP.x, twP.y - 30*s, 5*s, 0, 7); ctx.fill();
+  for(var i = 0; i < count; i++){
+    var ang = Math.random() * Math.PI * 2;
+    var spd = (Math.random() * 5 + 2) * s;
+    particles.push({
+      x: x, y: y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 2 * s,
+      r: (Math.random() * 4 + 2) * s,
+      col: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1
+    });
   }
-
-  // Palmiye Ağaçları
-  drawPalmTree(-0.55, 0.25, now);
-  drawPalmTree(0.45, -0.45, now);
-  drawPalmTree(-0.2, 0.55, now);
 }
 
-function fireCannon(fromGx, fromGy, targetEnemy, dmg){
-  cannonballs.push({
-    gx: fromGx, gy: fromGy,
-    target: targetEnemy,
-    dmg: dmg,
-    speed: 3.8
-  });
-}
-
-var lt = Date.now(), spawnT = 0, towerCd = 0;
+var lt = Date.now();
 function loop(){
   var now = Date.now(), dt = (now - lt) / 1000; lt = now;
   var s = devicePixelRatio;
 
-  // Okyanus Arka Planı
-  var grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#0369a1");
-  grad.addColorStop(0.5, "#0284c7");
-  grad.addColorStop(1, "#0ea5e9");
-  ctx.fillStyle = grad;
+  // 1. Renkli Gün Batımı & Büyülü Gökyüzü Arka Planı
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  if(isFever){
+    bg.addColorStop(0, "#701a75");
+    bg.addColorStop(0.5, "#be185d");
+    bg.addColorStop(1, "#f59e0b");
+  } else {
+    bg.addColorStop(0, "#311042");
+    bg.addColorStop(0.45, "#6d28d9");
+    bg.addColorStop(0.85, "#ec4899");
+    bg.addColorStop(1, "#fbcfe8");
+  }
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Hareketli Deniz Dalgaları
-  ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 2 * s;
-  waves.forEach(function(w){
-    w.x += w.sp * dt; if(w.x > 1.1) w.x = -0.1;
-    ctx.beginPath(); ctx.moveTo(w.x * W, w.y * H); ctx.lineTo(w.x * W + w.len * s, w.y * H); ctx.stroke();
+  // Parlayan Büyük Güneş / Dolunay Halesi
+  var sunY = H * 0.24;
+  var sunGlow = ctx.createRadialGradient(W*0.5, sunY, 10*s, W*0.5, sunY, 110*s);
+  sunGlow.addColorStop(0, "rgba(254, 240, 138, 0.9)");
+  sunGlow.addColorStop(0.4, "rgba(244, 114, 182, 0.4)");
+  sunGlow.addColorStop(1, "rgba(244, 114, 182, 0)");
+  ctx.fillStyle = sunGlow;
+  ctx.beginPath(); ctx.arc(W*0.5, sunY, 110*s, 0, 7); ctx.fill();
+
+  // 2. Yüzen 3D Kristal Ada (Katmanlı Renkli Platform)
+  var center = iso(0, 0, 0);
+  var rx = W * 0.34, ry = rx * 0.52;
+
+  // Alt Kaya Konisi
+  ctx.fillStyle = "#4c1d95";
+  ctx.beginPath(); ctx.moveTo(center.x - rx, center.y); ctx.lineTo(center.x + rx, center.y); ctx.lineTo(center.x, center.y + 65*s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#5b21b6";
+  ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(center.x + rx, center.y); ctx.lineTo(center.x, center.y + 65*s); ctx.closePath(); ctx.fill();
+
+  // Parlak Zümrüt & Turkuaz Çimen Üst Yüzey
+  ctx.fillStyle = "#10b981";
+  ctx.beginPath(); ctx.ellipse(center.x, center.y, rx, ry, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#6ee7b7"; ctx.lineWidth = 3 * s; ctx.stroke();
+
+  // İç Büyü Çemberi
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.45)"; ctx.lineWidth = 2 * s;
+  ctx.beginPath(); ctx.ellipse(center.x, center.y, rx * 0.6, ry * 0.6, 0, 0, 7); ctx.stroke();
+
+  // 3. Adanın 4 Köşesindeki Renkli Kristal Madenleri (Satın alındıkça büyür!)
+  var minePositions = [
+    { gx: -0.95, gy: -0.2, c1: "#6ee7b7", c2: "#10b981", c3: "#047857", gl: "#34d399" },
+    { gx: 0.95, gy: -0.2, c1: "#7dd3fc", c2: "#0ea5e9", c3: "#0369a1", gl: "#38bdf8" },
+    { gx: -0.2, gy: 0.95, c1: "#fda4af", c2: "#f43f5e", c3: "#be123c", gl: "#fb7185" },
+    { gx: 0.2, gy: -0.95, c1: "#e9d5ff", c2: "#a855f7", c3: "#6b21a8", gl: "#c084fc" }
+  ];
+  minePositions.forEach(function(mp, idx){
+    if(st.mines[idx] > 0){
+      var p = iso(mp.gx, mp.gy, 0);
+      var h = Math.min(45, 16 + st.mines[idx] * 2.5) * s;
+      drawCrystalPillar(p.x, p.y, 11 * s, h, mp.c1, mp.c2, mp.c3, mp.gl);
+    }
   });
 
-  // 1. Ortadaki Korsan Adasını Çiz
-  drawIsland(now);
+  // 4. Merkezdeki DEV BÜYÜ KRİSTALİ (Süzülen & Nabız Gibi Atan)
+  var hoverY = Math.sin(now * 0.004) * 6 * s;
+  if(crystalPulse > 0.1) crystalPulse *= 0.85; else crystalPulse = 0;
+  var cw = (24 + crystalPulse) * s;
+  var ch = (58 + crystalPulse * 1.5) * s;
+  drawCrystalPillar(center.x, center.y - 12*s + hoverY, cw, ch, "#fdf4ff", isFever ? "#fbbf24" : "#e879f9", isFever ? "#d97706" : "#a21caf", isFever ? "#fde047" : "#f0abfc");
 
-  // 2. Oyuncu Gemisi Hareketi ve Otomatik Top Atışı
-  var shipSpeed = 0.45 + st.ship[2] * 0.06;
-  playerShip.angle += shipSpeed * dt;
-  playerShip.x = Math.cos(playerShip.angle) * playerShip.radius;
-  playerShip.y = Math.sin(playerShip.angle) * playerShip.radius;
-
-  playerShip.fireCd -= dt;
-  var cannonDmg = 10 + st.ship[0] * 12;
-  if(playerShip.fireCd <= 0 && enemies.length > 0){
-    // En yakın düşmanı bul
-    var nearest = null, minD = 999;
-    enemies.forEach(function(en){
-      var ex = Math.cos(en.angle) * en.radius, ey = Math.sin(en.angle) * en.radius;
-      var d = Math.hypot(ex - playerShip.x, ey - playerShip.y);
-      if(d < minD){ minD = d; nearest = en; }
-    });
-    if(nearest && minD < 2.6){
-      fireCannon(playerShip.x, playerShip.y, nearest, cannonDmg);
-      playerShip.fireCd = Math.max(0.45, 1.3 - st.ship[2] * 0.05);
-    }
-  }
-
-  // Ada Savunma Kulesi Otomatik Atışı
-  if(st.ship[3] > 0 && enemies.length > 0){
-    towerCd -= dt;
-    if(towerCd <= 0){
-      fireCannon(0.25, -0.35, enemies[0], st.ship[3] * 22);
-      towerCd = 1.4;
-    }
-  }
-
-  drawShip(playerShip.x, playerShip.y, playerShip.angle, true, false, 1, 0, now);
-
-  // 3. Düşman Gemileri
-  spawnT -= dt;
-  if(spawnT <= 0){ spawnEnemy(); spawnT = 3.0; }
-
-  for(var i = enemies.length - 1; i >= 0; i--){
-    var en = enemies[i];
-    en.angle += en.speed * dt;
-    if(en.hitFlash > 0) en.hitFlash -= dt;
-    var ex = Math.cos(en.angle) * en.radius, ey = Math.sin(en.angle) * en.radius;
-    drawShip(ex, ey, en.angle, false, en.isBoss, en.hp / en.maxHp, en.hitFlash, now);
-  }
-
-  // 4. Uçan Top Gülleleri
-  for(var j = cannonballs.length - 1; j >= 0; j--){
-    var cb = cannonballs[j];
-    if(!cb.target || cb.target.hp <= 0){ cannonballs.splice(j, 1); continue; }
-    var tx = Math.cos(cb.target.angle) * cb.target.radius;
-    var ty = Math.sin(cb.target.angle) * cb.target.radius;
-    var dx = tx - cb.gx, dy = ty - cb.gy, dist = Math.hypot(dx, dy);
-
-    if(dist < 0.15){
-      cb.target.hp -= cb.dmg;
-      cb.target.hitFlash = 0.12;
-      var hitP = iso(tx, ty, 0);
-      explosions.push({ x: hitP.x, y: hitP.y, r: 4 * s, alpha: 1 });
-
-      if(cb.target.hp <= 0){
-        var idx = enemies.indexOf(cb.target);
-        if(idx > -1) enemies.splice(idx, 1);
-        var earn = Math.floor(cb.target.reward * mult());
-        st.gold += earn;
-        addXp(cb.target.isBoss ? 50 : 18);
-        floatingLoot.push({ x: hitP.x, y: hitP.y, txt: "+" + fmt(earn) + " 🪙", a: 1 });
-        save(); ui();
-      }
-      cannonballs.splice(j, 1);
-    } else {
-      cb.gx += (dx / dist) * cb.speed * dt;
-      cb.gy += (dy / dist) * cb.speed * dt;
-      var cp = iso(cb.gx, cb.gy, 8 * s);
-      ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.arc(cp.x, cp.y, 4.5 * s, 0, 7); ctx.fill();
-    }
-  }
-
-  // 5. Patlama Efektleri & Yüzen Ganimet Yazıları
-  for(var e = explosions.length - 1; e >= 0; e--){
-    var exObj = explosions[e];
-    exObj.r += 45 * s * dt; exObj.alpha -= 2.5 * dt;
-    if(exObj.alpha <= 0){ explosions.splice(e, 1); continue; }
-    ctx.save(); ctx.globalAlpha = exObj.alpha;
-    ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc(exObj.x, exObj.y, exObj.r, 0, 7); ctx.fill();
-    ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(exObj.x, exObj.y, exObj.r * 0.5, 0, 7); ctx.fill();
+  // 5. Etrafta Dönen Büyülü Peri Işıkları
+  var activeFairies = Math.min(fairies.length, 3 + st.spells[2]);
+  for(var i = 0; i < activeFairies; i++){
+    var fy = fairies[i];
+    fy.ang += fy.sp * dt;
+    var fp = iso(Math.cos(fy.ang) * fy.rad, Math.sin(fy.ang) * fy.rad, (25 + Math.sin(now*0.005 + i)*10) * s);
+    ctx.save();
+    ctx.fillStyle = fy.col;
+    ctx.shadowBlur = 10 * s; ctx.shadowColor = fy.col;
+    ctx.beginPath(); ctx.arc(fp.x, fp.y, fy.sz * s, 0, 7); ctx.fill();
     ctx.restore();
   }
 
-  for(var f = floatingLoot.length - 1; f >= 0; f--){
-    var fl = floatingLoot[f];
-    fl.y -= 30 * s * dt; fl.a -= 0.9 * dt;
-    if(fl.a <= 0){ floatingLoot.splice(f, 1); continue; }
-    ctx.save(); ctx.globalAlpha = fl.a;
-    ctx.font = "900 " + (15 * s) + "px Arial"; ctx.textAlign = "center";
-    ctx.fillStyle = "#fde047"; ctx.fillText(fl.txt, fl.x, fl.y);
+  // 6. Dokunma Şok Dalgaları
+  for(var sw = shockwaves.length - 1; sw >= 0; sw--){
+    var wave = shockwaves[sw];
+    wave.r += 140 * s * dt;
+    wave.alpha -= 1.8 * dt;
+    if(wave.alpha <= 0){ shockwaves.splice(sw, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = wave.alpha;
+    ctx.strokeStyle = isFever ? "#fde047" : "#f472b6";
+    ctx.lineWidth = 3 * s;
+    ctx.beginPath(); ctx.ellipse(wave.x, wave.y, wave.r, wave.r * 0.52, 0, 0, 7); ctx.stroke();
     ctx.restore();
   }
 
-  // 6. Hazine Haritası İlerlemesi
-  st.hProg += dt * (0.08 + st.crewLvl * 0.04);
-  if(st.hProg >= 1){
-    st.hProg = 0;
-    var treasure = Math.floor(60 * st.hZone * mult());
-    st.gold += treasure;
-    st.hZone++;
-    addXp(25);
-    ui();
+  // 7. Parçacık Patlamaları
+  for(var pt = particles.length - 1; pt >= 0; pt--){
+    var pr = particles[pt];
+    pr.x += pr.vx; pr.y += pr.vy; pr.vy += 0.25 * s; pr.alpha -= 0.028;
+    if(pr.alpha <= 0){ particles.splice(pt, 1); continue; }
+    ctx.save(); ctx.globalAlpha = pr.alpha; ctx.fillStyle = pr.col;
+    ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, 7); ctx.fill();
+    ctx.restore();
   }
-  var hb = document.getElementById('h-bar');
-  if(hb) hb.style.width = (st.hProg * 100) + "%";
+
+  // Kombo (Fever) Barı Güncellemesi
+  if(fever > 0){
+    fever -= (isFever ? 14 : 8) * dt;
+    if(fever <= 0){ fever = 0; isFever = false; }
+    document.getElementById('fever-fill').style.width = fever + "%";
+    document.getElementById('fever-txt').textContent = isFever ? "🔥 ATEŞ MODU AKTİF (2X GELİR)!" : "KOMBO GÜCÜ: " + Math.floor(fever) + "%";
+    document.getElementById('u-mult').textContent = totalMult().toFixed(2);
+  }
 
   requestAnimationFrame(loop);
 }
 
-// --- DOKUNMATİK ÖZEL SALVO SALDIRISI ---
+// --- DOKUNMATİK ETKİLEŞİM ---
 cv.addEventListener('pointerdown', function(e){
-  if(enemies.length === 0) return;
-  var rc = cv.getBoundingClientRect(), cx = (e.clientX - rc.left) * devicePixelRatio, cy = (e.clientY - rc.top) * devicePixelRatio;
-  var hitEn = null, md = 1e9;
-  enemies.forEach(function(en){
-    var p = iso(Math.cos(en.angle)*en.radius, Math.sin(en.angle)*en.radius, 0);
-    var d = Math.hypot(cx - p.x, cy - p.y);
-    if(d < md){ md = d; hitEn = en; }
-  });
-  if(hitEn && md < 60 * devicePixelRatio){
-    fireCannon(playerShip.x, playerShip.y, hitEn, 12 + st.ship[0] * 14);
-    floatTxt(e.clientX, e.clientY, "💥 Ateş!", "#f97316");
-    if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+  var rc = cv.getBoundingClientRect();
+  var cx = (e.clientX - rc.left) * devicePixelRatio;
+  var cy = (e.clientY - rc.top) * devicePixelRatio;
+
+  var earn = clickPower();
+  st.mana += earn;
+  addXp(4);
+
+  // Kombo Barını Doldur
+  if(!isFever){
+    fever = Math.min(100, fever + 7);
+    if(fever >= 100){
+      isFever = true;
+      floatTxt(innerWidth/2, innerHeight/3, "🔥 2X ATEŞ MODU!", "#fde047");
+    }
   }
+
+  crystalPulse = 10;
+  shockwaves.push({ x: cx, y: cy, r: 10 * devicePixelRatio, alpha: 1 });
+  spawnParticles(cx, cy, ["#fde047", "#f472b6", "#38bdf8", "#34d399"], 10);
+  floatTxt(e.clientX, e.clientY, "+" + fmt(earn) + " 💎", isFever ? "#fde047" : "#f472b6");
+
+  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+  ui();
 });
 
-function buyShipUpg(i){
-  var cost = Math.floor(SHIP_UPG[i].base * Math.pow(1.5, st.ship[i]));
-  if(st.gold >= cost){ st.gold -= cost; st.ship[i]++; save(); ui(); }
+function buySpell(i){
+  var cost = Math.floor(SPELLS[i].base * Math.pow(1.45, st.spells[i]));
+  if(st.mana >= cost){ st.mana -= cost; st.spells[i]++; addXp(20); save(); ui(); }
 }
 
-function buyBld(i){
-  var cost = Math.floor(ISLAND_BLD[i].base * Math.pow(1.55, st.bld[i]));
-  if(st.gold >= cost){ st.gold -= cost; st.bld[i]++; save(); ui(); }
+function buyMine(i){
+  var cost = Math.floor(MINES[i].base * Math.pow(1.5, st.mines[i]));
+  if(st.mana >= cost){ st.mana -= cost; st.mines[i]++; addXp(25); save(); ui(); }
 }
 
-function upgradeCrew(){
-  if(st.gold >= st.crewCost){ st.gold -= st.crewCost; st.crewLvl++; st.crewCost = Math.floor(st.crewCost * 1.65); save(); ui(); }
+function openChest(){
+  if(st.mana < st.chestCost) return;
+  st.mana -= st.chestCost;
+  st.chestCost = Math.floor(st.chestCost * 1.8);
+
+  var rIdx = Math.floor(Math.random() * RELICS.length);
+  st.relics[rIdx]++;
+  var relic = RELICS[rIdx];
+
+  var iconEl = document.getElementById('chest-icon');
+  iconEl.textContent = relic.ic;
+  setTimeout(function(){ iconEl.textContent = "🎁"; }, 1500);
+
+  floatTxt(innerWidth/2, innerHeight/2.5, "🎉 " + relic.name + " Kazandın!", "#fbbf24");
+  if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  save(); ui();
 }
 
 function doPrestige(){
-  var sk = Math.floor(Math.sqrt(st.gold / 50000));
-  if(sk < 1) return;
-  st.skulls += sk; st.gold = 150; st.lvl = 1; st.xp = 0;
-  st.ship = [1,1,1,0]; st.bld = [0,0,0,0]; st.hZone = 1; st.crewCost = 80; st.crewLvl = 1;
-  enemies = []; save(); ui();
+  var s = Math.floor(Math.sqrt(st.mana / 50000));
+  if(s < 1) return;
+  st.stars += s; st.mana = 100; st.lvl = 1; st.xp = 0;
+  st.spells = [1,0,0,0]; st.mines = [0,0,0,0];
+  save(); ui();
 }
 
 function floatTxt(x, y, t, c){
   var el = document.createElement('div'); el.className = 'float-txt'; el.textContent = t; el.style.color = c;
-  el.style.left = (x - 35) + 'px'; el.style.top = (y - 20) + 'px';
+  el.style.left = (x - 35) + 'px'; el.style.top = (y - 25) + 'px';
   document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 900);
 }
 
@@ -467,45 +410,49 @@ function setTab(id, btn){
 }
 
 function ui(){
-  document.getElementById('u-gold').textContent = fmt(st.gold);
+  document.getElementById('u-mana').textContent = fmt(st.mana);
   document.getElementById('u-lvl').textContent = st.lvl;
-  document.getElementById('u-pre').textContent = mult().toFixed(2);
-  document.getElementById('h-zone').textContent = st.hZone;
+  document.getElementById('u-mult').textContent = totalMult().toFixed(2);
 
-  var bc = document.getElementById('b-crew');
-  bc.textContent = "Keşif Ekibini Büyüt (" + fmt(st.crewCost) + " 🪙)"; bc.disabled = st.gold < st.crewCost;
-
-  var ls = document.getElementById('l-ship'); ls.innerHTML = '';
-  SHIP_UPG.forEach(function(u, i){
-    var lv = st.ship[i], cost = Math.floor(u.base * Math.pow(1.5, lv));
-    ls.innerHTML += '<div class="row-card"><div><h4 style="font-size:12px;color:#fbbf24">' + u.ic + ' ' + u.name + ' Lv.' + lv + '</h4><p style="font-size:10px;color:#d6d3d1">' + u.desc + '</p></div><button class="btn" ' + (st.gold<cost?'disabled':'') + ' onclick="buyShipUpg(' + i + ')">' + fmt(cost) + ' 🪙</button></div>';
+  var lm = document.getElementById('l-magic'); lm.innerHTML = '';
+  SPELLS.forEach(function(sp, i){
+    var lv = st.spells[i], cost = Math.floor(sp.base * Math.pow(1.45, lv));
+    lm.innerHTML += '<div class="row-card"><div><h4 style="font-size:12px;color:#be185d">' + sp.ic + ' ' + sp.name + ' Lv.' + lv + '</h4><p style="font-size:10px;color:#64748b">' + sp.desc + '</p></div><button class="btn" ' + (st.mana<cost?'disabled':'') + ' onclick="buySpell(' + i + ')">' + fmt(cost) + ' 💎</button></div>';
   });
 
-  var li = document.getElementById('l-island'); li.innerHTML = '';
-  ISLAND_BLD.forEach(function(b, i){
-    var lv = st.bld[i], cost = Math.floor(b.base * Math.pow(1.55, lv));
-    var inc = Math.floor(b.inc * lv * mult());
-    li.innerHTML += '<div class="row-card"><div><h4 style="font-size:12px;color:#38bdf8">' + b.ic + ' ' + b.name + ' Lv.' + lv + '</h4><p style="font-size:10px;color:#d6d3d1">' + b.desc + ' (+' + fmt(inc) + '/sn)</p></div><button class="btn blue" ' + (st.gold<cost?'disabled':'') + ' onclick="buyBld(' + i + ')">' + fmt(cost) + ' 🪙</button></div>';
+  var lmi = document.getElementById('l-mines'); lmi.innerHTML = '';
+  MINES.forEach(function(mn, i){
+    var lv = st.mines[i], cost = Math.floor(mn.base * Math.pow(1.5, lv));
+    var inc = Math.floor(mn.inc * lv * totalMult());
+    lmi.innerHTML += '<div class="row-card"><div><h4 style="font-size:12px;color:#0369a1">' + mn.ic + ' ' + mn.name + ' Lv.' + lv + '</h4><p style="font-size:10px;color:#64748b">' + mn.desc + ' (+' + fmt(inc) + '/sn)</p></div><button class="btn cyan" ' + (st.mana<cost?'disabled':'') + ' onclick="buyMine(' + i + ')">' + fmt(cost) + ' 💎</button></div>';
   });
 
-  var sk = Math.floor(Math.sqrt(st.gold / 50000)), bp = document.getElementById('b-pre');
-  bp.textContent = sk > 0 ? ("Yeni Okyanusa Açıl (+" + sk + " Korsan Mührü)") : "50K 🪙 Gerekli";
-  bp.disabled = sk < 1;
+  var bc = document.getElementById('b-chest');
+  bc.textContent = "Sandık Aç (" + fmt(st.chestCost) + " 💎)";
+  bc.disabled = st.mana < st.chestCost;
+
+  var lr = document.getElementById('l-relics'); lr.innerHTML = '';
+  RELICS.forEach(function(rl, i){
+    var cnt = st.relics[i];
+    lr.innerHTML += '<div class="relic-item ' + (cnt>0?'owned':'') + '"><div style="font-size:20px">' + rl.ic + '</div><div style="font-weight:800;color:#1e293b">' + rl.name + '</div><div style="color:#7e22ce;font-weight:700">' + (cnt>0 ? 'Lv.'+cnt+' (+'+Math.round(rl.bonus*cnt*100)+'%)' : 'Kilitli') + '</div></div>';
+  });
+
+  var s = Math.floor(Math.sqrt(st.mana / 50000)), bp = document.getElementById('b-pre');
+  bp.textContent = s > 0 ? ("Yükselişe Geç (+" + s + " Yıldız Özü)") : "50K 💎 Gerekli";
+  bp.disabled = s < 1;
 }
 
-// Ada Pasif Gelir Döngüsü
 setInterval(function(){
-  var inc = 0;
-  ISLAND_BLD.forEach(function(b, i){ inc += b.inc * st.bld[i]; });
+  var inc = passiveIncome();
   if(inc > 0){
-    st.gold += (inc * mult()) / 5;
-    document.getElementById('u-gold').textContent = fmt(st.gold);
+    st.mana += inc / 5;
+    document.getElementById('u-mana').textContent = fmt(st.mana);
   }
 }, 200);
 
 setInterval(save, 5000);
 
-load(); ui(); spawnEnemy(); spawnEnemy(); loop();
+load(); ui(); loop();
 </script>
 </body>
 </html>
