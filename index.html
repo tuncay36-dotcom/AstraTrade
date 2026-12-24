@@ -9,27 +9,26 @@
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-/* Üst Header (Orijinaldeki gibi hafif gri-beyaz yuvarlak çerçeveli) */
-.header-wrap{padding:10px 14px 4px;background:#f3f4f6}
-.header{background:#ebebed;padding:10px 14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+/* Sabit Üst Header */
+.header-wrap{padding:10px 14px 6px;background:#f3f4f6;z-index:20}
+.header{background:#ebebed;padding:10px 14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.04)}
 .menu-btn{background:transparent;border:none;font-size:15px;font-weight:600;color:#6b7280;display:flex;align-items:center;gap:8px;cursor:pointer}
 .menu-lines{font-size:18px;color:#6b7280;line-height:1}
 
-/* Özel Tech Core Logosu (Taçlı ve Çift Renkli) */
+/* Taçlı Tech Core Logosu */
 .logo-box{position:relative;display:inline-flex;align-items:baseline;font-size:27px;font-weight:900;letter-spacing:-0.8px;line-height:1}
 .logo-crown{position:absolute;top:-9px;left:1px;width:24px;height:10px}
 .logo-te{color:#ea6666}
 .logo-ch{color:#1f2937}
-.logo-core{position:absolute;top:-5px;right:-26px;font-size:10px;font-weight:800;color:#1f2937;letter-spacing:0}
+.logo-core{position:absolute;top:-5px;right:-26px;font-size:10px;font-weight:800;color:#1f2937}
 
-/* Türk Bayrağı İkonu */
-.flag-btn{background:#e11d48;width:38px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);position:relative;overflow:hidden;cursor:pointer}
+.flag-btn{background:#e11d48;width:38px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer}
 .flag-moon{width:11px;height:11px;border-radius:50%;background:#fff;position:relative;margin-right:2px}
 .flag-moon::after{content:'';position:absolute;top:1.5px;left:3px;width:8.5px;height:8.5px;border-radius:50%;background:#e11d48}
 .flag-star{color:#fff;font-size:8px;margin-left:-2px}
 
-/* Ana İçerik Alanı */
-.container{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:14px}
+/* Kaydırılabilir Ana İçerik */
+.container{flex:1;overflow-y:auto;padding:8px 14px 24px;display:flex;flex-direction:column;gap:14px}
 
 .card{background:#ffffff;border-radius:18px;padding:18px 16px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03);position:relative}
 .status-dot{position:absolute;top:12px;right:12px;width:16px;height:16px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;display:flex;align-items:center;justify-content:center}
@@ -41,7 +40,6 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .col-right{padding-left:14px}
 .lbl{font-size:14px;font-weight:700;color:#374151;margin-bottom:10px}
 
-/* Orijinaldeki Büyük Tam Kısım + Küçük Küsurat Rakamları */
 .money-row{display:flex;align-items:baseline;color:#2e6f40;font-weight:800;font-variant-numeric:tabular-nums}
 .m-sym{font-size:21px;margin-right:3px}
 .m-int{font-size:25px;letter-spacing:-0.5px}
@@ -54,16 +52,52 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .btn-purple{background:#8b5cf6;color:#fff}
 .btn-gray{background:#6b7280;color:#fff}
 
-/* Sol Üstten Taşan Şimşekli Sarı Kutu */
 .promo-wrap{position:relative;margin-top:4px}
 .bolt-icon{position:absolute;top:-14px;left:-10px;font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));z-index:5;transform:rotate(-8deg)}
 .promo-banner{background:linear-gradient(125deg,#fef9c3 0%,#eab308 55%,#ca8a04 100%);border-radius:12px;padding:12px 14px 12px 22px;font-size:12px;font-weight:500;color:#1f2937;line-height:1.38}
-.promo-banner b{font-weight:800}
-
 .info-banner{background:#d4d4d8;border-radius:12px;padding:13px 14px;font-size:12px;font-weight:500;color:#27272a;line-height:1.4}
 
+/* İkili Bonus Kartları */
+.dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini-card{background:#ffffff;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.03);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px}
+.mini-ic{font-size:28px}
+.mini-txt{font-size:13px;font-weight:500;color:#374151;line-height:1.35}
+.mini-txt b{font-weight:800;color:#111827}
+.mini-val{font-size:20px;font-weight:900;color:#2e6f40;margin-top:4px}
+
+/* Karları Artırın / Kariyer Basamakları Butonları */
+.seg-row{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:2px}
+.seg-btn{border:none;border-radius:12px;padding:13px 10px;font-size:13px;font-weight:700;cursor:pointer;position:relative;background:#ffffff;color:#1f2937;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.seg-btn.active{background:linear-gradient(90deg,#84a955 0%,#2d6a4f 50%,#1d4ed8 100%);color:#ffffff}
+.seg-badge{position:absolute;top:-12px;left:-6px;font-size:22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+
+/* Ortaklık Programı Kartı */
+.ref-card{background:#ffffff;border-radius:18px;padding:18px 0 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.ref-head{padding:0 18px 14px}
+.ref-head h3{font-size:16px;font-weight:800;color:#1f2937;margin-bottom:8px}
+.ref-head p{font-size:13px;color:#374151;line-height:1.4}
+.ref-strip{background:#ebebed;padding:12px 18px;font-size:14px;font-weight:800;color:#1f2937;margin-bottom:14px}
+.ref-body{padding:0 18px}
+.ref-sub{font-size:13px;color:#374151;line-height:1.45;margin-bottom:12px}
+.ref-link-link{color:#2e6f40;font-weight:700;text-decoration:underline;text-decoration-style:dotted;cursor:pointer}
+.link-box{background:#ebebed;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.link-lbl{font-size:11px;color:#6b7280;margin-bottom:3px}
+.link-url{font-size:14px;font-weight:600;color:#1f2937;word-break:break-all}
+.copy-full-btn{width:100%;background:#8b5cf6;color:#ffffff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
+
+/* Canlı İstatistik Kutuları */
+.stat-card{background:#ffffff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.stat-title{font-size:13px;font-weight:700;color:#374151;margin-bottom:8px}
+.stat-bottom{display:flex;justify-content:space-between;align-items:center}
+.stat-num{font-size:18px;font-weight:800;color:#1f2937;font-variant-numeric:tabular-nums}
+.stat-inc{font-size:13px;font-weight:800;color:#2e6f40;display:flex;align-items:center;gap:4px}
+
+/* Alt Bilgi (Footer) */
+.footer{display:flex;align-items:center;gap:14px;padding:8px 6px 14px}
+.footer-txt{font-size:11px;color:#6b7280;line-height:1.4}
+
 /* Alt Sabit Davet Barı */
-.bottom-bar{background:#f3f4f6;padding:8px 14px 12px;display:grid;grid-template-columns:1fr 48px 48px;gap:8px}
+.bottom-bar{background:#f3f4f6;padding:8px 14px 12px;display:grid;grid-template-columns:1fr 48px 48px;gap:8px;border-top:1px solid #e5e7eb;z-index:20}
 .invite-btn{background:#2e6f40;color:#fff;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .icon-btn{background:#2e6f40;color:#fff;border:none;border-radius:12px;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
 .icon-btn.blue{background:#2563eb}
@@ -81,8 +115,6 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 <div class="header-wrap">
   <div class="header">
     <button class="menu-btn" onclick="openModal('menu')"><span class="menu-lines">≡</span> Menu</button>
-    
-    <!-- Taçlı Tech Core Logosu -->
     <div style="padding-right:22px">
       <div class="logo-box">
         <svg class="logo-crown" viewBox="0 0 24 12" fill="none">
@@ -92,7 +124,6 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
         <span class="logo-core">core</span>
       </div>
     </div>
-
     <div class="flag-btn" onclick="openModal('lang')">
       <div class="flag-moon"></div><span class="flag-star">★</span>
     </div>
@@ -117,12 +148,10 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
         <div class="val-rate">+<span id="u-rate">5.10</span>%</div>
       </div>
     </div>
-
     <div class="btn-row">
       <button class="btn btn-purple" onclick="openModal('deposit')">Eklemek</button>
       <button class="btn btn-gray" onclick="openModal('withdraw')">Transferi</button>
     </div>
-
     <div class="promo-wrap">
       <div class="bolt-icon">⚡</div>
       <div class="promo-banner">
@@ -148,9 +177,94 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
         <div class="val-rate">+0.01%</div>
       </div>
     </div>
-
     <div class="info-banner">
       Bonus hesabınızdan elde ettiğiniz kazançlar her saniye cüzdanınıza aktarılır ve çekime hazır hale gelir.
+    </div>
+  </div>
+
+  <!-- 3. İKİLİ BONUS KARTLARI -->
+  <div class="dual-grid">
+    <div class="mini-card">
+      <div class="mini-ic">◔</div>
+      <div class="mini-txt">İlk yenileme için<br><b>cüzdanınız</b></div>
+      <div class="mini-val">+5%</div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-ic">👨🏻‍💼</div>
+      <div class="mini-txt">İlk kayıt için<br><b>20 ortaklar</b></div>
+      <div class="mini-val">+1000$</div>
+    </div>
+  </div>
+
+  <!-- 4. KARLARI ARTIRIN / KARİYER BASAMAKLARI -->
+  <div class="seg-row">
+    <button class="seg-btn" id="seg-profit" onclick="switchSeg('profit')">
+      <span class="seg-badge" style="font-size:16px;top:-6px;left:4px">✳️</span>
+      Karları artırın
+    </button>
+    <button class="seg-btn active" id="seg-career" onclick="switchSeg('career')">
+      <span class="seg-badge">👍</span>
+      Kariyer basamakları
+    </button>
+  </div>
+
+  <!-- 5. ORTAKLIK PROGRAMI KARTI -->
+  <div class="ref-card">
+    <div class="ref-head">
+      <h3>Ortaklık programı</h3>
+      <p>Arkadaşlarınızı ve tanıdıklarınızı davet edin ve kazanın <b>12$</b> ödül olarak</p>
+    </div>
+    <div class="ref-strip">12$ her arkadaş için</div>
+    <div class="ref-body">
+      <p class="ref-sub">
+        Ortaklık bağlantınızı kopyalayın ve kaydolmaları için arkadaşlarınıza ve tanıdıklarınıza tavsiye olarak gönderin., <span style="color:#2e6f40">★</span> <span class="ref-link-link" onclick="openModal('howto')">Nasıl davet edilir?</span>
+      </p>
+      <div class="link-box">
+        <div class="link-lbl">Bağlantınız</div>
+        <div class="link-url" id="ref-url-text">https://t.me</div>
+      </div>
+      <button class="copy-full-btn" onclick="copyRef()">Kopyala</button>
+    </div>
+  </div>
+
+  <!-- 6. CANLI PLATFORM İSTATİSTİKLERİ -->
+  <div class="stat-card">
+    <div class="stat-title">Yenileme miktarı</div>
+    <div class="stat-bottom">
+      <div class="stat-num" id="st-dep">58 248 403 $</div>
+      <div class="stat-inc">+ 667 560 $ ▲</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-title">Ödeme miktarı</div>
+    <div class="stat-bottom">
+      <div class="stat-num" id="st-pay">19 621 369 $</div>
+      <div class="stat-inc">+ 223 595 $ ▲</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-title">Kullanıcılar</div>
+    <div class="stat-bottom">
+      <div class="stat-num" id="st-usr">530 398 İnsan</div>
+      <div class="stat-inc">+ 5 450 ▲</div>
+    </div>
+  </div>
+
+  <!-- 7. ALT BİLGİ (FOOTER) -->
+  <div class="footer">
+    <div style="padding-right:24px;flex-shrink:0">
+      <div class="logo-box" style="font-size:24px">
+        <svg class="logo-crown" viewBox="0 0 24 12" fill="none" style="width:20px;top:-8px">
+          <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-te">Te</span><span class="logo-ch">ch</span>
+        <span class="logo-core" style="font-size:9px;right:-23px">core</span>
+      </div>
+    </div>
+    <div class="footer-txt">
+      © 2015–2026 Tech Core Global. Tüm hakları saklıdır.
     </div>
   </div>
 </div>
@@ -170,7 +284,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
   </button>
 </div>
 
-<div class="toast" id="toast">Referans linki kopyalandı!</div>
+<div class="toast" id="toast">Bağlantı kopyalandı!</div>
 
 <div class="modal hidden" id="modal" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
@@ -188,21 +302,26 @@ if(tg){ tg.expand(); tg.ready(); }
 var BOT_USERNAME = "tech_core_bot";
 var userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : "125643";
 var refLink = "https://t.me" + BOT_USERNAME + "?start=ref_" + userId;
+document.getElementById('ref-url-text').textContent = refLink;
 
 // 0.00000000 ile başlayan başlangıç bakiyesi
 var st = {
   mainBal: 0.00000000,
   bonusBal: 33.00,
   dailyRate: 5.10,
-  refs: 0
+  refs: 0,
+  depTotal: 58248403,
+  payTotal: 19621369,
+  usrTotal: 530398
 };
 
 try{
-  var saved = localStorage.getItem('techCoreZero_v1');
+  var saved = localStorage.getItem('techCoreFull_v1');
   if(saved) Object.assign(st, JSON.parse(saved));
 }catch(e){}
 
-function save(){ localStorage.setItem('techCoreZero_v1', JSON.stringify(st)); }
+function save(){ localStorage.setItem('techCoreFull_v1', JSON.stringify(st)); }
+function fmtSpace(n){ return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 
 function renderMoney(){
   var parts = st.mainBal.toFixed(8).split('.');
@@ -213,18 +332,37 @@ function renderMoney(){
   document.getElementById('b-int').textContent = bParts[0] + '.';
   document.getElementById('b-dec').textContent = bParts[1];
   document.getElementById('u-rate').textContent = st.dailyRate.toFixed(2);
+
+  document.getElementById('st-dep').textContent = fmtSpace(st.depTotal) + " $";
+  document.getElementById('st-pay').textContent = fmtSpace(st.payTotal) + " $";
+  document.getElementById('st-usr').textContent = fmtSpace(st.usrTotal) + " İnsan";
 }
 
 // 0'dan başlayıp saniyede 10 kez akan canlı sayaç
 setInterval(function(){
-  // Bonus hesabındaki $33.00 üzerinden saniyelik %0.01 günlük hız + ana bakiye artışı
   var bonusPerSec = (st.bonusBal * 0.0001) / 86400;
   var mainPerSec = (st.mainBal * (st.dailyRate / 100)) / 86400;
   st.mainBal += (bonusPerSec + mainPerSec) / 10;
   renderMoney();
 }, 100);
 
+// Platform istatistiklerini canlı küçük artışlarla güncelle
+setInterval(function(){
+  st.depTotal += Math.floor(Math.random() * 12) + 2;
+  st.payTotal += Math.floor(Math.random() * 5) + 1;
+  if(Math.random() < 0.4) st.usrTotal += 1;
+}, 3000);
+
 setInterval(save, 5000);
+
+function switchSeg(which){
+  document.getElementById('seg-profit').classList.remove('active');
+  document.getElementById('seg-career').classList.remove('active');
+  document.getElementById('seg-' + which).classList.add('active');
+  if(which === 'profit'){
+    openModal('profit');
+  }
+}
 
 function showToast(msg){
   var t = document.getElementById('toast');
@@ -235,7 +373,7 @@ function showToast(msg){
 
 function copyRef(){
   if(navigator.clipboard) navigator.clipboard.writeText(refLink);
-  showToast("✅ Davet linki kopyalandı!");
+  showToast("✅ Ortaklık bağlantısı kopyalandı!");
   if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 }
 
@@ -255,20 +393,26 @@ function openModal(type){
   var title = document.getElementById('m-title');
   var desc = document.getElementById('m-desc');
   if(type === 'deposit'){
-    title.textContent = "Bakiye Ekle";
-    desc.innerHTML = "Cüzdanınızı doldurarak günlük kazanç hızınızı <b>+%5.10</b> seviyesine çıkarabilirsiniz.<br><br><b>Aktif Davet:</b> " + st.refs + " Kişi";
+    title.textContent = "Cüzdan Yenileme (+5% Bonus)";
+    desc.innerHTML = "İlk cüzdan yenilemenizde anında <b>+%5</b> ekstra bonus ve günlük <b>+%5.10</b> kazanç hızı aktifleşir.";
   } else if(type === 'withdraw'){
     title.textContent = "Transfer İşlemi";
-    desc.innerHTML = "Mevcut Cüzdan Bakiyeniz:<br><b style='color:#2e6f40;font-size:18px'>$" + st.mainBal.toFixed(8) + "</b><br><br>Minimum transfer tutarı: <b>$1.00</b>";
+    desc.innerHTML = "Çekilebilir Cüzdan Bakiyeniz:<br><b style='color:#2e6f40;font-size:18px'>$" + st.mainBal.toFixed(8) + "</b><br><br>Minimum transfer tutarı: <b>$1.00</b>";
+  } else if(type === 'profit'){
+    title.textContent = "Karları Artırın";
+    desc.innerHTML = "20 ortak davet ederek <b>+$1000$</b> kariyer ödülünü açabilir ve günlük kazanç oranınızı yükseltebilirsiniz.<br><br>Mevcut Ortaklarınız: <b>" + st.refs + " / 20</b>";
+  } else if(type === 'howto'){
+    title.textContent = "Nasıl Davet Edilir?";
+    desc.innerHTML = "1. <b>Kopyala</b> butonuna basarak size özel bağlantıyı alın.<br>2. Telegram gruplarında veya arkadaşlarınızla paylaşın.<br>3. Kayıt olan her arkadaşınız için hesabınıza anında <b>+$12.00</b> bonus eklenir.";
   } else if(type === 'live'){
-    title.textContent = "Canlı Ağ Durumu";
-    desc.innerHTML = "Tech Core Sunucusu: <b>Aktif 🟢</b><br>Günlük Oran: <b>+%5.10</b> | Bonus: <b>+%0.01</b>";
+    title.textContent = "Canlı Sistem İstatistikleri";
+    desc.innerHTML = "Aktif Kullanıcı: <b>" + fmtSpace(st.usrTotal) + "</b><br>Toplam Yenileme: <b>" + fmtSpace(st.depTotal) + " $</b>";
   } else if(type === 'lang'){
     title.textContent = "Dil Seçimi";
     desc.innerHTML = "Aktif Dil: <b>Türkçe 🇹🇷</b>";
   } else {
     title.textContent = "Tech Core Menü";
-    desc.innerHTML = "Özel Davet Linkiniz:<br><small style='word-break:break-all;color:#2563eb'>" + refLink + "</small>";
+    desc.innerHTML = "Ortaklık Bağlantınız:<br><small style='word-break:break-all;color:#2563eb'>" + refLink + "</small>";
   }
   document.getElementById('modal').classList.remove('hidden');
 }
