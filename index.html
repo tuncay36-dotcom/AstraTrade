@@ -3,293 +3,418 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Crypto Tap & Airdrop</title>
+<title>Cyber Heist 3D Airdrop</title>
 <script src="https://telegram.org"></script>
+<script src="https://cloudflare.com"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',sans-serif}
-body{background:#0b0f19;color:#fff;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+body{background:#050811;color:#fff;overflow:hidden;height:100vh;width:100vw}
+#game-container{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1}
 
-/* Üst Bilgi Çubuğu */
-.header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:#111827;border-bottom:1px solid #1f2937}
-.user-badge{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
-.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(45deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-weight:900}
-.pph-box{background:#1f2937;border:1px solid #374151;padding:6px 12px;border-radius:12px;text-align:right}
-.pph-label{font-size:10px;color:#9ca3af}
-.pph-val{font-size:13px;font-weight:800;color:#fbbf24}
+/* Üst HUD Arayüzü */
+.hud{position:absolute;top:0;left:0;width:100%;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none}
+.hud-box{background:rgba(15,23,42,.8);backdrop-filter:blur(8px);border:1.5px solid #38bdf8;border-radius:14px;padding:8px 14px;box-shadow:0 0 20px rgba(56,189,248,.25)}
+.hud-label{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}
+.hud-val{font-size:18px;font-weight:900;color:#38bdf8}
+.hud-val.gold{color:#fbbf24}
 
-/* Ana Ekran Sekmeleri */
-.screen{flex:1;overflow-y:auto;padding:16px;display:none;flex-direction:column}
-.screen.active{display:flex}
+/* Hack İlerleme Çubuğu */
+.hack-wrap{position:absolute;top:75px;left:50%;transform:translateX(-50%);width:220px;background:rgba(15,23,42,.9);border:1px solid #fbbf24;border-radius:12px;padding:8px;text-align:center;z-index:10;display:none}
+.hack-bar{width:100%;height:8px;background:#1e293b;border-radius:6px;overflow:hidden;margin-top:4px}
+.hack-fill{width:0%;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047)}
 
-/* 1. KAZAN (TAP) EKRANI */
-.balance-area{text-align:center;margin:10px 0 20px}
-.balance-num{font-size:38px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
-.league-txt{font-size:12px;color:#fbbf24;font-weight:700;margin-top:4px}
+/* Sanal Joystick */
+#joy-zone{position:absolute;bottom:20px;left:0;width:100%;height:45%;z-index:5;touch-action:none}
+#joy-base{position:absolute;width:100px;height:100px;border-radius:50%;background:rgba(56,189,248,.15);border:2px solid rgba(56,189,248,.5);display:none;transform:translate(-50%,-50%);pointer-events:none}
+#joy-stick{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#7dd3fc,#0284c7);box-shadow:0 0 15px #38bdf8;top:50%;left:50%;transform:translate(-50%,-50%)}
 
-.coin-container{flex:1;display:flex;justify-content:center;align-items:center;position:relative}
-.tap-coin{width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fde047,#f59e0b 60%,#b45309 100%);border:8px solid #fef08a;box-shadow:0 0 40px rgba(245,158,11,.45),inset 0 0 20px rgba(0,0,0,.3);display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;transition:transform .08s;touch-action:manipulation}
-.tap-coin:active{transform:scale(.94)}
-.coin-icon{font-size:75px}
-
-.energy-area{margin-top:15px}
-.energy-top{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px}
-.energy-bar{width:100%;height:10px;background:#1f2937;border-radius:10px;overflow:hidden}
-.energy-fill{width:100%;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);transition:width .15s}
-
-.float-txt{position:absolute;font-weight:900;font-size:24px;color:#fff;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.8);animation:fUp .85s ease-out forwards;z-index:30}
-@keyframes fUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-80px)}}
-
-/* Kartlar (Maden & Görevler) */
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.card{background:#1f2937;border:1px solid #374151;border-radius:16px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
-.card-top{display:flex;align-items:center;gap:8px}
-.card-ic{font-size:26px}
-.card-title{font-size:12px;font-weight:800}
-.card-sub{font-size:10px;color:#9ca3af}
-.card-btn{background:#f59e0b;color:#000;border:none;padding:8px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;width:100%}
-.card-btn:disabled{background:#374151;color:#6b7280}
-
-.task-row{background:#1f2937;border:1px solid #374151;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-
-/* Alt Navigasyon */
-.nav{display:grid;grid-template-columns:repeat(4,1fr);background:#111827;border-top:1px solid #1f2937;padding:6px}
-.nav-btn{background:transparent;border:none;color:#9ca3af;padding:8px 4px;border-radius:12px;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
-.nav-btn.active{background:#1f2937;color:#fbbf24}
+/* Bilgi / Sonuç Modalı */
+.modal{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(5,8,17,.88);backdrop-filter:blur(10px);display:flex;justify-content:center;align-items:center;z-index:20}
+.modal-card{background:#0f172a;border:2px solid #38bdf8;border-radius:24px;padding:24px;width:85%;max-width:340px;text-align:center;box-shadow:0 0 40px rgba(56,189,248,.3)}
+.btn{background:linear-gradient(45deg,#0284c7,#38bdf8);color:#050811;border:none;padding:14px 24px;border-radius:14px;font-weight:900;font-size:15px;cursor:pointer;width:100%;margin-top:16px;box-shadow:0 4px 15px rgba(56,189,248,.4)}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 
-<div class="header">
-  <div class="user-badge">
-    <div class="avatar">👑</div>
-    <span id="u-name">Kaptan CEO</span>
+<div id="game-container"></div>
+
+<div class="hud">
+  <div class="hud-box">
+    <div class="hud-label">Airdrop Cüzdanı</div>
+    <div class="hud-val gold">💎 <span id="u-bank">0</span></div>
   </div>
-  <div class="pph-box">
-    <div class="pph-label">Saatlik Kazanç</div>
-    <div class="pph-val">+<span id="u-pph">0</span> / sa</div>
+  <div class="hud-box" style="border-color:#10b981">
+    <div class="hud-label">Çantadaki Ganimet</div>
+    <div class="hud-val" style="color:#34d399">+<span id="u-bag">0</span></div>
   </div>
 </div>
 
-<!-- 1. EKRAN: KAZAN (TAP) -->
-<div id="s-tap" class="screen active">
-  <div class="balance-area">
-    <div class="balance-num">🪙 <span id="u-bal">0</span></div>
-    <div class="league-txt" id="u-league">Bronz Lig • Dokunuş: +1</div>
-  </div>
-  <div class="coin-container" id="coin-zone">
-    <div class="tap-coin" id="tap-btn">
-      <span class="coin-icon">🐹</span>
-    </div>
-  </div>
-  <div class="energy-area">
-    <div class="energy-top">
-      <span>⚡ Enerji</span>
-      <span><span id="u-en">1000</span> / <span id="u-maxen">1000</span></span>
-    </div>
-    <div class="energy-bar"><div class="energy-fill" id="en-fill"></div></div>
-  </div>
+<div class="hack-wrap" id="hack-ui">
+  <div style="font-size:11px;font-weight:800;color:#fde047">🔓 KRİPTO KASA HACKLENİYOR...</div>
+  <div class="hack-bar"><div class="hack-fill" id="hack-fill"></div></div>
 </div>
 
-<!-- 2. EKRAN: MADEN (SAATLİK KAZANÇ KARTLARI) -->
-<div id="s-mine" class="screen">
-  <h3 style="margin-bottom:12px;font-size:16px;color:#fbbf24">⛏️ Pasif Kazanç Kartları</h3>
-  <div class="grid" id="mine-grid"></div>
+<div id="joy-zone">
+  <div id="joy-base"><div id="joy-stick"></div></div>
 </div>
 
-<!-- 3. EKRAN: GÖREVLER & DAVET -->
-<div id="s-earn" class="screen">
-  <h3 style="margin-bottom:12px;font-size:16px;color:#fbbf24">🎯 Günlük Görevler & Davet</h3>
-  <div id="task-list"></div>
-  <div class="task-row" style="border-color:#3b82f6;margin-top:10px">
-    <div>
-      <div style="font-weight:800;font-size:13px">👥 Arkadaşını Davet Et</div>
-      <div style="font-size:11px;color:#9ca3af">Her davet için +25,000 Coin kazan!</div>
-    </div>
-    <button class="card-btn" style="width:auto;padding:8px 14px;background:#3b82f6;color:#fff" onclick="inviteFriend()">Link Paylaş</button>
-  </div>
-</div>
-
-<!-- 4. EKRAN: AIRDROP & CÜZDAN -->
-<div id="s-airdrop" class="screen">
-  <div style="text-align:center;padding:20px 10px">
-    <div style="font-size:55px;margin-bottom:10px">🪂</div>
-    <h2 style="color:#fbbf24;margin-bottom:8px">Airdrop Hazırlığı</h2>
-    <p style="font-size:12px;color:#9ca3af;line-height:1.5;margin-bottom:20px">
-      Token dağıtımı başladığında hak edeceğin miktar <b>Saatlik Kazancına</b> ve <b>Tamamladığın Görevlere</b> göre hesaplanacaktır.
+<!-- Başlangıç / Tur Sonu Ekranı -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div style="font-size:48px;margin-bottom:8px" id="m-icon">🕵️‍♂️</div>
+    <h2 style="color:#38bdf8;margin-bottom:8px" id="m-title">CYBER HEIST 3D</h2>
+    <p style="font-size:13px;color:#cbd5e1;line-height:1.5" id="m-desc">
+      Parmağını ekranda kaydırarak ajanını yönet. Kırmızı lazerlere ve devriye robotlarına yakalanmadan <b>Altın Kasaları</b> hackle ve yeşil <b>Çıkış Portalına</b> ulaş!
     </p>
-    <div style="background:#1f2937;padding:14px;border-radius:16px;margin-bottom:16px;text-align:left">
-      <div style="font-size:12px;color:#9ca3af;margin-bottom:6px">Airdrop Kriterleri:</div>
-      <div style="font-size:13px;margin-bottom:4px">✅ Saatlik Kazanç: <b id="ad-pph" style="color:#fbbf24">0</b></div>
-      <div style="font-size:13px;margin-bottom:4px">✅ Toplam Bakiye: <b id="ad-bal" style="color:#34d399">0</b></div>
-      <div style="font-size:13px" id="ad-wallet-status">❌ TON Cüzdanı Bağlı Değil</div>
-    </div>
-    <button class="card-btn" id="btn-wallet" style="padding:14px;font-size:14px;background:#0ea5e9;color:#fff" onclick="connectWallet()">💎 TON Cüzdanı Bağla</button>
+    <button class="btn" id="m-btn" onclick="startLevel()">OPERASYONU BAŞLAT</button>
   </div>
-</div>
-
-<div class="nav">
-  <button class="nav-btn active" onclick="nav('tap',this)"><span>🪙</span>Kazan</button>
-  <button class="nav-btn" onclick="nav('mine',this)"><span>⛏️</span>Maden</button>
-  <button class="nav-btn" onclick="nav('earn',this)"><span>🎁</span>Görevler</button>
-  <button class="nav-btn" onclick="nav('airdrop',this)"><span>🪂</span>Airdrop</button>
 </div>
 
 <script>
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if(tg){
-  tg.expand(); tg.ready();
-  if(tg.initDataUnsafe && tg.initDataUnsafe.user){
-    document.getElementById('u-name').textContent = tg.initDataUnsafe.user.first_name;
-  }
+if(tg){ tg.expand(); tg.ready(); }
+
+var st = { bank: 0, bag: 0, level: 1 };
+try{ var s = localStorage.getItem('cyberHeist3D'); if(s) Object.assign(st, JSON.parse(s)); }catch(e){}
+function save(){ localStorage.setItem('cyberHeist3D', JSON.stringify(st)); }
+
+// --- THREE.JS 3D MOTORU KURULUMU ---
+var container = document.getElementById('game-container');
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050811);
+scene.fog = new THREE.FogExp2(0x050811, 0.032);
+
+var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+var renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+// Gerçekçi Stüdyo ve Siber Işıklandırma
+var ambientLight = new THREE.AmbientLight(0x38bdf8, 0.35);
+scene.add(ambientLight);
+
+var dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+dirLight.position.set(10, 22, 12);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 1024;
+dirLight.shadow.mapSize.height = 1024;
+scene.add(dirLight);
+
+// Zemin (Yansımalı Siber Izgara Zemin)
+var floorGeo = new THREE.PlaneGeometry(32, 32);
+var floorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.7 });
+var floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+var grid = new THREE.GridHelper(32, 32, 0x0284c7, 0x1e293b);
+grid.position.y = 0.02;
+scene.add(grid);
+
+// Dış Duvarlar
+var wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.5 });
+function createWall(x, z, w, d){
+  var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 2.5, d), wallMat);
+  mesh.position.set(x, 1.25, z);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+createWall(0, -16, 32, 1); createWall(0, 16, 32, 1);
+createWall(-16, 0, 1, 32); createWall(16, 0, 1, 32);
+
+// --- OYUNCU 3D KARAKTERİ (Siber Ajan) ---
+var playerGroup = new THREE.Group();
+var bodyMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.45, 0.5, 1.4, 16),
+  new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.6 })
+);
+bodyMesh.position.y = 0.7; bodyMesh.castShadow = true;
+playerGroup.add(bodyMesh);
+
+var headMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(0.38, 16, 16),
+  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 })
+);
+headMesh.position.y = 1.65; headMesh.castShadow = true;
+playerGroup.add(headMesh);
+
+// Neon Vizör Gözlük
+var visorMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(0.55, 0.16, 0.25),
+  new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.5 })
+);
+visorMesh.position.set(0, 1.68, 0.28);
+playerGroup.add(visorMesh);
+
+// Oyuncu Spot Işığı
+var playerLight = new THREE.PointLight(0x38bdf8, 1.5, 8);
+playerLight.position.set(0, 2.5, 0);
+playerGroup.add(playerLight);
+scene.add(playerGroup);
+
+// --- ÇIKIŞ PORTALI ---
+var exitGroup = new THREE.Group();
+var exitRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1.4, 0.12, 16, 32),
+  new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.5 })
+);
+exitRing.rotation.x = Math.PI / 2;
+exitRing.position.y = 0.1;
+exitGroup.add(exitRing);
+exitGroup.position.set(0, 0, -13);
+scene.add(exitGroup);
+
+// Dinamik Objeler (Kasalar, Lazerler, Devriye Robotları)
+var vaults = [];
+var lasers = [];
+var guards = [];
+var isPlaying = false;
+
+function buildLevel(){
+  // Eski objeleri temizle
+  vaults.forEach(function(v){ scene.remove(v.mesh); }); vaults = [];
+  lasers.forEach(function(l){ scene.remove(l.mesh); }); lasers = [];
+  guards.forEach(function(g){ scene.remove(g.mesh); }); guards = [];
+
+  playerGroup.position.set(0, 0, 13);
+  st.bag = 0;
+  updateHUD();
+
+  // 1. Kripto Kasaları Oluştur
+  var vaultPositions = [
+    { x: -8, z: 4 }, { x: 8, z: 4 },
+    { x: -9, z: -5 }, { x: 9, z: -5 },
+    { x: 0, z: 0 }
+  ];
+  vaultPositions.forEach(function(pos){
+    var g = new THREE.Group();
+    var box = new THREE.Mesh(
+      new THREE.BoxGeometry(1.3, 1.3, 1.3),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.8, roughness: 0.2 })
+    );
+    box.position.y = 0.65; box.castShadow = true;
+    g.add(box);
+    g.position.set(pos.x, 0, pos.z);
+    scene.add(g);
+    vaults.push({ mesh: g, box: box, x: pos.x, z: pos.z, prog: 0, opened: false, reward: 250 * st.level });
+  });
+
+  // 2. Hareketli Lazer Tuzakları
+  var laserConfigs = [
+    { x: -5, z: 8, len: 7, speed: 1.8, range: 4 },
+    { x: 5, z: -2, len: 8, speed: 2.2, range: 5 },
+    { x: 0, z: -8, len: 10, speed: 2.5, range: 6 }
+  ];
+  laserConfigs.forEach(function(cfg){
+    var beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.1, 0.1, cfg.len, 8),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 2.5 })
+    );
+    beam.rotation.z = Math.PI / 2;
+    beam.position.set(cfg.x, 0.8, cfg.z);
+    scene.add(beam);
+    lasers.push({ mesh: beam, baseX: cfg.x, z: cfg.z, len: cfg.len, speed: cfg.speed, range: cfg.range, phase: Math.random() * 6 });
+  });
+
+  // 3. Devriye Güvenlik Robotları
+  var guardConfigs = [
+    { x: -6, z: 0, r: 4.5, sp: 1.2 },
+    { x: 6, z: -6, r: 4.5, sp: -1.4 }
+  ];
+  guardConfigs.forEach(function(gc){
+    var gg = new THREE.Group();
+    var body = new THREE.Mesh(
+      new THREE.ConeGeometry(0.6, 1.6, 16),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.7, roughness: 0.3 })
+    );
+    body.position.y = 0.8; body.castShadow = true;
+    gg.add(body);
+
+    // Kırmızı Tarama Alanı Halkası
+    var scanRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.2, 2.2, 24),
+      new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+    );
+    scanRing.rotation.x = -Math.PI / 2; scanRing.position.y = 0.05;
+    gg.add(scanRing);
+
+    scene.add(gg);
+    guards.push({ mesh: gg, cx: gc.x, cz: gc.z, rad: gc.r, sp: gc.sp, ang: Math.random() * 6 });
+  });
 }
 
-var CARDS = [
-  {id:0,name:"Fan Tokenlar",ic:"⚽",base:100,pph:120},
-  {id:1,name:"Kripto Borsası",ic:"📈",base:350,pph:450},
-  {id:2,name:"Web3 Cüzdanı",ic:"🔐",base:1000,pph:1400},
-  {id:3,name:"NFT Pazarı",ic:"🎨",base:3000,pph:4200},
-  {id:4,name:"TON Validatörü",ic:"💎",base:10000,pph:15000},
-  {id:5,name:"Lansman Havuzu",ic:"🚀",base:35000,pph:55000}
-];
+// --- SANAL JOYSTICK KONTROLÜ ---
+var joyZone = document.getElementById('joy-zone');
+var joyBase = document.getElementById('joy-base');
+var joyStick = document.getElementById('joy-stick');
+var joyActive = false, joyOrigin = { x: 0, y: 0 }, moveVec = { x: 0, z: 0 };
 
-var TASKS = [
-  {id:0,name:"Günlük Giriş Ödülü",ic:"📅",reward:5000,done:false},
-  {id:1,name:"Telegram Kanalına Katıl",ic:"📢",reward:15000,done:false},
-  {id:2,name:"X (Twitter) Hesabını Takip Et",ic:"🐦",reward:15000,done:false}
-];
-
-var st = {
-  bal:0, tapPow:1, en:1000, maxEn:1000,
-  cards:[0,0,0,0,0,0],
-  tasks:[false,false,false],
-  wallet:null
-};
-
-function load(){
-  var raw = localStorage.getItem('airdropTap_v1');
-  if(!raw) return;
-  try{ Object.assign(st, JSON.parse(raw)); }catch(e){}
-}
-function save(){ localStorage.setItem('airdropTap_v1', JSON.stringify(st)); }
-
-function getPPH(){
-  var tot = 0;
-  CARDS.forEach(function(c, i){ tot += c.pph * st.cards[i]; });
-  return tot;
-}
-
-function fmt(n){
-  if(n>=1e9) return (n/1e9).toFixed(2)+"B";
-  if(n>=1e6) return (n/1e6).toFixed(2)+"M";
-  if(n>=1e3) return (n/1e3).toFixed(1)+"K";
-  return Math.floor(n);
-}
-
-// Dokunma İşlemi
-document.getElementById('tap-btn').addEventListener('pointerdown', function(e){
-  if(st.en < st.tapPow) return;
-  st.en -= st.tapPow;
-  st.bal += st.tapPow;
-
-  var el = document.createElement('div');
-  el.className = 'float-txt';
-  el.textContent = '+' + st.tapPow;
-  el.style.left = (e.clientX - 15) + 'px';
-  el.style.top = (e.clientY - 30) + 'px';
-  document.body.appendChild(el);
-  setTimeout(function(){ el.remove(); }, 850);
-
-  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-  ui();
+joyZone.addEventListener('pointerdown', function(e){
+  if(!isPlaying) return;
+  joyActive = true;
+  joyOrigin = { x: e.clientX, y: e.clientY };
+  joyBase.style.left = e.clientX + 'px';
+  joyBase.style.top = e.clientY + 'px';
+  joyBase.style.display = 'block';
+  joyStick.style.transform = 'translate(-50%, -50%)';
 });
 
-function buyCard(i){
-  var cost = Math.floor(CARDS[i].base * Math.pow(1.45, st.cards[i]));
-  if(st.bal >= cost){
-    st.bal -= cost;
-    st.cards[i]++;
-    st.tapPow = 1 + Math.floor(getPPH() / 500);
-    if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-    save(); ui();
+joyZone.addEventListener('pointermove', function(e){
+  if(!joyActive) return;
+  var dx = e.clientX - joyOrigin.x;
+  var dy = e.clientY - joyOrigin.y;
+  var dist = Math.hypot(dx, dy);
+  var maxDist = 40;
+  if(dist > maxDist){ dx = (dx / dist) * maxDist; dy = (dy / dist) * maxDist; }
+
+  joyStick.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
+  moveVec.x = dx / maxDist;
+  moveVec.z = dy / maxDist;
+});
+
+function stopJoy(){
+  joyActive = false;
+  joyBase.style.display = 'none';
+  moveVec = { x: 0, z: 0 };
+}
+joyZone.addEventListener('pointerup', stopJoy);
+joyZone.addEventListener('pointercancel', stopJoy);
+
+// --- OYUN DÖNGÜSÜ ---
+var clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  var dt = clock.getDelta();
+  var elapsed = clock.getElapsedTime();
+
+  if(isPlaying){
+    // 1. Oyuncu Hareketi
+    var speed = 7.5;
+    playerGroup.position.x = Math.max(-14.5, Math.min(14.5, playerGroup.position.x + moveVec.x * speed * dt));
+    playerGroup.position.z = Math.max(-14.5, Math.min(14.5, playerGroup.position.z + moveVec.z * speed * dt));
+
+    if(Math.hypot(moveVec.x, moveVec.z) > 0.1){
+      playerGroup.rotation.y = Math.atan2(moveVec.x, moveVec.z);
+    }
+
+    // 2. Kasa Hackleme Kontrolü
+    var hackingAny = false;
+    vaults.forEach(function(v){
+      if(v.opened){
+        v.box.rotation.y += 2 * dt;
+        return;
+      }
+      var d = Math.hypot(playerGroup.position.x - v.x, playerGroup.position.z - v.z);
+      if(d < 2.2){
+        hackingAny = true;
+        v.prog += dt * 0.85;
+        document.getElementById('hack-ui').style.display = 'block';
+        document.getElementById('hack-fill').style.width = Math.min(100, v.prog * 100) + '%';
+
+        if(v.prog >= 1){
+          v.opened = true;
+          v.box.material.color.setHex(0x10b981);
+          v.box.material.emissive.setHex(0x10b981);
+          st.bag += v.reward;
+          updateHUD();
+          if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        }
+      }
+    });
+    if(!hackingAny) document.getElementById('hack-ui').style.display = 'none';
+
+    // 3. Lazer Hareketi ve Çarpışma
+    lasers.forEach(function(l){
+      var curX = l.baseX + Math.sin(elapsed * l.speed + l.phase) * l.range;
+      l.mesh.position.x = curX;
+      if(Math.abs(playerGroup.position.z - l.z) < 0.55 && Math.abs(playerGroup.position.x - curX) < (l.len / 2)){
+        gameOver("🚨 LAZERE YAKALANDIN!", "Güvenlik sistemi devreye girdi ve çantandaki ganimete el konuldu.");
+      }
+    });
+
+    // 4. Devriye Robotları ve Tarama Alanı
+    guards.forEach(function(g){
+      g.ang += g.sp * dt;
+      var gx = g.cx + Math.cos(g.ang) * g.rad;
+      var gz = g.cz + Math.sin(g.ang) * g.rad;
+      g.mesh.position.set(gx, 0, gz);
+      if(Math.hypot(playerGroup.position.x - gx, playerGroup.position.z - gz) < 2.1){
+        gameOver("🤖 DEVRIYE ROBOTUNA YAKALANDIN!", "Kırmızı tarama alanına girdin ve operasyon başarısız oldu.");
+      }
+    });
+
+    // 5. Çıkış Portalına Ulaşma Kontrolü
+    exitRing.rotation.z += 2 * dt;
+    if(Math.hypot(playerGroup.position.x - 0, playerGroup.position.z - (-13)) < 1.8 && st.bag > 0){
+      levelComplete();
+    }
   }
+
+  // Dinamik 3D Kamera Takibi
+  camera.position.x += (playerGroup.position.x * 0.65 - camera.position.x) * 5 * dt;
+  camera.position.y = 14;
+  camera.position.z += (playerGroup.position.z + 11 - camera.position.z) * 5 * dt;
+  camera.lookAt(playerGroup.position.x * 0.7, 0.5, playerGroup.position.z - 2);
+
+  renderer.render(scene, camera);
 }
 
-function claimTask(i){
-  if(st.tasks[i]) return;
-  st.tasks[i] = true;
-  st.bal += TASKS[i].reward;
+function startLevel(){
+  document.getElementById('modal').classList.add('hidden');
+  buildLevel();
+  isPlaying = true;
+}
+
+function gameOver(title, desc){
+  isPlaying = false;
+  stopJoy();
+  document.getElementById('hack-ui').style.display = 'none';
+  if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+  document.getElementById('m-icon').textContent = "🚨";
+  document.getElementById('m-title').textContent = title;
+  document.getElementById('m-title').style.color = "#ef4444";
+  document.getElementById('m-desc').textContent = desc;
+  document.getElementById('m-btn').textContent = "TEKRAR DENE";
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function levelComplete(){
+  isPlaying = false;
+  stopJoy();
+  document.getElementById('hack-ui').style.display = 'none';
+  var earned = st.bag;
+  st.bank += earned;
+  st.bag = 0;
+  st.level++;
+  save(); updateHUD();
   if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-  save(); ui();
+
+  document.getElementById('m-icon').textContent = "🏆";
+  document.getElementById('m-title').textContent = "OPERASYON BAŞARILI!";
+  document.getElementById('m-title').style.color = "#10b981";
+  document.getElementById('m-desc').innerHTML = "Kaçış başarılı! Airdrop cüzdanına <b>+" + earned.toLocaleString() + " TOKEN</b> aktarıldı. Sıradaki Kat: <b>Seviye " + st.level + "</b>";
+  document.getElementById('m-btn').textContent = "SONRAKİ KATA GEÇ";
+  document.getElementById('modal').classList.remove('hidden');
 }
 
-function inviteFriend(){
-  var shareUrl = "https://t.me!";
-  if(tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-  else window.open(shareUrl, '_blank');
-  st.bal += 25000; save(); ui();
+function updateHUD(){
+  document.getElementById('u-bank').textContent = st.bank.toLocaleString();
+  document.getElementById('u-bag').textContent = st.bag.toLocaleString();
 }
 
-function connectWallet(){
-  // Simüle edilmiş TON Cüzdan Bağlantısı (Gerçek projede TON Connect SDK bağlanır)
-  st.wallet = "UQBx7...9kL2 (TON)";
-  if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-  save(); ui();
-}
+window.addEventListener('resize', function(){
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
 
-function nav(scr, btn){
-  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
-  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
-  btn.classList.add('active');
-  document.getElementById('s-' + scr).classList.add('active');
-  ui();
-}
-
-function ui(){
-  var pph = getPPH();
-  document.getElementById('u-bal').textContent = fmt(st.bal);
-  document.getElementById('u-pph').textContent = fmt(pph);
-  document.getElementById('u-en').textContent = Math.floor(st.en);
-  document.getElementById('en-fill').style.width = ((st.en / st.maxEn) * 100) + '%';
-
-  var lg = st.bal >= 1e6 ? "Elmas Lig" : st.bal >= 100000 ? "Altın Lig" : st.bal >= 10000 ? "Gümüş Lig" : "Bronz Lig";
-  document.getElementById('u-league').textContent = lg + " • Dokunuş: +" + st.tapPow;
-
-  // Maden Kartları
-  var mg = document.getElementById('mine-grid'); mg.innerHTML = '';
-  CARDS.forEach(function(c, i){
-    var lv = st.cards[i], cost = Math.floor(c.base * Math.pow(1.45, lv));
-    mg.innerHTML += '<div class="card"><div class="card-top"><span class="card-ic">'+c.ic+'</span><div><div class="card-title">'+c.name+'</div><div class="card-sub">Lv.'+lv+' • +'+fmt(c.pph)+'/sa</div></div></div><button class="card-btn" '+(st.bal<cost?'disabled':'')+' onclick="buyCard('+i+')">🪙 '+fmt(cost)+'</button></div>';
-  });
-
-  // Görevler
-  var tl = document.getElementById('task-list'); tl.innerHTML = '';
-  TASKS.forEach(function(t, i){
-    var done = st.tasks[i];
-    tl.innerHTML += '<div class="task-row"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">'+t.ic+'</span><div><div style="font-weight:800;font-size:13px">'+t.name+'</div><div style="font-size:11px;color:#fbbf24">+'+fmt(t.reward)+' Coin</div></div></div><button class="card-btn" style="width:auto;padding:8px 14px" '+(done?'disabled':'')+' onclick="claimTask('+i+')">'+(done?'Alındı ✅':'Al')+'</button></div>';
-  });
-
-  // Airdrop Ekranı
-  document.getElementById('ad-pph').textContent = fmt(pph) + " / sa";
-  document.getElementById('ad-bal').textContent = fmt(st.bal) + " Coin";
-  if(st.wallet){
-    document.getElementById('ad-wallet-status').textContent = "✅ Bağlı Cüzdan: " + st.wallet;
-    document.getElementById('btn-wallet').textContent = "Cüzdan Bağlandı ✅";
-    document.getElementById('btn-wallet').style.background = "#10b981";
-  }
-}
-
-// Enerji Yenileme & Pasif Saatlik Kazanç Döngüsü
-setInterval(function(){
-  if(st.en < st.maxEn) st.en = Math.min(st.maxEn, st.en + 3);
-  var pph = getPPH();
-  if(pph > 0) st.bal += (pph / 3600);
-  document.getElementById('u-bal').textContent = fmt(st.bal);
-  document.getElementById('u-en').textContent = Math.floor(st.en);
-  document.getElementById('en-fill').style.width = ((st.en / st.maxEn) * 100) + '%';
-}, 1000);
-
-setInterval(save, 5000);
-load(); ui();
+updateHUD();
+animate();
 </script>
 </body>
 </html>
