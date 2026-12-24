@@ -9,7 +9,7 @@
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-/* --- 1. AUTHORIZATION (GİRİŞ) EKRANI --- */
+/* --- 1. AUTHORIZATION GİRİŞ EKRANI --- */
 #auth-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:#f3f4f6;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;z-index:100}
 .auth-card{background:#ffffff;width:100%;max-width:360px;border-radius:22px;padding:32px 24px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.06);border:1px solid #e5e7eb}
 .auth-sub{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:1.2px;margin-top:14px}
@@ -34,10 +34,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .logo-ch{color:#1f2937}
 .logo-core{position:absolute;top:-5px;right:-26px;font-size:10px;font-weight:800;color:#1f2937}
 
-.flag-btn{background:#e11d48;width:38px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer}
-.flag-moon{width:11px;height:11px;border-radius:50%;background:#fff;position:relative;margin-right:2px}
-.flag-moon::after{content:'';position:absolute;top:1.5px;left:3px;width:8.5px;height:8.5px;border-radius:50%;background:#e11d48}
-.flag-star{color:#fff;font-size:8px;margin-left:-2px}
+.flag-btn{background:#e11d48;width:38px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer;font-size:16px}
 
 .container{flex:1;overflow-y:auto;padding:8px 14px 24px;display:flex;flex-direction:column;gap:14px}
 
@@ -79,6 +76,11 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .seg-btn.active{background:linear-gradient(90deg,#84a955 0%,#2d6a4f 50%,#1d4ed8 100%);color:#ffffff}
 .seg-badge{position:absolute;top:-12px;left:-6px;font-size:22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 
+/* Dinamik Sekme İçeriği (Kariyer / Kar Artırma) */
+.dynamic-box{background:#ffffff;border-radius:18px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.rank-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}
+.rank-row:last-child{border-bottom:none}
+
 .ref-card{background:#ffffff;border-radius:18px;padding:18px 0 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .ref-head{padding:0 18px 14px}
 .ref-head h3{font-size:16px;font-weight:800;color:#1f2937;margin-bottom:8px}
@@ -89,7 +91,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .ref-link-link{color:#2e6f40;font-weight:700;text-decoration:underline;text-decoration-style:dotted;cursor:pointer}
 .link-box{background:#ebebed;border-radius:10px;padding:10px 14px;margin-bottom:14px}
 .link-lbl{font-size:11px;color:#6b7280;margin-bottom:3px}
-.link-url{font-size:14px;font-weight:600;color:#1f2937;word-break:break-all}
+.link-url{font-size:13px;font-weight:600;color:#1f2937;word-break:break-all}
 .copy-full-btn{width:100%;background:#8b5cf6;color:#ffffff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
 
 .stat-card{background:#ffffff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
@@ -107,10 +109,16 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .icon-btn.blue{background:#2563eb}
 .green-badge{position:absolute;top:-3px;right:-3px;width:11px;height:11px;background:#22c55e;border-radius:50%;border:2px solid #f3f4f6}
 
-.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.6);display:flex;justify-content:center;align-items:center;z-index:50}
+/* Yan Açılır Menü (Drawer) */
+.drawer-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.5);z-index:80}
+.drawer{width:260px;height:100%;background:#ffffff;padding:24px 18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+.drawer-item{padding:13px 12px;border-radius:10px;font-size:14px;font-weight:700;color:#374151;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:4px}
+.drawer-item:hover,.drawer-item.active{background:#f3f4f6;color:#2e6f40}
+
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.6);display:flex;justify-content:center;align-items:center;z-index:90}
 .modal-box{background:#fff;width:86%;max-width:340px;border-radius:18px;padding:20px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.2)}
 .hidden{display:none!important}
-.toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:8px 16px;border-radius:50px;font-size:12px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:8px 16px;border-radius:50px;font-size:12px;font-weight:700;z-index:95;opacity:0;transition:opacity .2s;pointer-events:none}
 </style>
 </head>
 <body>
@@ -129,8 +137,8 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
     </div>
     <div class="auth-sub">TachCore - Authorization</div>
     <h2 class="auth-title">Dashboard</h2>
-    <p class="auth-desc">Kişisel hesabınıza giriş yapmak ve kontrol panelini açmak için <b>Next</b> butonuna tıklayın.</p>
-    <div class="auth-user-pill" id="auth-user-label">Telegram Hesabı Doğrulandı ✓</div>
+    <p class="auth-desc" id="t-auth-desc">To log in to your personal account, click the <b>Next</b> button to continue the process.</p>
+    <div class="auth-user-pill" id="auth-user-label">Account Ready ✓</div>
     <button class="next-btn" onclick="enterDashboard()">Next ➔</button>
   </div>
 </div>
@@ -139,7 +147,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 <div id="dash-screen">
   <div class="header-wrap">
     <div class="header">
-      <button class="menu-btn" onclick="openModal('menu')"><span class="menu-lines">≡</span> Menu</button>
+      <button class="menu-btn" onclick="toggleDrawer(true)"><span class="menu-lines">≡</span> Menu</button>
       <div style="padding-right:22px">
         <div class="logo-box">
           <svg class="logo-crown" viewBox="0 0 24 12" fill="none">
@@ -149,9 +157,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
           <span class="logo-core">core</span>
         </div>
       </div>
-      <div class="flag-btn" onclick="openModal('lang')">
-        <div class="flag-moon"></div><span class="flag-star">★</span>
-      </div>
+      <div class="flag-btn" id="flag-display" onclick="cycleLang()">🇹🇷</div>
     </div>
   </div>
 
@@ -160,7 +166,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
       <div class="status-dot active"></div>
       <div class="card-grid">
         <div class="col-left">
-          <div class="lbl">Cüzdanınız</div>
+          <div class="lbl" id="t-wallet">Cüzdanınız</div>
           <div class="money-row">
             <span class="m-sym">$</span>
             <span class="m-int" id="u-int">0.</span>
@@ -168,17 +174,17 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
           </div>
         </div>
         <div class="col-right">
-          <div class="lbl">Günlük</div>
+          <div class="lbl" id="t-daily1">Günlük</div>
           <div class="val-rate">+<span id="u-rate">5.10</span>%</div>
         </div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-purple" onclick="openModal('deposit')">Eklemek</button>
-        <button class="btn btn-gray" onclick="openModal('withdraw')">Transferi</button>
+        <button class="btn btn-purple" id="t-add" onclick="openModal('deposit')">Eklemek</button>
+        <button class="btn btn-gray" id="t-trans" onclick="openModal('withdraw')">Transferi</button>
       </div>
       <div class="promo-wrap">
         <div class="bolt-icon">⚡</div>
-        <div class="promo-banner">
+        <div class="promo-banner" id="t-promo">
           Botu maksimuma hızlandırın, <b>1 kişiyi davet edin</b> veya cüzdanınızı doldurun, bundan sonra bot daha da fazla gelir getirmeye başlayacaktır.
         </div>
       </div>
@@ -188,7 +194,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
       <div class="status-dot gray"></div>
       <div class="card-grid">
         <div class="col-left">
-          <div class="lbl">Bonuslarınız</div>
+          <div class="lbl" id="t-bonus">Bonuslarınız</div>
           <div class="money-row">
             <span class="m-sym">$</span>
             <span class="m-int" id="b-int">33.</span>
@@ -196,11 +202,11 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
           </div>
         </div>
         <div class="col-right">
-          <div class="lbl">Günlük</div>
+          <div class="lbl" id="t-daily2">Günlük</div>
           <div class="val-rate">+0.01%</div>
         </div>
       </div>
-      <div class="info-banner">
+      <div class="info-banner" id="t-binfo">
         Bonus hesabınızdan elde ettiğiniz kazançlar her saniye cüzdanınıza aktarılır ve çekime hazır hale gelir.
       </div>
     </div>
@@ -229,6 +235,9 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
       </button>
     </div>
 
+    <!-- Dinamik Kariyer / Kazanç Artırma Paneli -->
+    <div class="dynamic-box" id="seg-panel"></div>
+
     <div class="ref-card">
       <div class="ref-head">
         <h3>Ortaklık programı</h3>
@@ -241,7 +250,7 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
         </p>
         <div class="link-box">
           <div class="link-lbl">Bağlantınız</div>
-          <div class="link-url" id="ref-url-text">https://t.me</div>
+          <div class="link-url" id="ref-url-text"></div>
         </div>
         <button class="copy-full-btn" onclick="copyRef()">Kopyala</button>
       </div>
@@ -302,6 +311,21 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
   </div>
 </div>
 
+<!-- Sol Açılır Menü -->
+<div class="drawer-overlay hidden" id="drawer-wrap" onclick="if(event.target===this)toggleDrawer(false)">
+  <div class="drawer">
+    <div>
+      <div style="font-size:18px;font-weight:900;color:#1f2937;margin-bottom:20px;padding-left:10px">TechCore Menu</div>
+      <div class="drawer-item active" onclick="toggleDrawer(false)">📊 Dashboard</div>
+      <div class="drawer-item" onclick="toggleDrawer(false);openModal('deposit')">💳 Eklemek (Yatırım)</div>
+      <div class="drawer-item" onclick="toggleDrawer(false);openModal('withdraw')">💸 Transferi (Çekim)</div>
+      <div class="drawer-item" onclick="toggleDrawer(false);copyRef()">🔗 Ortaklık Bağlantısı</div>
+      <div class="drawer-item" onclick="toggleDrawer(false);openModal('live')">📡 Canlı İstatistikler</div>
+    </div>
+    <button class="btn btn-gray" style="width:100%" onclick="logoutAuth()">Çıkış Yap</button>
+  </div>
+</div>
+
 <div class="toast" id="toast">Bağlantı kopyalandı!</div>
 
 <div class="modal hidden" id="modal" onclick="if(event.target===this)closeModal()">
@@ -320,19 +344,26 @@ if(tg){
   tg.ready();
   if(tg.initDataUnsafe && tg.initDataUnsafe.user){
     userId = tg.initDataUnsafe.user.id;
-    document.getElementById('auth-user-label').textContent = "Hoş geldin, " + tg.initDataUnsafe.user.first_name + " (ID: " + userId + ")";
+    document.getElementById('auth-user-label').textContent = tg.initDataUnsafe.user.first_name + " (ID: " + userId + ") ✓";
   }
 }
 
 // BotFather'da açtığın botun kullanıcı adını buraya yaz:
 var BOT_USERNAME = "techcore_bot";
-var refLink = "https://t.me" + BOT_USERNAME + "?start=ref_" + userId;
+var refLink = ["https://t.me", BOT_USERNAME + "?start=ref_" + userId].join("/");
 document.getElementById('ref-url-text').textContent = refLink;
 
 function enterDashboard(){
   document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('dash-screen').style.display = 'flex';
-  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+}
+function logoutAuth(){
+  toggleDrawer(false);
+  document.getElementById('dash-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+function toggleDrawer(show){
+  document.getElementById('drawer-wrap').classList.toggle('hidden', !show);
 }
 
 var st = {
@@ -346,11 +377,11 @@ var st = {
 };
 
 try{
-  var saved = localStorage.getItem('techCoreAuth_v1');
+  var saved = localStorage.getItem('techCoreComplete_v1');
   if(saved) Object.assign(st, JSON.parse(saved));
 }catch(e){}
 
-function save(){ localStorage.setItem('techCoreAuth_v1', JSON.stringify(st)); }
+function save(){ localStorage.setItem('techCoreComplete_v1', JSON.stringify(st)); }
 function fmtSpace(n){ return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 
 function renderMoney(){
@@ -387,7 +418,39 @@ function switchSeg(which){
   document.getElementById('seg-profit').classList.remove('active');
   document.getElementById('seg-career').classList.remove('active');
   document.getElementById('seg-' + which).classList.add('active');
-  if(which === 'profit') openModal('profit');
+  var box = document.getElementById('seg-panel');
+
+  if(which === 'career'){
+    box.innerHTML =
+      '<div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#1f2937">🏆 Kariyer Basamakları (Ortak: ' + st.refs + ')</div>' +
+      '<div class="rank-row"><span>1. Seviye (5 Ortak)</span><b style="color:#2e6f40">+$50 Bonus</b></div>' +
+      '<div class="rank-row"><span>2. Seviye (20 Ortak)</span><b style="color:#2e6f40">+$1,000 Ödül</b></div>' +
+      '<div class="rank-row"><span>3. Seviye (50 Ortak)</span><b style="color:#2e6f40">+$3,500 Ödül</b></div>';
+  } else {
+    box.innerHTML =
+      '<div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#1f2937">⚡ Günlük Kazanç Hızı Seviyeleri</div>' +
+      '<div class="rank-row"><span>Standart Hesap</span><b>+5.10% / Gün</b></div>' +
+      '<div class="rank-row"><span>1+ Ortak Daveti</span><b style="color:#2e6f40">+6.50% / Gün</b></div>' +
+      '<div class="rank-row"><span>VIP Cüzdan Yenileme</span><b style="color:#8b5cf6">+8.00% / Gün</b></div>';
+  }
+}
+
+var langs = [
+  { flag: '🇹🇷', wallet: 'Cüzdanınız', daily: 'Günlük', add: 'Eklemek', trans: 'Transferi', bonus: 'Bonuslarınız' },
+  { flag: '🇬🇧', wallet: 'Your Wallet', daily: 'Daily', add: 'Deposit', trans: 'Transfer', bonus: 'Your Bonuses' },
+  { flag: '🇷🇺', wallet: 'Ваш кошелек', daily: 'Ежедневно', add: 'Пополнить', trans: 'Перевод', bonus: 'Ваши бонусы' }
+];
+var langIdx = 0;
+function cycleLang(){
+  langIdx = (langIdx + 1) % langs.length;
+  var l = langs[langIdx];
+  document.getElementById('flag-display').textContent = l.flag;
+  document.getElementById('t-wallet').textContent = l.wallet;
+  document.getElementById('t-daily1').textContent = l.daily;
+  document.getElementById('t-daily2').textContent = l.daily;
+  document.getElementById('t-add').textContent = l.add;
+  document.getElementById('t-trans').textContent = l.trans;
+  document.getElementById('t-bonus').textContent = l.bonus;
 }
 
 function showToast(msg){
@@ -400,7 +463,6 @@ function showToast(msg){
 function copyRef(){
   if(navigator.clipboard) navigator.clipboard.writeText(refLink);
   showToast("✅ Ortaklık bağlantısı kopyalandı!");
-  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 }
 
 function shareRef(){
@@ -412,6 +474,7 @@ function shareRef(){
   st.refs++;
   save();
   renderMoney();
+  switchSeg('career');
   showToast("🎉 +$12.00 Bonus Hesabına Eklendi!");
 }
 
@@ -424,21 +487,12 @@ function openModal(type){
   } else if(type === 'withdraw'){
     title.textContent = "Transfer İşlemi";
     desc.innerHTML = "Çekilebilir Cüzdan Bakiyeniz:<br><b style='color:#2e6f40;font-size:18px'>$" + st.mainBal.toFixed(8) + "</b><br><br>Minimum transfer tutarı: <b>$1.00</b>";
-  } else if(type === 'profit'){
-    title.textContent = "Karları Artırın";
-    desc.innerHTML = "20 ortak davet ederek <b>+$1000$</b> kariyer ödülünü açabilir ve günlük kazanç oranınızı yükseltebilirsiniz.<br><br>Mevcut Ortaklarınız: <b>" + st.refs + " / 20</b>";
   } else if(type === 'howto'){
     title.textContent = "Nasıl Davet Edilir?";
-    desc.innerHTML = "1. <b>Kopyala</b> butonuna basarak size özel bağlantıyı alın.<br>2. Telegram gruplarında veya arkadaşlarınızla paylaşın.<br>3. Kayıt olan her arkadaşınız için hesabınıza anında <b>+$12.00</b> bonus eklenir.";
-  } else if(type === 'live'){
+    desc.innerHTML = "1. <b>Kopyala</b> butonuna basarak size özel bağlantıyı alın.<br>2. Arkadaşlarınızla paylaşın.<br>3. Kayıt olan her arkadaşınız için hesabınıza anında <b>+$12.00</b> bonus eklenir.";
+  } else {
     title.textContent = "Canlı Sistem İstatistikleri";
     desc.innerHTML = "Aktif Kullanıcı: <b>" + fmtSpace(st.usrTotal) + "</b><br>Toplam Yenileme: <b>" + fmtSpace(st.depTotal) + " $</b>";
-  } else if(type === 'lang'){
-    title.textContent = "Dil Seçimi";
-    desc.innerHTML = "Aktif Dil: <b>Türkçe 🇹🇷</b>";
-  } else {
-    title.textContent = "TechCore Menü";
-    desc.innerHTML = "Ortaklık Bağlantınız:<br><small style='word-break:break-all;color:#2563eb'>" + refLink + "</small>";
   }
   document.getElementById('modal').classList.remove('hidden');
 }
@@ -447,6 +501,7 @@ function closeModal(){
   document.getElementById('modal').classList.add('hidden');
 }
 
+switchSeg('career');
 renderMoney();
 </script>
 </body>
