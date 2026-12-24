@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Neon Uzay Kaçışı</title>
-    <!-- Telegram Web App SDK -->
+    <!-- Doğru Telegram Web App SDK Bağlantısı -->
     <script src="https://telegram.org"></script>
     <style>
         * {
@@ -19,12 +19,12 @@
             color: #ffffff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
-            touch-action: none;
         }
         canvas {
             display: block;
             width: 100vw;
             height: 100vh;
+            touch-action: none; /* Sadece oyun alanında kaydırmayı kilitle */
         }
         #ui-layer {
             position: absolute;
@@ -37,6 +37,7 @@
             flex-direction: column;
             justify-content: space-between;
             padding: 20px;
+            z-index: 5;
         }
         .header {
             display: flex;
@@ -60,7 +61,7 @@
             left: 50%;
             transform: translate(-50%, -50%);
             text-align: center;
-            background: rgba(31, 40, 51, 0.9);
+            background: rgba(31, 40, 51, 0.95);
             padding: 30px;
             border-radius: 20px;
             border: 2px solid #45a29e;
@@ -68,6 +69,7 @@
             pointer-events: auto;
             width: 85%;
             max-width: 350px;
+            z-index: 10;
         }
         h1 {
             color: #66fcf1;
@@ -91,7 +93,7 @@
             cursor: pointer;
             width: 100%;
             box-shadow: 0 4px 15px rgba(102, 252, 241, 0.4);
-            transition: transform 0.1s;
+            touch-action: manipulation;
         }
         button:active {
             transform: scale(0.95);
@@ -115,26 +117,27 @@
     <div id="start-screen">
         <h1>NEON KAÇIŞ</h1>
         <p>Parmağını sağa ve sola kaydırarak kırmızı meteorlardan kaç, sarı enerjileri topla!</p>
-        <button id="start-btn">OYUNA BAŞLA</button>
+        <button id="start-btn" type="button">OYUNA BAŞLA</button>
     </div>
 
     <div id="game-over-screen" class="hidden">
         <h1>OYUN BİTTİ</h1>
         <p id="final-score">Skorun: 0</p>
         <p id="high-score">En Yüksek: 0</p>
-        <button id="restart-btn">TEKRAR OYNA</button>
+        <button id="restart-btn" type="button">TEKRAR OYNA</button>
     </div>
 
     <script>
-        // Telegram Web App Başlatma
-        const tg = window.Telegram.WebApp;
-        tg.expand(); // Tam ekran yap
-        tg.ready();
-
-        // Kullanıcı adını Telegram'dan çek
-        const playerNameEl = document.getElementById('player-name');
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            playerNameEl.textContent = "Pilot: " + tg.initDataUnsafe.user.first_name;
+        // Telegram Web App Güvenli Başlatma (Tarayıcıda da hata vermeden çalışır)
+        let tg = null;
+        if (window.Telegram && window.Telegram.WebApp) {
+            tg = window.Telegram.WebApp;
+            tg.expand();
+            tg.ready();
+            const playerNameEl = document.getElementById('player-name');
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                playerNameEl.textContent = "Pilot: " + tg.initDataUnsafe.user.first_name;
+            }
         }
 
         const canvas = document.getElementById('gameCanvas');
@@ -146,44 +149,49 @@
         const highScoreEl = document.getElementById('high-score');
 
         let width, height;
+        const player = {
+            x: window.innerWidth / 2,
+            y: window.innerHeight - 120,
+            radius: 18,
+            color: '#66fcf1',
+            targetX: window.innerWidth / 2
+        };
+
         function resize() {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
+            player.y = height - 120;
         }
         window.addEventListener('resize', resize);
         resize();
 
-        // Oyun Değişkenleri
         let isPlaying = false;
         let score = 0;
         let highScore = localStorage.getItem('neonHighScore') || 0;
         let gameSpeed = 5;
         let animationId;
 
-        // Oyuncu Gemisi
-        const player = {
-            x: width / 2,
-            y: height - 100,
-            radius: 18,
-            color: '#66fcf1',
-            targetX: width / 2
-        };
-
         let obstacles = [];
         let coins = [];
         let particles = [];
 
-        // Dokunmatik ve Fare Kontrolleri
         function updateTarget(clientX) {
             if (!isPlaying) return;
             player.targetX = Math.max(player.radius, Math.min(width - player.radius, clientX));
         }
 
-        window.addEventListener('touchmove', (e) => updateTarget(e.touches[0].clientX));
-        window.addEventListener('touchstart', (e) => updateTarget(e.touches[0].clientX));
-        window.addEventListener('mousemove', (e) => updateTarget(e.clientX));
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            updateTarget(e.touches[0].clientX);
+        }, { passive: false });
 
-        // Parçacık Efekti
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            updateTarget(e.touches[0].clientX);
+        }, { passive: false });
+
+        canvas.addEventListener('mousemove', (e) => updateTarget(e.clientX));
+
         function createParticles(x, y, color) {
             for (let i = 0; i < 15; i++) {
                 particles.push({
@@ -199,7 +207,6 @@
         }
 
         function spawnObjects() {
-            // Engel Oluştur
             if (Math.random() < 0.04 + (score * 0.0005)) {
                 const size = Math.random() * 25 + 20;
                 obstacles.push({
@@ -210,7 +217,6 @@
                     speed: gameSpeed + Math.random() * 2
                 });
             }
-            // Altın Oluştur
             if (Math.random() < 0.03) {
                 coins.push({
                     x: Math.random() * (width - 30) + 15,
@@ -222,20 +228,15 @@
         }
 
         function update() {
-            // Oyuncu yumuşak hareket
             player.x += (player.targetX - player.x) * 0.2;
-
-            // Hız artışı
             gameSpeed = 5 + Math.floor(score / 100);
 
             spawnObjects();
 
-            // Engelleri Güncelle
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 let obs = obstacles[i];
                 obs.y += obs.speed;
 
-                // Çarpışma Kontrolü
                 let distX = Math.abs(player.x - obs.x - obs.width / 2);
                 let distY = Math.abs(player.y - obs.y - obs.height / 2);
 
@@ -251,7 +252,6 @@
                 }
             }
 
-            // Altınları Güncelle
             for (let i = coins.length - 1; i >= 0; i--) {
                 let coin = coins[i];
                 coin.y += coin.speed;
@@ -264,8 +264,7 @@
                     score += 25;
                     scoreBoard.textContent = "Skor: " + score;
                     createParticles(coin.x, coin.y, '#ffd700');
-                    // Telegram Titreşim Efekti
-                    if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+                    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
                     coins.splice(i, 1);
                     continue;
                 }
@@ -275,7 +274,6 @@
                 }
             }
 
-            // Parçacıkları Güncelle
             for (let i = particles.length - 1; i >= 0; i--) {
                 let p = particles[i];
                 p.x += p.vx;
@@ -286,11 +284,10 @@
         }
 
         function draw() {
-            // Arka plan izi efekti
-            ctx.fillStyle = 'rgba(11, 12, 16, 0.3)';
+            ctx.fillStyle = 'rgba(11, 12, 16, 0.35)';
             ctx.fillRect(0, 0, width, height);
 
-            // Oyuncuyu Çiz (Parlayan Üçgen Gemi)
+            // Oyuncu Gemisi
             ctx.save();
             ctx.translate(player.x, player.y);
             ctx.beginPath();
@@ -304,7 +301,7 @@
             ctx.fill();
             ctx.restore();
 
-            // Engelleri Çiz
+            // Meteorlar
             obstacles.forEach(obs => {
                 ctx.fillStyle = '#ff2a6d';
                 ctx.shadowBlur = 15;
@@ -312,7 +309,7 @@
                 ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
             });
 
-            // Altınları Çiz
+            // Enerjiler
             coins.forEach(coin => {
                 ctx.beginPath();
                 ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
@@ -323,7 +320,7 @@
                 ctx.closePath();
             });
 
-            // Parçacıkları Çiz
+            // Parçacıklar
             particles.forEach(p => {
                 ctx.save();
                 ctx.globalAlpha = p.alpha;
@@ -365,8 +362,7 @@
             createParticles(player.x, player.y, '#ff2a6d');
             draw();
 
-            // Telegram Hata Titreşimi
-            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
 
             if (score > highScore) {
                 highScore = score;
