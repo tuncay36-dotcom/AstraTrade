@@ -3,19 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Tech Core</title>
+<title>TachCore - Authorization & Dashboard</title>
 <script src="https://telegram.org"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-/* Sabit Üst Header */
+/* --- 1. AUTHORIZATION (GİRİŞ) EKRANI --- */
+#auth-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:#f3f4f6;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;z-index:100}
+.auth-card{background:#ffffff;width:100%;max-width:360px;border-radius:22px;padding:32px 24px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.06);border:1px solid #e5e7eb}
+.auth-sub{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:1.2px;margin-top:14px}
+.auth-title{font-size:22px;font-weight:800;color:#111827;margin:6px 0 12px}
+.auth-desc{font-size:14px;color:#4b5563;line-height:1.5;margin-bottom:24px}
+.auth-user-pill{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:12px;padding:10px;font-size:13px;font-weight:700;color:#2e6f40;margin-bottom:20px}
+.next-btn{width:100%;background:#8b5cf6;color:#ffffff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(139,92,246,.35);transition:transform .1s}
+.next-btn:active{transform:scale(.97)}
+
+/* --- 2. DASHBOARD EKRANI --- */
+#dash-screen{display:none;flex-direction:column;height:100vh;width:100%}
+
 .header-wrap{padding:10px 14px 6px;background:#f3f4f6;z-index:20}
 .header{background:#ebebed;padding:10px 14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.04)}
 .menu-btn{background:transparent;border:none;font-size:15px;font-weight:600;color:#6b7280;display:flex;align-items:center;gap:8px;cursor:pointer}
 .menu-lines{font-size:18px;color:#6b7280;line-height:1}
 
-/* Taçlı Tech Core Logosu */
+/* Taçlı TechCore Logosu */
 .logo-box{position:relative;display:inline-flex;align-items:baseline;font-size:27px;font-weight:900;letter-spacing:-0.8px;line-height:1}
 .logo-crown{position:absolute;top:-9px;left:1px;width:24px;height:10px}
 .logo-te{color:#ea6666}
@@ -27,7 +39,6 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .flag-moon::after{content:'';position:absolute;top:1.5px;left:3px;width:8.5px;height:8.5px;border-radius:50%;background:#e11d48}
 .flag-star{color:#fff;font-size:8px;margin-left:-2px}
 
-/* Kaydırılabilir Ana İçerik */
 .container{flex:1;overflow-y:auto;padding:8px 14px 24px;display:flex;flex-direction:column;gap:14px}
 
 .card{background:#ffffff;border-radius:18px;padding:18px 16px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03);position:relative}
@@ -57,21 +68,17 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .promo-banner{background:linear-gradient(125deg,#fef9c3 0%,#eab308 55%,#ca8a04 100%);border-radius:12px;padding:12px 14px 12px 22px;font-size:12px;font-weight:500;color:#1f2937;line-height:1.38}
 .info-banner{background:#d4d4d8;border-radius:12px;padding:13px 14px;font-size:12px;font-weight:500;color:#27272a;line-height:1.4}
 
-/* İkili Bonus Kartları */
 .dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mini-card{background:#ffffff;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.03);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px}
 .mini-ic{font-size:28px}
 .mini-txt{font-size:13px;font-weight:500;color:#374151;line-height:1.35}
-.mini-txt b{font-weight:800;color:#111827}
 .mini-val{font-size:20px;font-weight:900;color:#2e6f40;margin-top:4px}
 
-/* Karları Artırın / Kariyer Basamakları Butonları */
 .seg-row{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:2px}
 .seg-btn{border:none;border-radius:12px;padding:13px 10px;font-size:13px;font-weight:700;cursor:pointer;position:relative;background:#ffffff;color:#1f2937;box-shadow:0 2px 6px rgba(0,0,0,.04)}
 .seg-btn.active{background:linear-gradient(90deg,#84a955 0%,#2d6a4f 50%,#1d4ed8 100%);color:#ffffff}
 .seg-badge{position:absolute;top:-12px;left:-6px;font-size:22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 
-/* Ortaklık Programı Kartı */
 .ref-card{background:#ffffff;border-radius:18px;padding:18px 0 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .ref-head{padding:0 18px 14px}
 .ref-head h3{font-size:16px;font-weight:800;color:#1f2937;margin-bottom:8px}
@@ -85,25 +92,21 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 .link-url{font-size:14px;font-weight:600;color:#1f2937;word-break:break-all}
 .copy-full-btn{width:100%;background:#8b5cf6;color:#ffffff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
 
-/* Canlı İstatistik Kutuları */
 .stat-card{background:#ffffff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .stat-title{font-size:13px;font-weight:700;color:#374151;margin-bottom:8px}
 .stat-bottom{display:flex;justify-content:space-between;align-items:center}
 .stat-num{font-size:18px;font-weight:800;color:#1f2937;font-variant-numeric:tabular-nums}
 .stat-inc{font-size:13px;font-weight:800;color:#2e6f40;display:flex;align-items:center;gap:4px}
 
-/* Alt Bilgi (Footer) */
 .footer{display:flex;align-items:center;gap:14px;padding:8px 6px 14px}
 .footer-txt{font-size:11px;color:#6b7280;line-height:1.4}
 
-/* Alt Sabit Davet Barı */
 .bottom-bar{background:#f3f4f6;padding:8px 14px 12px;display:grid;grid-template-columns:1fr 48px 48px;gap:8px;border-top:1px solid #e5e7eb;z-index:20}
 .invite-btn{background:#2e6f40;color:#fff;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .icon-btn{background:#2e6f40;color:#fff;border:none;border-radius:12px;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
 .icon-btn.blue{background:#2563eb}
 .green-badge{position:absolute;top:-3px;right:-3px;width:11px;height:11px;background:#22c55e;border-radius:50%;border:2px solid #f3f4f6}
 
-/* Modal & Toast */
 .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.6);display:flex;justify-content:center;align-items:center;z-index:50}
 .modal-box{background:#fff;width:86%;max-width:340px;border-radius:18px;padding:20px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.2)}
 .hidden{display:none!important}
@@ -112,176 +115,191 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 </head>
 <body>
 
-<div class="header-wrap">
-  <div class="header">
-    <button class="menu-btn" onclick="openModal('menu')"><span class="menu-lines">≡</span> Menu</button>
-    <div style="padding-right:22px">
-      <div class="logo-box">
-        <svg class="logo-crown" viewBox="0 0 24 12" fill="none">
+<!-- 1. AUTHORIZATION GİRİŞ EKRANI -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div style="padding-right:24px;margin-bottom:10px">
+      <div class="logo-box" style="font-size:32px">
+        <svg class="logo-crown" viewBox="0 0 24 12" fill="none" style="width:28px;top:-11px">
           <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
         </svg>
         <span class="logo-te">Te</span><span class="logo-ch">ch</span>
-        <span class="logo-core">core</span>
+        <span class="logo-core" style="font-size:11px;right:-28px">core</span>
       </div>
     </div>
-    <div class="flag-btn" onclick="openModal('lang')">
-      <div class="flag-moon"></div><span class="flag-star">★</span>
-    </div>
+    <div class="auth-sub">TachCore - Authorization</div>
+    <h2 class="auth-title">Dashboard</h2>
+    <p class="auth-desc">Kişisel hesabınıza giriş yapmak ve kontrol panelini açmak için <b>Next</b> butonuna tıklayın.</p>
+    <div class="auth-user-pill" id="auth-user-label">Telegram Hesabı Doğrulandı ✓</div>
+    <button class="next-btn" onclick="enterDashboard()">Next ➔</button>
   </div>
 </div>
 
-<div class="container">
-  <!-- 1. ANA CÜZDAN KARTI (0.00000000 İLE BAŞLAR) -->
-  <div class="card">
-    <div class="status-dot active"></div>
-    <div class="card-grid">
-      <div class="col-left">
-        <div class="lbl">Cüzdanınız</div>
-        <div class="money-row">
-          <span class="m-sym">$</span>
-          <span class="m-int" id="u-int">0.</span>
-          <span class="m-dec" id="u-dec">00000000</span>
+<!-- 2. DASHBOARD KONTROL PANELİ -->
+<div id="dash-screen">
+  <div class="header-wrap">
+    <div class="header">
+      <button class="menu-btn" onclick="openModal('menu')"><span class="menu-lines">≡</span> Menu</button>
+      <div style="padding-right:22px">
+        <div class="logo-box">
+          <svg class="logo-crown" viewBox="0 0 24 12" fill="none">
+            <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-te">Te</span><span class="logo-ch">ch</span>
+          <span class="logo-core">core</span>
         </div>
       </div>
-      <div class="col-right">
-        <div class="lbl">Günlük</div>
-        <div class="val-rate">+<span id="u-rate">5.10</span>%</div>
-      </div>
-    </div>
-    <div class="btn-row">
-      <button class="btn btn-purple" onclick="openModal('deposit')">Eklemek</button>
-      <button class="btn btn-gray" onclick="openModal('withdraw')">Transferi</button>
-    </div>
-    <div class="promo-wrap">
-      <div class="bolt-icon">⚡</div>
-      <div class="promo-banner">
-        Botu maksimuma hızlandırın, <b>1 kişiyi davet edin</b> veya cüzdanınızı doldurun, bundan sonra bot daha da fazla gelir getirmeye başlayacaktır.
+      <div class="flag-btn" onclick="openModal('lang')">
+        <div class="flag-moon"></div><span class="flag-star">★</span>
       </div>
     </div>
   </div>
 
-  <!-- 2. BONUS BAKİYE KARTI -->
-  <div class="card">
-    <div class="status-dot gray"></div>
-    <div class="card-grid">
-      <div class="col-left">
-        <div class="lbl">Bonuslarınız</div>
-        <div class="money-row">
-          <span class="m-sym">$</span>
-          <span class="m-int" id="b-int">33.</span>
-          <span class="m-dec" id="b-dec">00</span>
+  <div class="container">
+    <div class="card">
+      <div class="status-dot active"></div>
+      <div class="card-grid">
+        <div class="col-left">
+          <div class="lbl">Cüzdanınız</div>
+          <div class="money-row">
+            <span class="m-sym">$</span>
+            <span class="m-int" id="u-int">0.</span>
+            <span class="m-dec" id="u-dec">00000000</span>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="lbl">Günlük</div>
+          <div class="val-rate">+<span id="u-rate">5.10</span>%</div>
         </div>
       </div>
-      <div class="col-right">
-        <div class="lbl">Günlük</div>
-        <div class="val-rate">+0.01%</div>
+      <div class="btn-row">
+        <button class="btn btn-purple" onclick="openModal('deposit')">Eklemek</button>
+        <button class="btn btn-gray" onclick="openModal('withdraw')">Transferi</button>
+      </div>
+      <div class="promo-wrap">
+        <div class="bolt-icon">⚡</div>
+        <div class="promo-banner">
+          Botu maksimuma hızlandırın, <b>1 kişiyi davet edin</b> veya cüzdanınızı doldurun, bundan sonra bot daha da fazla gelir getirmeye başlayacaktır.
+        </div>
       </div>
     </div>
-    <div class="info-banner">
-      Bonus hesabınızdan elde ettiğiniz kazançlar her saniye cüzdanınıza aktarılır ve çekime hazır hale gelir.
+
+    <div class="card">
+      <div class="status-dot gray"></div>
+      <div class="card-grid">
+        <div class="col-left">
+          <div class="lbl">Bonuslarınız</div>
+          <div class="money-row">
+            <span class="m-sym">$</span>
+            <span class="m-int" id="b-int">33.</span>
+            <span class="m-dec" id="b-dec">00</span>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="lbl">Günlük</div>
+          <div class="val-rate">+0.01%</div>
+        </div>
+      </div>
+      <div class="info-banner">
+        Bonus hesabınızdan elde ettiğiniz kazançlar her saniye cüzdanınıza aktarılır ve çekime hazır hale gelir.
+      </div>
+    </div>
+
+    <div class="dual-grid">
+      <div class="mini-card">
+        <div class="mini-ic">◔</div>
+        <div class="mini-txt">İlk yenileme için<br><b>cüzdanınız</b></div>
+        <div class="mini-val">+5%</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-ic">👨🏻‍💼</div>
+        <div class="mini-txt">İlk kayıt için<br><b>20 ortaklar</b></div>
+        <div class="mini-val">+1000$</div>
+      </div>
+    </div>
+
+    <div class="seg-row">
+      <button class="seg-btn" id="seg-profit" onclick="switchSeg('profit')">
+        <span class="seg-badge" style="font-size:16px;top:-6px;left:4px">✳️</span>
+        Karları artırın
+      </button>
+      <button class="seg-btn active" id="seg-career" onclick="switchSeg('career')">
+        <span class="seg-badge">👍</span>
+        Kariyer basamakları
+      </button>
+    </div>
+
+    <div class="ref-card">
+      <div class="ref-head">
+        <h3>Ortaklık programı</h3>
+        <p>Arkadaşlarınızı ve tanıdıklarınızı davet edin ve kazanın <b>12$</b> ödül olarak</p>
+      </div>
+      <div class="ref-strip">12$ her arkadaş için</div>
+      <div class="ref-body">
+        <p class="ref-sub">
+          Ortaklık bağlantınızı kopyalayın ve kaydolmaları için arkadaşlarınıza ve tanıdıklarınıza tavsiye olarak gönderin., <span style="color:#2e6f40">★</span> <span class="ref-link-link" onclick="openModal('howto')">Nasıl davet edilir?</span>
+        </p>
+        <div class="link-box">
+          <div class="link-lbl">Bağlantınız</div>
+          <div class="link-url" id="ref-url-text">https://t.me</div>
+        </div>
+        <button class="copy-full-btn" onclick="copyRef()">Kopyala</button>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-title">Yenileme miktarı</div>
+      <div class="stat-bottom">
+        <div class="stat-num" id="st-dep">58 248 403 $</div>
+        <div class="stat-inc">+ 667 560 $ ▲</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-title">Ödeme miktarı</div>
+      <div class="stat-bottom">
+        <div class="stat-num" id="st-pay">19 621 369 $</div>
+        <div class="stat-inc">+ 223 595 $ ▲</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-title">Kullanıcılar</div>
+      <div class="stat-bottom">
+        <div class="stat-num" id="st-usr">530 398 İnsan</div>
+        <div class="stat-inc">+ 5 450 ▲</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div style="padding-right:24px;flex-shrink:0">
+        <div class="logo-box" style="font-size:24px">
+          <svg class="logo-crown" viewBox="0 0 24 12" fill="none" style="width:20px;top:-8px">
+            <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-te">Te</span><span class="logo-ch">ch</span>
+          <span class="logo-core" style="font-size:9px;right:-23px">core</span>
+        </div>
+      </div>
+      <div class="footer-txt">
+        © 2015–2026 TechCore Global. Tüm hakları saklıdır.
+      </div>
     </div>
   </div>
 
-  <!-- 3. İKİLİ BONUS KARTLARI -->
-  <div class="dual-grid">
-    <div class="mini-card">
-      <div class="mini-ic">◔</div>
-      <div class="mini-txt">İlk yenileme için<br><b>cüzdanınız</b></div>
-      <div class="mini-val">+5%</div>
-    </div>
-    <div class="mini-card">
-      <div class="mini-ic">👨🏻‍💼</div>
-      <div class="mini-txt">İlk kayıt için<br><b>20 ortaklar</b></div>
-      <div class="mini-val">+1000$</div>
-    </div>
-  </div>
-
-  <!-- 4. KARLARI ARTIRIN / KARİYER BASAMAKLARI -->
-  <div class="seg-row">
-    <button class="seg-btn" id="seg-profit" onclick="switchSeg('profit')">
-      <span class="seg-badge" style="font-size:16px;top:-6px;left:4px">✳️</span>
-      Karları artırın
+  <div class="bottom-bar">
+    <button class="invite-btn" onclick="shareRef()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      Davet +$12
     </button>
-    <button class="seg-btn active" id="seg-career" onclick="switchSeg('career')">
-      <span class="seg-badge">👍</span>
-      Kariyer basamakları
+    <button class="icon-btn" onclick="copyRef()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>
+    <button class="icon-btn blue" onclick="openModal('live')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+      <div class="green-badge"></div>
     </button>
   </div>
-
-  <!-- 5. ORTAKLIK PROGRAMI KARTI -->
-  <div class="ref-card">
-    <div class="ref-head">
-      <h3>Ortaklık programı</h3>
-      <p>Arkadaşlarınızı ve tanıdıklarınızı davet edin ve kazanın <b>12$</b> ödül olarak</p>
-    </div>
-    <div class="ref-strip">12$ her arkadaş için</div>
-    <div class="ref-body">
-      <p class="ref-sub">
-        Ortaklık bağlantınızı kopyalayın ve kaydolmaları için arkadaşlarınıza ve tanıdıklarınıza tavsiye olarak gönderin., <span style="color:#2e6f40">★</span> <span class="ref-link-link" onclick="openModal('howto')">Nasıl davet edilir?</span>
-      </p>
-      <div class="link-box">
-        <div class="link-lbl">Bağlantınız</div>
-        <div class="link-url" id="ref-url-text">https://t.me</div>
-      </div>
-      <button class="copy-full-btn" onclick="copyRef()">Kopyala</button>
-    </div>
-  </div>
-
-  <!-- 6. CANLI PLATFORM İSTATİSTİKLERİ -->
-  <div class="stat-card">
-    <div class="stat-title">Yenileme miktarı</div>
-    <div class="stat-bottom">
-      <div class="stat-num" id="st-dep">58 248 403 $</div>
-      <div class="stat-inc">+ 667 560 $ ▲</div>
-    </div>
-  </div>
-
-  <div class="stat-card">
-    <div class="stat-title">Ödeme miktarı</div>
-    <div class="stat-bottom">
-      <div class="stat-num" id="st-pay">19 621 369 $</div>
-      <div class="stat-inc">+ 223 595 $ ▲</div>
-    </div>
-  </div>
-
-  <div class="stat-card">
-    <div class="stat-title">Kullanıcılar</div>
-    <div class="stat-bottom">
-      <div class="stat-num" id="st-usr">530 398 İnsan</div>
-      <div class="stat-inc">+ 5 450 ▲</div>
-    </div>
-  </div>
-
-  <!-- 7. ALT BİLGİ (FOOTER) -->
-  <div class="footer">
-    <div style="padding-right:24px;flex-shrink:0">
-      <div class="logo-box" style="font-size:24px">
-        <svg class="logo-crown" viewBox="0 0 24 12" fill="none" style="width:20px;top:-8px">
-          <path d="M2 10L4 3L9 7L12 2L15 7L20 3L22 10H2Z" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
-        </svg>
-        <span class="logo-te">Te</span><span class="logo-ch">ch</span>
-        <span class="logo-core" style="font-size:9px;right:-23px">core</span>
-      </div>
-    </div>
-    <div class="footer-txt">
-      © 2015–2026 Tech Core Global. Tüm hakları saklıdır.
-    </div>
-  </div>
-</div>
-
-<!-- Alt Sabit Davet Barı -->
-<div class="bottom-bar">
-  <button class="invite-btn" onclick="shareRef()">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-    Davet +$12
-  </button>
-  <button class="icon-btn" onclick="copyRef()">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-  </button>
-  <button class="icon-btn blue" onclick="openModal('live')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
-    <div class="green-badge"></div>
-  </button>
 </div>
 
 <div class="toast" id="toast">Bağlantı kopyalandı!</div>
@@ -296,15 +314,27 @@ body{background:#f3f4f6;color:#1e293b;height:100vh;display:flex;flex-direction:c
 
 <script>
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if(tg){ tg.expand(); tg.ready(); }
+var userId = "125643";
+if(tg){
+  tg.expand();
+  tg.ready();
+  if(tg.initDataUnsafe && tg.initDataUnsafe.user){
+    userId = tg.initDataUnsafe.user.id;
+    document.getElementById('auth-user-label').textContent = "Hoş geldin, " + tg.initDataUnsafe.user.first_name + " (ID: " + userId + ")";
+  }
+}
 
-// Kendi bot kullanıcı adını buraya yaz:
-var BOT_USERNAME = "tech_core_bot";
-var userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : "125643";
+// BotFather'da açtığın botun kullanıcı adını buraya yaz:
+var BOT_USERNAME = "techcore_bot";
 var refLink = "https://t.me" + BOT_USERNAME + "?start=ref_" + userId;
 document.getElementById('ref-url-text').textContent = refLink;
 
-// 0.00000000 ile başlayan başlangıç bakiyesi
+function enterDashboard(){
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('dash-screen').style.display = 'flex';
+  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+}
+
 var st = {
   mainBal: 0.00000000,
   bonusBal: 33.00,
@@ -316,11 +346,11 @@ var st = {
 };
 
 try{
-  var saved = localStorage.getItem('techCoreFull_v1');
+  var saved = localStorage.getItem('techCoreAuth_v1');
   if(saved) Object.assign(st, JSON.parse(saved));
 }catch(e){}
 
-function save(){ localStorage.setItem('techCoreFull_v1', JSON.stringify(st)); }
+function save(){ localStorage.setItem('techCoreAuth_v1', JSON.stringify(st)); }
 function fmtSpace(n){ return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 
 function renderMoney(){
@@ -338,7 +368,6 @@ function renderMoney(){
   document.getElementById('st-usr').textContent = fmtSpace(st.usrTotal) + " İnsan";
 }
 
-// 0'dan başlayıp saniyede 10 kez akan canlı sayaç
 setInterval(function(){
   var bonusPerSec = (st.bonusBal * 0.0001) / 86400;
   var mainPerSec = (st.mainBal * (st.dailyRate / 100)) / 86400;
@@ -346,7 +375,6 @@ setInterval(function(){
   renderMoney();
 }, 100);
 
-// Platform istatistiklerini canlı küçük artışlarla güncelle
 setInterval(function(){
   st.depTotal += Math.floor(Math.random() * 12) + 2;
   st.payTotal += Math.floor(Math.random() * 5) + 1;
@@ -359,9 +387,7 @@ function switchSeg(which){
   document.getElementById('seg-profit').classList.remove('active');
   document.getElementById('seg-career').classList.remove('active');
   document.getElementById('seg-' + which).classList.add('active');
-  if(which === 'profit'){
-    openModal('profit');
-  }
+  if(which === 'profit') openModal('profit');
 }
 
 function showToast(msg){
@@ -378,7 +404,7 @@ function copyRef(){
 }
 
 function shareRef(){
-  var shareUrl = "https://t.me" + encodeURIComponent(refLink) + "&text=" + encodeURIComponent("Tech Core ile hemen katıl, $33 hoş geldin bonusuyla saniyelik kazanmaya başla!");
+  var shareUrl = "https://t.me" + encodeURIComponent(refLink) + "&text=" + encodeURIComponent("TechCore ile hemen katıl, $33 hoş geldin bonusuyla saniyelik kazanmaya başla!");
   if(tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
   else window.open(shareUrl, "_blank");
 
@@ -411,7 +437,7 @@ function openModal(type){
     title.textContent = "Dil Seçimi";
     desc.innerHTML = "Aktif Dil: <b>Türkçe 🇹🇷</b>";
   } else {
-    title.textContent = "Tech Core Menü";
+    title.textContent = "TechCore Menü";
     desc.innerHTML = "Ortaklık Bağlantınız:<br><small style='word-break:break-all;color:#2563eb'>" + refLink + "</small>";
   }
   document.getElementById('modal').classList.remove('hidden');
