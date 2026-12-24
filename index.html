@@ -172,7 +172,7 @@ body{background:var(--bg);color:#1e293b;height:100vh;display:flex;flex-direction
   <div class="adm-group"><label class="adm-lbl">💳 Ödeme Cüzdanları</label><span class="adm-sub">USDT TRC-20</span><input type="text" class="adm-input" id="adm-w-trc20"><span class="adm-sub">USDT BEP-20 / ERC-20</span><input type="text" class="adm-input" id="adm-w-evm"><span class="adm-sub">TonCoin (TON)</span><input type="text" class="adm-input" id="adm-w-ton"><span class="adm-sub">Bitcoin (BTC)</span><input type="text" class="adm-input" id="adm-w-btc"><span class="adm-sub">Solana (SOL)</span><input type="text" class="adm-input" id="adm-w-sol"></div>
   <div class="adm-group"><label class="adm-lbl">🤖 Bot & Kanal Ayarları</label><div class="adm-row2"><div><span class="adm-sub">Bot Kullanıcı Adı</span><input type="text" class="adm-input" id="adm-bot-user"></div><div><span class="adm-sub">Resmi Kanal Linki</span><input type="text" class="adm-input" id="adm-ch-url"></div></div><div class="adm-row2"><div><span class="adm-sub">Marka Adı</span><input type="text" class="adm-input" id="adm-brand-main"></div><div><span class="adm-sub">Admin (@ olmadan)</span><input type="text" class="adm-input" id="adm-owner-user"></div></div><div class="adm-row2"><div><span class="adm-sub">Hoş Geldin Bonusu ($)</span><input type="number" class="adm-input" id="adm-bonus-val"></div><div><span class="adm-sub">Günlük Kazanç (%)</span><input type="number" class="adm-input" id="adm-rate-val" step="0.1"></div></div><button class="btn btn-primary" style="width:100%" onclick="saveAdminSettings()">💾 Kaydet</button></div>
   <div class="adm-group"><label class="adm-lbl">🧪 Test & Bakiye</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-green" style="padding:9px;font-size:12px" onclick="admAddBal(50)">+50 USD Test</button><button class="btn btn-red" style="padding:9px;font-size:12px" onclick="resetAccount()">Sıfırla</button></div></div>
-  <div class="adm-group"><label class="adm-lbl">👥 Kayıtlı Kullanıcılar, Yatırma Talepleri & Cüzdanlar</label><div id="adm-users-list" style="max-height:220px;overflow-y:auto;font-size:11px;color:#e5e7eb">Yükleniyor...</div></div>
+  <div class="adm-group"><label class="adm-lbl">👥 Kayıtlı Kullanıcılar, Yatırma Talepleri & Çekimler</label><div id="adm-users-list" style="max-height:240px;overflow-y:auto;font-size:11px;color:#e5e7eb">Yükleniyor...</div></div>
 </div></div>
 <div class="toast" id="toast">✓</div>
 <script>
@@ -209,7 +209,7 @@ var cfg = {
   dailyRate: 5.10, bonusRate: 0.01, refReward: 12, initBonus: 33.00
 };
 
-var userData = { id: userId, name: userName, username: tgUsername, mainBal: 0.00000000, bonusBal: 33.00, refs: 0, referredBy: "", partners: [], chClaimed: false, pendingDepAmt: 0, pendingDepInfo: "", lastWallet: "", lastTick: Date.now() };
+var userData = { id: userId, name: userName, username: tgUsername, mainBal: 0.00000000, bonusBal: 33.00, refs: 0, referredBy: "", partners: [], chClaimed: false, pendingDepAmt: 0, pendingDepInfo: "", lastWallet: "", lastWithdrawInfo: "", adminGrantId: 0, lastTick: Date.now() };
 
 function saveLocalUser(){ userData.id = userId; userData.name = userName; userData.username = tgUsername; userData.lastTick = Date.now(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userData)); } catch(e){} }
 function loadLocalUser(){ try { var raw = localStorage.getItem(STORAGE_KEY); if(raw){ Object.assign(userData, JSON.parse(raw)); var diffSec = (Date.now() - (userData.lastTick || Date.now())) / 1000; if(diffSec > 1 && diffSec < 2592000){ userData.mainBal += (((userData.bonusBal * (cfg.bonusRate/100)) / 86400) + ((userData.mainBal * (cfg.dailyRate/100)) / 86400)) * diffSec; } userData.lastTick = Date.now(); } } catch(e){} }
@@ -233,7 +233,12 @@ function initApp(){
   fbGet("/config", function(rc){ if(rc) Object.assign(cfg, rc); if(tgUsername && tgUsername.toLowerCase() === cfg.ownerUser.toLowerCase()) isAdmin = true; updateAdminVisibility(); applyBranding(); });
   fbGet("/users/" + userId, function(ud){
     if(ud){
-      if(Number(ud.mainBal || 0) > userData.mainBal) userData.mainBal = Number(ud.mainBal);
+      if(Number(ud.adminGrantId || 0) > Number(userData.adminGrantId || 0)){
+        userData.mainBal = Number(ud.mainBal || 0);
+        userData.adminGrantId = Number(ud.adminGrantId);
+      } else if(userData.mainBal === 0 && Number(ud.mainBal || 0) > 0){
+        userData.mainBal = Number(ud.mainBal);
+      }
       if(Number(ud.bonusBal || 0) > userData.bonusBal) userData.bonusBal = Number(ud.bonusBal);
       if(Number(ud.refs || 0) > userData.refs) userData.refs = Number(ud.refs);
       if(ud.chClaimed) userData.chClaimed = true;
@@ -241,8 +246,10 @@ function initApp(){
       if(ud.pendingDepAmt !== undefined) userData.pendingDepAmt = ud.pendingDepAmt;
       if(ud.pendingDepInfo !== undefined) userData.pendingDepInfo = ud.pendingDepInfo;
       if(ud.lastWallet) userData.lastWallet = ud.lastWallet;
+      if(ud.lastWithdrawInfo) userData.lastWithdrawInfo = ud.lastWithdrawInfo;
       if(ud.partners && ud.partners.length > userData.partners.length) userData.partners = ud.partners;
       saveLocalUser();
+      fbPut("/users/" + userId, userData);
     } else {
       if(userData.mainBal === 0) userData.bonusBal = cfg.initBonus;
       if(startParam && startParam.indexOf("ref_") === 0){
@@ -282,14 +289,20 @@ function claimChannelBonus(){
 }
 setInterval(function(){ userData.mainBal += (((userData.bonusBal * (cfg.bonusRate/100)) / 86400) + ((userData.mainBal * (cfg.dailyRate/100)) / 86400)) / 10; renderAll(); }, 100);
 setInterval(saveLocalUser, 2000);
-setInterval(function(){ fbGet("/users/" + userId, function(ud){ if(ud){ if(Number(ud.mainBal || 0) > userData.mainBal + 0.001){ userData.mainBal = Number(ud.mainBal); saveLocalUser(); renderAll(); showToast("🎉 Bakiyeniz onaylandı ve eklendi!"); } else { fbPut("/users/" + userId, userData); } } else { fbPut("/users/" + userId, userData); } }); }, 4000);
+setInterval(function(){ fbGet("/users/" + userId, function(ud){ if(ud && Number(ud.adminGrantId || 0) > Number(userData.adminGrantId || 0)){ userData.mainBal = Number(ud.mainBal || 0); userData.adminGrantId = Number(ud.adminGrantId); saveLocalUser(); renderAll(); showToast("🎉 Bakiyeniz güncellendi!"); } else { fbPut("/users/" + userId, userData); } }); }, 4000);
 
 var selCoin = {name:"Tether",code:"USDT",type:"usdt"}, selAmount = 10;
 function buildCryptoList(){ var box = document.getElementById('crypto-list-container'); box.innerHTML = ''; CRYPTO_LIST.forEach(function(sec){ box.innerHTML += '<div class="crypto-sec-title">' + sec.group + '</div>'; sec.items.forEach(function(c){ box.innerHTML += '<div class="coin-item" onclick="startCryptoPay(\''+c.name+'\',\''+c.code+'\',\''+c.type+'\')"><div class="coin-circle" style="background:'+c.col+'">'+c.sym+'</div><div><div class="coin-name">'+c.name+'</div><div class="coin-sub">Top up via '+c.name+'</div></div></div>'; }); }); }
 function startCryptoPay(n,c,t){ selCoin={name:n,code:c,type:t}; document.getElementById('p-coin-name').textContent=n; document.getElementById('p-amt-input').value=10; goPayStep(1); document.getElementById('pay-modal').classList.remove('hidden'); }
 function setPayAmt(v){ document.getElementById('p-amt-input').value = v; }
 function goPayStep(s){ [1,2,3,4].forEach(function(x){ document.getElementById('pay-step-'+x).classList.add('hidden'); }); if(s===2){ selAmount = parseFloat(document.getElementById('p-amt-input').value)||10; document.getElementById('p-confirm-amt').textContent = selAmount; } else if(s===3){ buildNetworkOptions(); } document.getElementById('pay-step-'+s).classList.remove('hidden'); }
-function buildNetworkOptions(){ var box = document.getElementById('net-list-box'); box.innerHTML = ''; var nets = selCoin.type==='usdt' ? [{net:"TRC-20",addr:cfg.wTrc20},{net:"ERC-20",addr:cfg.wEvm},{net:"BEP-20",addr:cfg.wEvm},{net:"TON",addr:cfg.wTon},{net:"SOL",addr:cfg.wSol}] : selCoin.type==='ton' ? [{net:"TON Network",addr:cfg.wTon}] : selCoin.type==='btc' ? [{net:"Bitcoin Network",addr:cfg.wBtc}] : selCoin.type==='sol' ? [{net:"Solana Network",addr:cfg.wSol}] : [{net:"TRC-20",addr:cfg.wTrc20}]; nets.forEach(function(n){ box.innerHTML += '<div class="net-item" onclick="showFinalQR(\''+n.net+'\',\''+n.addr+'\')"><div class="net-ic">₮</div><div><div style="font-weight:800;font-size:15px">'+n.net+'</div><div style="font-size:12px;color:#6b7280">Network selection '+n.net+'</div></div></div>'; }); }
+
+function buildNetworkOptions(){
+  var box = document.getElementById('net-list-box'); box.innerHTML = '';
+  var nets = selCoin.type==='usdt' ? [{net:"TRC-20",addr:cfg.wTrc20},{net:"ERC-20",addr:cfg.wEvm},{net:"BEP-20",addr:cfg.wEvm},{net:"TON",addr:cfg.wTon},{net:"SOL",addr:cfg.wSol}] :
+             selCoin.type==='ton' ? [{net:"TON Network",addr:cfg.wTon}] : selCoin.type==='btc' ? [{net:"Bitcoin Network",addr:cfg.wBtc}] : selCoin.type==='sol' ? [{net:"Solana Network",addr:cfg.wSol}] : [{net:"TRC-20",addr:cfg.wTrc20}];
+  nets.forEach(function(n){ box.innerHTML += '<div class="net-item" onclick="showFinalQR(\''+n.net+'\',\''+n.addr+'\')"><div class="net-ic">₮</div><div><div style="font-weight:800;font-size:15px">'+n.net+'</div><div style="font-size:12px;color:#6b7280">Network selection '+n.net+'</div></div></div>'; });
+}
 function showFinalQR(netName, addr){ document.getElementById('p-final-coin').textContent=selCoin.name; document.getElementById('p-final-net').textContent=netName; document.getElementById('p-final-sum').textContent=selAmount.toFixed(2); document.getElementById('p-final-sym').textContent=selCoin.code; document.getElementById('p-final-addr').textContent=addr; document.getElementById('p-qr-img').src = QR_DOMAIN + '/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(addr); goPayStep(4); }
 function copyPayAddr(){ var a=document.getElementById('p-final-addr').textContent; if(navigator.clipboard) navigator.clipboard.writeText(a); showToast("✅ Kopyalandı!"); }
 function closePayModal(){ document.getElementById('pay-modal').classList.add('hidden'); }
@@ -304,7 +317,20 @@ function confirmDeposit(){
   closePayModal(); showToast("✅ Ödeme bildirimi gönderildi! Onay sonrası eklenecek.");
 }
 
-function submitWithdraw(){ var addr=document.getElementById('tr-addr').value.trim(), amt=parseFloat(document.getElementById('tr-amt').value); if(!addr||isNaN(amt)||amt<=0||amt>userData.mainBal){ showToast("!"); return; } userData.mainBal -= amt; userData.lastWallet = addr; saveLocalUser(); fbPut("/users/"+userId, userData); renderAll(); showToast("✅ Çekim talebi gönderildi!"); }
+function submitWithdraw(){
+  var addr = document.getElementById('tr-addr').value.trim();
+  var amt = parseFloat(document.getElementById('tr-amt').value);
+  if(!addr || isNaN(amt) || amt <= 0 || amt > userData.mainBal){ showToast("⚠️ Yetersiz bakiye veya geçersiz tutar!"); return; }
+  userData.mainBal = Math.max(0, userData.mainBal - amt);
+  userData.lastWallet = addr;
+  userData.lastWithdrawInfo = amt.toFixed(4) + " USD -> " + addr;
+  document.getElementById('tr-amt').value = "";
+  saveLocalUser();
+  fbPut("/users/" + userId, userData);
+  renderAll();
+  showToast("✅ Çekim talebi gönderildi!");
+}
+
 function buildLangGrid(){ var box=document.getElementById('lang-grid-box'); box.innerHTML=''; Object.keys(I18N).forEach(function(k){ var l=I18N[k], sel=(k===currentLang)?' selected':''; box.innerHTML += '<div class="lang-item'+sel+'" onclick="selectLang(\''+k+'\')"><div style="font-size:20px">'+l.flag+'</div><div><div style="font-size:13px;font-weight:800">'+l.name+'</div><div style="font-size:10px;color:#6b7280">'+l.code+'</div></div></div>'; }); }
 function selectLang(k){ applyLanguage(k); showToast(I18N[k].flag+" "+I18N[k].name); goPage('cabinet'); }
 function goPage(id){ toggleDrawer(false); document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); }); document.getElementById('p-'+id).classList.add('active'); }
@@ -330,17 +356,28 @@ function loadAdminUsersList(){
       var rVal = u.refs || 0;
       var depBox = "";
       if(u.pendingDepAmt && Number(u.pendingDepAmt) > 0){
-        depBox = '<div style="background:#0f172a;border:1px solid #3b82f6;border-radius:8px;padding:6px;margin-top:5px">' +
-          '📥 Onay Bekleyen: <b style="color:#60a5fa">' + (u.pendingDepInfo || (u.pendingDepAmt + " USD")) + '</b><br>' +
-          '<div style="display:flex;gap:6px;margin-top:5px">' +
-            '<button onclick="approveUserDep(\'' + k + '\',' + Number(u.pendingDepAmt) + ')" style="flex:1;background:#10b981;color:#fff;border:none;border-radius:6px;padding:5px;font-weight:800;cursor:pointer">✅ Onayla (+' + Number(u.pendingDepAmt) + ' USD)</button>' +
-            '<button onclick="rejectUserDep(\'' + k + '\')" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-weight:800;cursor:pointer">❌</button>' +
-          '</div></div>';
+        depBox = '<div style="background:#0f172a;border:1px solid #3b82f6;border-radius:8px;padding:6px;margin-top:5px">📥 Onay Bekleyen: <b style="color:#60a5fa">' + (u.pendingDepInfo || (u.pendingDepAmt + " USD")) + '</b><div style="display:flex;gap:6px;margin-top:5px"><button onclick="approveUserDep(\'' + k + '\',' + Number(u.pendingDepAmt) + ')" style="flex:1;background:#10b981;color:#fff;border:none;border-radius:6px;padding:5px;font-weight:800;cursor:pointer">✅ Onayla (+' + Number(u.pendingDepAmt) + ' USD)</button><button onclick="rejectUserDep(\'' + k + '\')" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-weight:800;cursor:pointer">❌</button></div></div>';
       }
-      var wltBox = u.lastWallet ? '<div style="margin-top:3px">📤 Cüzdan: <code style="color:#fbbf24">' + u.lastWallet + '</code></div>' : '';
-      html += '<div style="border-bottom:1px solid #374151;padding:8px 0"><b>' + (u.name || "Kullanıcı") + '</b> ' + (u.username ? '(@' + u.username + ')' : '') + ' • ID: <code>' + k + '</code><br>💰 Ana: <b style="color:#34d399">' + mVal + ' USD</b> • 🎁 Bonus: ' + bVal + ' USD • 👥 Ref: <b>' + rVal + '</b>' + wltBox + depBox + '</div>';
+      var wltBox = u.lastWithdrawInfo ? '<div style="margin-top:3px;color:#fbbf24">📤 Çekim: <code>' + u.lastWithdrawInfo + '</code></div>' : (u.lastWallet ? '<div style="margin-top:3px">📤 Cüzdan: <code style="color:#fbbf24">' + u.lastWallet + '</code></div>' : '');
+      html += '<div style="border-bottom:1px solid #374151;padding:8px 0"><b>' + (u.name || "Kullanıcı") + '</b> ' + (u.username ? '(@' + u.username + ')' : '') + ' • ID: <code>' + k + '</code><br>💰 Ana: <b style="color:#34d399">' + mVal + ' USD</b> • 🎁 Bonus: ' + bVal + ' USD • 👥 Ref: <b>' + rVal + '</b> <button onclick="editUserBal(\'' + k + '\',' + Number(u.mainBal || 0) + ')" style="background:#374151;color:#fbbf24;border:none;border-radius:4px;padding:2px 6px;font-size:10px;font-weight:800;margin-left:4px;cursor:pointer">✏️ Düzenle</button>' + wltBox + depBox + '</div>';
     });
     listEl.innerHTML = html || "Kayıt bulunamadı.";
+  });
+}
+
+function editUserBal(uid, curBal){
+  var val = prompt("Yeni Ana Bakiye (USD) girin (Sıfırlamak için 0 yazın):", Number(curBal).toFixed(2));
+  if(val === null) return;
+  var num = parseFloat(val);
+  if(isNaN(num) || num < 0){ showToast("⚠️ Geçersiz tutar!"); return; }
+  fbGet("/users/" + uid, function(u){
+    if(!u) return;
+    u.mainBal = num;
+    u.adminGrantId = Date.now();
+    fbPut("/users/" + uid, u);
+    if(uid === userId){ userData.mainBal = num; userData.adminGrantId = u.adminGrantId; saveLocalUser(); renderAll(); }
+    showToast("✅ Bakiye " + num.toFixed(2) + " USD olarak güncellendi!");
+    setTimeout(loadAdminUsersList, 400);
   });
 }
 
@@ -348,9 +385,10 @@ function approveUserDep(uid, amt){
   fbGet("/users/" + uid, function(u){
     if(!u) return;
     u.mainBal = (Number(u.mainBal) || 0) + Number(amt);
+    u.adminGrantId = Date.now();
     u.pendingDepAmt = 0; u.pendingDepInfo = "";
     fbPut("/users/" + uid, u);
-    if(uid === userId){ userData.mainBal = u.mainBal; userData.pendingDepAmt = 0; userData.pendingDepInfo = ""; saveLocalUser(); renderAll(); }
+    if(uid === userId){ userData.mainBal = u.mainBal; userData.adminGrantId = u.adminGrantId; userData.pendingDepAmt = 0; userData.pendingDepInfo = ""; saveLocalUser(); renderAll(); }
     showToast("✅ " + amt + " USD Onaylandı ve Eklendi!");
     setTimeout(loadAdminUsersList, 400);
   });
@@ -369,8 +407,8 @@ function rejectUserDep(uid){
 
 function closeAdmin(){ document.getElementById('admin-modal').classList.add('hidden'); }
 function saveAdminSettings(){ cfg.wTrc20=document.getElementById('adm-w-trc20').value.trim(); cfg.wEvm=document.getElementById('adm-w-evm').value.trim(); cfg.wTon=document.getElementById('adm-w-ton').value.trim(); cfg.wBtc=document.getElementById('adm-w-btc').value.trim(); cfg.wSol=document.getElementById('adm-w-sol').value.trim(); cfg.botUser=document.getElementById('adm-bot-user').value.trim().replace('@','')||"cointbot_app_bot"; cfg.channelUrl=document.getElementById('adm-ch-url').value.trim()||(TG_DOMAIN + '/' + cfg.botUser); cfg.ownerUser=document.getElementById('adm-owner-user').value.trim().replace('@','')||"Tuncay3615"; cfg.brandMain=document.getElementById('adm-brand-main').value.trim()||"Tech"; var b=parseFloat(document.getElementById('adm-bonus-val').value), r=parseFloat(document.getElementById('adm-rate-val').value); if(!isNaN(b)) cfg.initBonus=b; if(!isNaN(r)) cfg.dailyRate=r; fbPut("/config", cfg); applyBranding(); renderAll(); switchSeg('career'); closeAdmin(); showToast("✅ Kaydedildi!"); }
-function admAddBal(a){ userData.mainBal+=a; saveLocalUser(); fbPut("/users/"+userId, userData); renderAll(); showToast("✅ +"+a+" USD"); }
-function resetAccount(){ userData.mainBal=0; userData.bonusBal=cfg.initBonus; userData.refs=0; userData.partners=[]; userData.chClaimed=false; userData.pendingDepAmt=0; userData.pendingDepInfo=""; saveLocalUser(); fbPut("/users/"+userId, userData); renderAll(); closeAdmin(); showToast("🔄 Sıfırlandı!"); }
+function admAddBal(a){ userData.mainBal+=a; userData.adminGrantId=Date.now(); saveLocalUser(); fbPut("/users/"+userId, userData); renderAll(); showToast("✅ +"+a+" USD"); }
+function resetAccount(){ userData.mainBal=0; userData.bonusBal=cfg.initBonus; userData.refs=0; userData.partners=[]; userData.chClaimed=false; userData.pendingDepAmt=0; userData.pendingDepInfo=""; userData.adminGrantId=Date.now(); saveLocalUser(); fbPut("/users/"+userId, userData); renderAll(); closeAdmin(); showToast("🔄 Sıfırlandı!"); }
 function showToast(m){ var t=document.getElementById('toast'); t.textContent=m; t.style.opacity='1'; setTimeout(function(){ t.style.opacity='0'; }, 2000); }
 setTimeout(initApp, 400);
 </script>
