@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>3D Tech City Tycoon</title>
     <script src="https://telegram.org"></script>
-    <!-- Three.js 3D Motoru -->
-    <script src="https://cloudflare.com"></script>
     <style>
         * {
             margin: 0;
@@ -24,7 +22,6 @@
             display: flex;
             flex-direction: column;
         }
-        /* Üst Bilgi Paneli */
         .top-bar {
             position: absolute;
             top: 0;
@@ -32,7 +29,7 @@
             width: 100%;
             padding: 15px;
             text-align: center;
-            background: linear-gradient(180deg, rgba(9,13,22,0.9) 0%, rgba(9,13,22,0) 100%);
+            background: linear-gradient(180deg, rgba(9,13,22,0.95) 0%, rgba(9,13,22,0) 100%);
             z-index: 10;
             pointer-events: none;
         }
@@ -53,11 +50,11 @@
             margin-top: 4px;
         }
 
-        /* 3D Sahne Alanı */
-        #canvas-container {
+        /* 3D Çizim Alanı */
+        #game-canvas {
             width: 100%;
             height: 58%;
-            position: relative;
+            display: block;
             touch-action: none;
         }
 
@@ -69,7 +66,7 @@
             font-size: 22px;
             pointer-events: none;
             z-index: 15;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            text-shadow: 0 2px 6px rgba(0,0,0,0.9);
             animation: floatUp 0.8s ease-out forwards;
         }
         @keyframes floatUp {
@@ -146,10 +143,10 @@
     <div class="top-bar">
         <div class="balance" id="balance">$0</div>
         <div class="income-rate" id="income-rate">Pasif Gelir: $0 / sn</div>
-        <div class="hint">Kuleye dokunarak kazan • Kaydırarak 3D şehri döndür</div>
+        <div class="hint">3D Kuleye dokunarak kazan • Kaydırarak şehri döndür</div>
     </div>
 
-    <div id="canvas-container"></div>
+    <canvas id="game-canvas"></canvas>
 
     <div class="shop-container">
         <div class="shop-title">
@@ -160,7 +157,7 @@
     </div>
 
     <script>
-        // Telegram Entegrasyonu
+        // Telegram Güvenli Başlatma
         let tg = null;
         if (window.Telegram && window.Telegram.WebApp) {
             tg = window.Telegram.WebApp;
@@ -168,138 +165,208 @@
             tg.ready();
         }
 
-        // Oyun Durumu
+        // Oyun Verileri
         let gameState = {
             money: 0,
             clickPower: 1,
             passiveIncome: 0,
             upgrades: [
-                { id: 0, name: "Enerji Çekirdeği", cost: 15, baseCost: 15, power: 1, type: "click", count: 0, color: 0x38bdf8, height: 1.2, desc: "Tıklama +$1" },
-                { id: 1, name: "Veri Merkezi", cost: 50, baseCost: 50, power: 3, type: "passive", count: 0, color: 0x4ade80, height: 1.8, desc: "Saniyede +$3" },
-                { id: 2, name: "Kripto Maden Kulesi", cost: 200, baseCost: 200, power: 12, type: "passive", count: 0, color: 0xfacc15, height: 2.5, desc: "Saniyede +$12" },
-                { id: 3, name: "Kuantum Bilgisayar", cost: 800, baseCost: 800, power: 20, type: "click", count: 0, color: 0xc084fc, height: 3.0, desc: "Tıklama +$20" },
-                { id: 4, name: "Yapay Zeka Gökdeleni", cost: 2500, baseCost: 2500, power: 90, type: "passive", count: 0, color: 0xf43f5e, height: 4.2, desc: "Saniyede +$90" }
+                { id: 0, name: "Enerji Çekirdeği", cost: 15, baseCost: 15, power: 1, type: "click", count: 0, colors: ["#38bdf8", "#0284c7", "#0369a1"], h: 35, desc: "Tıklama +$1" },
+                { id: 1, name: "Veri Merkezi", cost: 50, baseCost: 50, power: 3, type: "passive", count: 0, colors: ["#4ade80", "#16a34a", "#15803d"], h: 55, desc: "Saniyede +$3" },
+                { id: 2, name: "Kripto Maden Kulesi", cost: 200, baseCost: 200, power: 12, type: "passive", count: 0, colors: ["#facc15", "#ca8a04", "#a16207"], h: 75, desc: "Saniyede +$12" },
+                { id: 3, name: "Kuantum Bilgisayar", cost: 800, baseCost: 800, power: 20, type: "click", count: 0, colors: ["#c084fc", "#9333ea", "#7e22ce"], h: 95, desc: "Tıklama +$20" },
+                { id: 4, name: "Yapay Zeka Gökdeleni", cost: 2500, baseCost: 2500, power: 90, type: "passive", count: 0, colors: ["#f43f5e", "#e11d48", "#be123c"], h: 125, desc: "Saniyede +$90" }
             ]
         };
 
-        // --- THREE.JS 3D SAHNE KURULUMU ---
-        const container = document.getElementById('canvas-container');
-        const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x090d16, 0.04);
+        // --- DAHİLİ 3D MOTORU (Harici dosya gerektirmez) ---
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
 
-        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-        camera.position.set(0, 9, 13);
-        camera.lookAt(0, 0, 0);
+        function resize() {
+            width = canvas.width = canvas.clientWidth * window.devicePixelRatio;
+            height = canvas.height = canvas.clientHeight * window.devicePixelRatio;
+        }
+        window.addEventListener('resize', resize);
+        resize();
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setSize(container.clientWidth, container.clientHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        container.appendChild(renderer.domElement);
-
-        // Işıklandırma
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-        scene.add(ambientLight);
-
-        const dirLight = new THREE.DirectionalLight(0x38bdf8, 1);
-        dirLight.position.set(5, 12, 8);
-        scene.add(dirLight);
-
-        // 3D Dünya Grubu (Döndürülebilir Ada)
-        const worldGroup = new THREE.Group();
-        scene.add(worldGroup);
-
-        // Zemin Platformu (3D Ada)
-        const platformGeo = new THREE.CylinderGeometry(5.5, 5, 0.6, 32);
-        const platformMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-        const platform = new THREE.Mesh(platformGeo, platformMat);
-        platform.position.y = -0.3;
-        worldGroup.add(platform);
-
-        // Zemin Izgara Çizgileri
-        const gridHelper = new THREE.GridHelper(8, 8, 0x38bdf8, 0x334155);
-        gridHelper.position.y = 0.01;
-        worldGroup.add(gridHelper);
-
-        // Merkezdeki Ana Tıklanabilir 3D Kristal/Kule
-        const coreGeo = new THREE.OctahedronGeometry(1.1, 0);
-        const coreMat = new THREE.MeshStandardMaterial({ 
-            color: 0x38bdf8, 
-            emissive: 0x0284c7, 
-            emissiveIntensity: 0.5,
-            roughness: 0.2,
-            metalness: 0.8
-        });
-        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-        coreMesh.position.y = 1.5;
-        worldGroup.add(coreMesh);
-
-        // İnşa Edilen 3D Binalar Listesi
+        let rotationAngle = 0.6;
+        let isDragging = false;
+        let lastX = 0;
+        let dragDist = 0;
+        let coreBounce = 0;
         let buildings = [];
 
-        function spawn3DBuilding(color, height) {
-            if (buildings.length >= 36) return; // Performans sınırı
+        // 3D Noktayı 2D Ekrana Çevirme (Perspektif Projeksiyon)
+        function project3D(x, y, z) {
+            const cos = Math.cos(rotationAngle);
+            const sin = Math.sin(rotationAngle);
+            
+            // Y ekseni etrafında döndürme
+            const rx = x * cos - z * sin;
+            const rz = x * sin + z * cos;
 
-            // Spiral koordinat hesapla (Merkezin etrafına diz)
-            const index = buildings.length + 1;
-            const angle = index * 1.1;
-            const radius = 1.8 + (index * 0.08);
-            const x = Math.cos(angle) * radius;
-            const z = Math.sin(angle) * radius;
+            // İzometrik kamera açısı
+            const scale = Math.min(width, height) / 360;
+            const screenX = width / 2 + rx * scale;
+            const screenY = height * 0.62 + (rz * 0.5 - y) * scale;
+            
+            return { x: screenX, y: screenY, depth: rz };
+        }
 
-            const geo = new THREE.BoxGeometry(0.55, height, 0.55);
-            const mat = new THREE.MeshStandardMaterial({ 
-                color: color, 
-                emissive: color,
-                emissiveIntensity: 0.2,
-                roughness: 0.4
+        // Gerçek 3D Blok (Bina) Çizici
+        function draw3DBox(x, z, w, h, d, colors, bounceOffset = 0) {
+            const hw = w / 2;
+            const hd = d / 2;
+            const y0 = 0;
+            const y1 = h + bounceOffset;
+
+            // 8 Köşe noktası
+            const p = [
+                project3D(x - hw, y0, z - hd), // 0: alt arka sol
+                project3D(x + hw, y0, z - hd), // 1: alt arka sağ
+                project3D(x + hw, y0, z + hd), // 2: alt ön sağ
+                project3D(x - hw, y0, z + hd), // 3: alt ön sol
+                project3D(x - hw, y1, z - hd), // 4: üst arka sol
+                project3D(x + hw, y1, z - hd), // 5: üst arka sağ
+                project3D(x + hw, y1, z + hd), // 6: üst ön sağ
+                project3D(x - hw, y1, z + hd)  // 7: üst ön sol
+            ];
+
+            // Yüzeyleri derinliğe göre çiz (Sadece kameraya bakan yüzler)
+            const faces = [
+                { indices: [4, 5, 6, 7], color: colors[0], z: (p[4].depth + p[6].depth) / 2 + 100 }, // Üst Tavan (En parlak)
+                { indices: [3, 2, 6, 7], color: colors[1], z: (p[3].depth + p[2].depth) / 2 },       // Ön Yüz
+                { indices: [1, 2, 6, 5], color: colors[2], z: (p[1].depth + p[2].depth) / 2 },       // Sağ Yüz
+                { indices: [0, 3, 7, 4], color: colors[2], z: (p[0].depth + p[3].depth) / 2 },       // Sol Yüz
+                { indices: [0, 1, 5, 4], color: colors[1], z: (p[0].depth + p[1].depth) / 2 }        // Arka Yüz
+            ];
+
+            // Arkadan öne sırala
+            faces.sort((a, b) => a.z - b.z);
+
+            faces.forEach(face => {
+                // Tavan hariç arka yüzleri gizle
+                if (face.z < 50 && face.z < 0) return;
+
+                ctx.beginPath();
+                ctx.moveTo(p[face.indices[0]].x, p[face.indices[0]].y);
+                for (let i = 1; i < 4; i++) {
+                    ctx.lineTo(p[face.indices[i]].x, p[face.indices[i]].y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = face.color;
+                ctx.fill();
+                ctx.strokeStyle = "rgba(255,255,255,0.15)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
             });
-            const mesh = new THREE.Mesh(geo, mat);
-            mesh.position.set(x, height / 2, z);
-            
-            // Büyüme animasyonu için başlangıç ölçeği
-            mesh.scale.set(0.01, 0.01, 0.01);
-            worldGroup.add(mesh);
-            buildings.push({ mesh: mesh, targetScale: 1 });
-            
+        }
+
+        function spawnBuilding(colors, targetH) {
+            if (buildings.length >= 32) return;
+            const idx = buildings.length + 1;
+            const angle = idx * 1.15;
+            const radius = 48 + (idx * 2.3);
+            buildings.push({
+                x: Math.cos(angle) * radius,
+                z: Math.sin(angle) * radius,
+                w: 18,
+                d: 18,
+                currentH: 1,
+                targetH: targetH,
+                colors: colors
+            });
             document.getElementById('building-count').textContent = buildings.length + " Bina";
         }
 
-        // --- DOKUNMATİK DÖNDÜRME VE TIKLAMA KONTROLÜ ---
-        let isDragging = false;
-        let previousX = 0;
-        let dragDistance = 0;
-        let coreBounce = 0;
+        function render3DScene() {
+            ctx.clearRect(0, 0, width, height);
 
-        container.addEventListener('pointerdown', (e) => {
+            // 1. 3D Zemin Platformu (Ada) Çiz
+            draw3DBox(0, 0, 240, -14, 240, ["#1e293b", "#0f172a", "#090d16"]);
+
+            // Zemin Izgara Çizgileri
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.15)";
+            ctx.lineWidth = 1;
+            for (let i = -100; i <= 100; i += 40) {
+                let p1 = project3D(i, 0, -100);
+                let p2 = project3D(i, 0, 100);
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+
+                let p3 = project3D(-100, 0, i);
+                let p4 = project3D(100, 0, i);
+                ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+            }
+
+            // 2. Tüm 3D Objeleri (Merkez Kule + Binalar) Derinliğe Göre Sırala
+            let renderList = [];
+
+            // Merkezdeki Ana Teknoloji Kulesi
+            renderList.push({
+                x: 0, z: 0, w: 34, d: 34,
+                h: 65,
+                colors: ["#7dd3fc", "#38bdf8", "#0284c7"],
+                bounce: coreBounce,
+                depth: project3D(0, 0, 0).depth
+            });
+
+            // İnşa edilen binalar
+            buildings.forEach(b => {
+                if (b.currentH < b.targetH) {
+                    b.currentH += (b.targetH - b.currentH) * 0.12;
+                }
+                renderList.push({
+                    x: b.x, z: b.z, w: b.w, d: b.d,
+                    h: b.currentH,
+                    colors: b.colors,
+                    bounce: 0,
+                    depth: project3D(b.x, 0, b.z).depth
+                });
+            });
+
+            // Arkadaki binaları önce, öndekileri sonra çiz (3D Derinlik Sıralaması)
+            renderList.sort((a, b) => a.depth - b.depth);
+
+            renderList.forEach(obj => {
+                draw3DBox(obj.x, obj.z, obj.w, obj.h, obj.d, obj.colors, obj.bounce);
+            });
+
+            // Animasyon güncellemeleri
+            if (coreBounce > 0.1) coreBounce *= 0.82;
+            else coreBounce = 0;
+
+            if (!isDragging) rotationAngle += 0.004;
+
+            requestAnimationFrame(render3DScene);
+        }
+
+        // --- DOKUNMATİK KONTROLLER ---
+        canvas.addEventListener('pointerdown', (e) => {
             isDragging = true;
-            previousX = e.clientX;
-            dragDistance = 0;
+            lastX = e.clientX;
+            dragDist = 0;
         });
 
-        container.addEventListener('pointermove', (e) => {
+        canvas.addEventListener('pointermove', (e) => {
             if (!isDragging) return;
-            const deltaX = e.clientX - previousX;
-            dragDistance += Math.abs(deltaX);
-            worldGroup.rotation.y += deltaX * 0.01;
-            previousX = e.clientX;
+            const dx = e.clientX - lastX;
+            dragDist += Math.abs(dx);
+            rotationAngle += dx * 0.012;
+            lastX = e.clientX;
         });
 
-        container.addEventListener('pointerup', (e) => {
+        canvas.addEventListener('pointerup', (e) => {
             isDragging = false;
-            // Eğer parmak kaydırılmadıysa (tıklama yapıldıysa) para kazan
-            if (dragDistance < 10) {
-                handleTap(e.clientX, e.clientY);
+            if (dragDist < 10) {
+                gameState.money += gameState.clickPower;
+                coreBounce = 18; // 3D kuleyi yukarı zıplat
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+                showFloatingText(e.clientX, e.clientY, gameState.clickPower);
+                updateUI();
             }
         });
-
-        function handleTap(x, y) {
-            gameState.money += gameState.clickPower;
-            coreBounce = 0.35; // 3D kristali zıplat
-            
-            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            showFloatingText(x, y, gameState.clickPower);
-            updateUI();
-        }
 
         function showFloatingText(x, y, amount) {
             const el = document.createElement('div');
@@ -311,7 +378,7 @@
             setTimeout(() => el.remove(), 800);
         }
 
-        // --- OYUN MANTIĞI VE ARAYÜZ ---
+        // --- MAĞAZA VE EKONOMİ ---
         function formatMoney(num) {
             if (num >= 1e6) return "$" + (num / 1e6).toFixed(2) + "M";
             if (num >= 1e3) return "$" + (num / 1e3).toFixed(1) + "K";
@@ -347,7 +414,7 @@
                         <h4>${upg.name} <span id="lvl-${upg.id}" style="color:#38bdf8;">Lv.${upg.count}</span></h4>
                         <p>${upg.desc}</p>
                     </div>
-                    <button class="buy-btn" id="btn-${upg.id}">${formatMoney(upg.cost)}</button>
+                    <button class="buy-btn" id="btn-${upg.id}" type="button">${formatMoney(upg.cost)}</button>
                 `;
                 list.appendChild(card);
                 document.getElementById(`btn-${upg.id}`).addEventListener('click', () => buyUpgrade(upg.id));
@@ -364,57 +431,13 @@
                 if (upg.type === "click") gameState.clickPower += upg.power;
                 else gameState.passiveIncome += upg.power;
 
-                // 3D Sahneye yeni bina dik!
-                spawn3DBuilding(upg.color, upg.height);
+                spawnBuilding(upg.colors, upg.h);
 
                 if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
                 updateUI();
             }
         }
 
-        // --- 3D ANİMASYON DÖNGÜSÜ ---
-        function animate() {
-            requestAnimationFrame(animate);
-
-            // Kristal kendi etrafında dönsün
-            coreMesh.rotation.y += 0.02;
-            coreMesh.rotation.x += 0.01;
-
-            // Tıklama zıplama efekti
-            if (coreBounce > 0) {
-                const s = 1 + coreBounce;
-                coreMesh.scale.set(s, s, s);
-                coreBounce *= 0.85;
-                if (coreBounce < 0.01) coreBounce = 0;
-            } else {
-                coreMesh.scale.set(1, 1, 1);
-            }
-
-            // Yeni inşa edilen binaların yerden yükselme animasyonu
-            buildings.forEach(b => {
-                if (b.mesh.scale.y < b.targetScale) {
-                    b.mesh.scale.x += (b.targetScale - b.mesh.scale.x) * 0.15;
-                    b.mesh.scale.y += (b.targetScale - b.mesh.scale.y) * 0.15;
-                    b.mesh.scale.z += (b.targetScale - b.mesh.scale.z) * 0.15;
-                }
-            });
-
-            // Ada çok hafif kendi kendine dönsün (kullanıcı dokunmuyorsa)
-            if (!isDragging) {
-                worldGroup.rotation.y += 0.002;
-            }
-
-            renderer.render(scene, camera);
-        }
-
-        // Ekran boyutu değişirse 3D kamerayı ayarla
-        window.addEventListener('resize', () => {
-            camera.aspect = container.clientWidth / container.clientHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(container.clientWidth, container.clientHeight);
-        });
-
-        // Pasif Gelir Döngüsü
         setInterval(() => {
             if (gameState.passiveIncome > 0) {
                 gameState.money += gameState.passiveIncome / 10;
@@ -424,7 +447,7 @@
 
         renderShop();
         updateUI();
-        animate();
+        render3DScene();
     </script>
 </body>
 </html>
