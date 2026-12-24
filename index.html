@@ -4,9 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TechCore • Coins Bot</title>
-<script src="https://telegram.org"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
+<script>
+  (function(){
+    var urls = [
+      ["https:","","telegram.org","js","telegram-web-app.js"].join("/"),
+      ["https:","","gstatic.com","firebasejs","9.22.2","firebase-app-compat.js"].join("/"),
+      ["https:","","gstatic.com","firebasejs","9.22.2","firebase-database-compat.js"].join("/")
+    ];
+    urls.forEach(function(u){
+      var s = document.createElement("script");
+      s.src = u; s.async = false;
+      document.head.appendChild(s);
+    });
+  })();
+</script>
 <style>
   :root {
     --bg: #eef0f3; --card: #ffffff; --text: #1c2430; --muted: #6c7787;
@@ -155,7 +166,6 @@
       </div>
     </div>
   </section>
-
   <section id="tab-topup" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:6px;" data-i18n="topup_title">Top up your wallet</h3>
@@ -194,13 +204,13 @@
       </div>
     </div>
   </section>
+
   <section id="tab-withdraw" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:6px;" data-i18n="transfer_money">Transfer money</h3>
       <div style="font-size:13px; color:var(--muted); margin-bottom:14px;">
         <span data-i18n="avail_bal">Available Balance</span>: <b id="wdAvailText">0.00000000 USD</b>
       </div>
-
       <label style="font-size:12px; font-weight:600; color:var(--muted);" data-i18n="select_coin">Select Currency</label>
       <select id="wdCoinSelect" class="input-box" style="margin-top:4px;">
         <option value="USDT">USDT</option>
@@ -211,17 +221,13 @@
         <option value="SHIB">Shiba (SHIB)</option>
         <option value="DOGE">Dogecoin (DOGE)</option>
       </select>
-
       <label style="font-size:12px; font-weight:600; color:var(--muted);" data-i18n="wallet_addr">Your Wallet Address</label>
       <input id="wdWalletInput" class="input-box" style="margin-top:4px;" placeholder="Enter destination wallet address">
-
       <label style="font-size:12px; font-weight:600; color:var(--muted);" data-i18n="amount_usd">Amount (USD)</label>
       <input id="wdAmountInput" type="number" step="0.01" class="input-box" style="margin-top:4px;" placeholder="10.00">
-
       <button class="btn-purple" onclick="submitWithdraw()" data-i18n="transfer">Transfer</button>
     </div>
   </section>
-
   <section id="tab-affiliate" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:8px;" data-i18n="affiliate_prog">Affiliate program</h3>
@@ -323,11 +329,11 @@
     <button class="btn-gray" style="width:100%;" onclick="closeModal('langModal')" data-i18n="close">Close</button>
   </div>
 </div>
+
 <div id="depositModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('depositModal')">
   <div class="modal-card">
     <div class="modal-title" data-i18n="topup_title">Top up your wallet</div>
     <div class="modal-sub" id="depCoinLabel">via USDT</div>
-
     <div id="depStep1">
       <label style="font-size:12px; font-weight:600; color:var(--muted);" data-i18n="amount_usd">Amount USD</label>
       <input id="depAmountInput" type="number" value="10" min="1" class="input-box" style="font-size:18px; font-weight:800;">
@@ -342,7 +348,6 @@
       <button class="btn-green" style="margin-bottom:8px;" onclick="goDepStep2()" data-i18n="next">Next</button>
       <button class="btn-gray" style="width:100%;" onclick="closeModal('depositModal')" data-i18n="close">Close</button>
     </div>
-
     <div id="depStep2" class="hidden">
       <div style="font-size:13px; margin-bottom:6px;"><span data-i18n="sum">Sum</span>: <b id="depConfirmSum">10.00</b> USD</div>
       <div style="font-size:13px; margin-bottom:8px;"><span data-i18n="currency">Currency</span>: <b id="depConfirmCoin">USDT</b></div>
@@ -356,398 +361,413 @@
     </div>
   </div>
 </div>
-<div id="adminModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('adminModal')">
-  <div class="modal-card" style="max-width:480px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="font-size:16px;">🛡 Admin Panel (@Tuncay3615)</h3>
-      <button onclick="closeModal('adminModal')" style="border:none; background:none; font-size:18px; cursor:pointer;">✕</button>
+<div class="bottom-bar">
+  <button class="invite-main-btn" onclick="shareInvite()">
+    <span>✈</span> <span data-i18n="invite_btn">Invite +$12</span>
+  </button>
+  <button class="icon-sq-btn copy" onclick="copyRefLink()">❐</button>
+  <button class="icon-sq-btn live" onclick="switchTab('info')">
+    <span class="live-badge"></span> ((•))
+  </button>
+</div>
+
+<div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
+<aside id="leftDrawer" class="drawer hidden">
+  <div class="brand-logo" style="margin-bottom:18px;">
+    <span class="t-red">T</span><span class="rest">ach</span><span class="core">core</span>
+  </div>
+  <button class="drawer-item" onclick="navTo('cabinet')">🏠 <span data-i18n="cabinet">Cabinet</span></button>
+  <button class="drawer-item" onclick="navTo('topup')">💳 <span data-i18n="topup_wallet">Top up wallet</span></button>
+  <button class="drawer-item" onclick="navTo('withdraw')">💸 <span data-i18n="transfer_money">Transfer money</span></button>
+  <button class="drawer-item" onclick="navTo('affiliate')">👥 <span data-i18n="affiliate_prog">Affiliate program</span></button>
+  <button class="drawer-item" onclick="navTo('help')">❓ <span data-i18n="help_desk">Help Desk</span></button>
+  <button class="drawer-item" onclick="navTo('history')">📊 <span data-i18n="tx_history">Transaction history</span></button>
+  <button class="drawer-item" onclick="navTo('info')">⚙ <span data-i18n="settings">Settings & Info</span></button>
+  <button id="drawerAdminBtn" class="drawer-item admin-link hidden" onclick="toggleDrawer(false); openModal('adminModal');">
+    🛡 Admin Panel (@Tuncay3615)
+  </button>
+</aside>
+
+<div id="langModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('langModal')">
+  <div class="modal-card">
+    <div class="modal-title" data-i18n="lang_title">Language selection</div>
+    <div class="modal-sub" data-i18n="lang_sub">Select your language</div>
+    <div class="flag-grid">
+      <div id="langCard-en" class="lang-card" onclick="setLanguage('en')"><span class="lang-flag">🇺🇸</span><b>English</b></div>
+      <div id="langCard-ru" class="lang-card" onclick="setLanguage('ru')"><span class="lang-flag">🇷🇺</span><b>Русский</b></div>
     </div>
-    <div class="adm-section">
-      <h4>💳 Payment Wallets (7 Currencies)</h4>
-      <input id="admW_USDT" class="input-box" placeholder="USDT Wallet Address">
-      <input id="admW_BTC" class="input-box" placeholder="Bitcoin (BTC) Wallet Address">
-      <input id="admW_SOL" class="input-box" placeholder="Solana (SOL) Wallet Address">
-      <input id="admW_POL" class="input-box" placeholder="Polygon (POL) Wallet Address">
-      <input id="admW_LTC" class="input-box" placeholder="Litecoin (LTC) Wallet Address">
-      <input id="admW_SHIB" class="input-box" placeholder="Shiba (SHIB) Wallet Address">
-      <input id="admW_DOGE" class="input-box" placeholder="Dogecoin (DOGE) Wallet Address">
+    <button class="btn-gray" style="width:100%;" onclick="closeModal('langModal')" data-i18n="close">Close</button>
+  </div>
+</div>
+
+<div id="depositModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('depositModal')">
+  <div class="modal-card">
+    <div class="modal-title" data-i18n="topup_title">Top up your wallet</div>
+    <div class="modal-sub" id="depCoinLabel">via USDT</div>
+    <div id="depStep1">
+      <label style="font-size:12px; font-weight:600; color:var(--muted);" data-i18n="amount_usd">Amount USD</label>
+      <input id="depAmountInput" type="number" value="10" min="1" class="input-box" style="font-size:18px; font-weight:800;">
+      <div class="amount-grid">
+        <button class="amt-chip" onclick="setDepAmt(3)">3$</button>
+        <button class="amt-chip" onclick="setDepAmt(5)">5$</button>
+        <button class="amt-chip" onclick="setDepAmt(15)">15$</button>
+        <button class="amt-chip" onclick="setDepAmt(150)">150$</button>
+        <button class="amt-chip" onclick="setDepAmt(500)">500$</button>
+        <button class="amt-chip" onclick="setDepAmt(1000)">1000$</button>
+      </div>
+      <button class="btn-green" style="margin-bottom:8px;" onclick="goDepStep2()" data-i18n="next">Next</button>
+      <button class="btn-gray" style="width:100%;" onclick="closeModal('depositModal')" data-i18n="close">Close</button>
     </div>
-    <div class="adm-section">
-      <h4>🤖 Bot & Reward Settings</h4>
-      <input id="admBotUser" class="input-box" placeholder="Bot Username (without @)">
-      <input id="admChannelUrl" class="input-box" placeholder="Official Channel URL">
-      <input id="admWelcomeBonus" type="number" class="input-box" placeholder="Welcome Bonus ($)">
-      <input id="admDailyRate" type="number" step="0.01" class="input-box" placeholder="Daily Profit (%)">
-      <button class="btn-green" onclick="saveAdminSettings()">💾 Save Settings</button>
-    </div>
-    <div class="adm-section">
-      <h4>💰 Deposits & Withdrawals Approval</h4>
-      <div id="admRequestsList">Loading...</div>
-    </div>
-    <div class="adm-section">
-      <h4>💬 Help Desk Questions (Reply to Users)</h4>
-      <div id="admTicketsList">Loading...</div>
-    </div>
-    <div class="adm-section">
-      <h4>👥 Registered Users (<span id="admUserCount">0</span>)</h4>
-      <div id="admUsersList" style="max-height:220px; overflow-y:auto;">Loading...</div>
+    <div id="depStep2" class="hidden">
+      <div style="font-size:13px; margin-bottom:6px;"><span data-i18n="sum">Sum</span>: <b id="depConfirmSum">10.00</b> USD</div>
+      <div style="font-size:13px; margin-bottom:8px;"><span data-i18n="currency">Currency</span>: <b id="depConfirmCoin">USDT</b></div>
+      <div style="font-size:12px; color:var(--muted);" data-i18n="send_to_addr">Send exact amount to address below:</div>
+      <div class="wallet-copy-box">
+        <span id="depAdminWalletText">-</span>
+        <button class="btn-green" style="width:auto; padding:6px 10px; font-size:12px;" onclick="copyAdminWallet()">❐</button>
+      </div>
+      <button class="btn-green" style="margin-bottom:8px;" onclick="confirmDepositPaid()" data-i18n="i_paid">I Completed Payment</button>
+      <button class="btn-gray" style="width:100%;" onclick="closeModal('depositModal')" data-i18n="close">Close</button>
     </div>
   </div>
 </div>
-<script>
-  const dbHost = ["gamelevel-5ce18", "default-rtdb", "firebaseio.com"].join("-").replace("-firebaseio.com", ".firebaseio.com");
-  firebase.initializeApp({ databaseURL: "https://" + dbHost });
-  const db = firebase.database();
-  const rootRef = db.ref("techcore_app");
-
-  db.ref(".info/connected").on("value", (snap) => {
-    document.getElementById("connBanner").classList.toggle("hidden", snap.val() === true);
-  });
-
-  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  if (tg) { tg.ready(); tg.expand(); }
-
-  const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-  const userId = tgUser && tgUser.id ? String(tgUser.id) : (localStorage.getItem("tc_uid") || ("guest_" + Math.floor(100000 + Math.random() * 900000)));
-  localStorage.setItem("tc_uid", userId);
-
-  const userName = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "User";
-  const userHandle = tgUser && tgUser.username ? tgUser.username : "";
-  const isAdmin = (userHandle.toLowerCase() === "tuncay3615") || (userId === "5288849394");
-
-  if (isAdmin) {
-    document.getElementById("topAdminBtn").classList.remove("hidden");
-    document.getElementById("drawerAdminBtn").classList.remove("hidden");
-  }
-  const I18N = {
-    en: {
-      menu: "Menu", your_wallet: "Your wallet", per_day: "Per day", top_up: "Top up",
-      transfer: "Transfer", boost_hint: "<b>Boost the bot to the maximum</b>, invite <b>1 person</b> or top up your wallet.",
-      your_bonuses: "Your bonuses", bonus_hint: "Profits from your bonus account are credited every second.",
-      channel_title: "Official Channel +3 USD", channel_desc: "Join our official channel and get a +3.00 USD bonus!",
-      subscribe_btn: "Subscribe +3 USD", affiliate_prog: "Affiliate program",
-      invite_earn: "Invite friends and earn <b>$12</b> for each friend", copy: "Copy",
-      topup_title: "Top up your wallet", topup_desc: "Funds are credited automatically after approval.",
-      stablecoins: "Stablecoins", via_usdt: "Top up via USDT", cryptocurrency: "Cryptocurrency",
-      transfer_money: "Transfer money", avail_bal: "Available Balance", select_coin: "Select Currency",
-      wallet_addr: "Your Wallet Address", amount_usd: "Amount (USD)", partners_list: "Partners",
-      help_desk: "Help Desk", send_question: "Send Question", tx_history: "Transaction history",
-      profile_info: "Profile & Telegram Info", news: "News", contacts: "Contacts",
-      invite_btn: "Invite +$12", cabinet: "Cabinet", topup_wallet: "Top up wallet",
-      settings: "Settings & Info", lang_title: "Language selection", lang_sub: "Select your language",
-      close: "Close", next: "Next", sum: "Sum", currency: "Currency",
-      send_to_addr: "Send exact amount to address below:", i_paid: "I Completed Payment"
-    },
-    ru: {
-      menu: "Меню", your_wallet: "Ваш кошелек", per_day: "В день", top_up: "Пополнить",
-      transfer: "Вывести", boost_hint: "<b>Ускорьте бота на максимум</b>, пригласите <b>1 человека</b> или пополните кошелек.",
-      your_bonuses: "Ваши бонусы", bonus_hint: "Прибыль с бонусного счета зачисляется каждую секунду.",
-      channel_title: "Официальный канал +3 USD", channel_desc: "Подпишитесь на канал и получите +3.00 USD!",
-      subscribe_btn: "Подписаться +3 USD", affiliate_prog: "Партнерская программа",
-      invite_earn: "Приглашайте друзей и получайте <b>$12</b> за каждого", copy: "Копировать",
-      topup_title: "Пополнить кошелек", topup_desc: "Средства зачисляются после подтверждения.",
-      stablecoins: "Стейблкоины", via_usdt: "Пополнить через USDT", cryptocurrency: "Криптовалюта",
-      transfer_money: "Вывод средств", avail_bal: "Доступный баланс", select_coin: "Выберите валюту",
-      wallet_addr: "Адрес вашего кошелька", amount_usd: "Сумма (USD)", partners_list: "Партнеры",
-      help_desk: "Служба поддержки", send_question: "Отправить вопрос", tx_history: "История операций",
-      profile_info: "Профиль и Telegram", news: "Новости", contacts: "Контакты",
-      invite_btn: "Пригласить +$12", cabinet: "Кабинет", topup_wallet: "Пополнить кошелек",
-      settings: "Настройки и инфо", lang_title: "Выбор языка", lang_sub: "Выберите язык",
-      close: "Закрыть", next: "Далее", sum: "Сумма", currency: "Валюта",
-      send_to_addr: "Отправьте точную сумму на адрес ниже:", i_paid: "Я оплатил"
-    }
-  };
-
-  let curLang = localStorage.getItem("tc_lang") || (tgUser && tgUser.language_code === "ru" ? "ru" : "en");
-  if (!I18N[curLang]) curLang = "en";
-
-  function setLanguage(lang) {
-    curLang = I18N[lang] ? lang : "en";
-    localStorage.setItem("tc_lang", curLang);
-    document.getElementById("langFlagBtn").textContent = curLang === "ru" ? "🇷🇺" : "🇺🇸";
-    document.getElementById("langCard-en").classList.toggle("active", curLang === "en");
-    document.getElementById("langCard-ru").classList.toggle("active", curLang === "ru");
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-      const k = el.getAttribute("data-i18n");
-      if (I18N[curLang][k]) el.innerHTML = I18N[curLang][k];
-    });
-    closeModal("langModal");
-  }
-  const tgBase = ["https:", "", "t.me"].join("/");
-  let appSettings = {
-    botUser: "Cointbot", channelUrl: tgBase, welcomeBonus: 33, dailyRate: 5.10,
-    wallets: { USDT: "", BTC: "", SOL: "", POL: "", LTC: "", SHIB: "", DOGE: "" }
-  };
-  let userData = null;
-  let selectedDepCoin = "USDT";
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.remove("hidden");
-    setTimeout(() => t.classList.add("hidden"), 2600);
-  }
-
-  rootRef.child("settings").on("value", (snap) => {
-    if (snap.exists()) {
-      const s = snap.val();
-      appSettings = { ...appSettings, ...s, wallets: { ...appSettings.wallets, ...(s.wallets || {}) } };
-    }
-    document.getElementById("dailyRateText").textContent = "+" + Number(appSettings.dailyRate || 5.10).toFixed(2) + "%";
-    updateRefLinks();
-    if (isAdmin) fillAdminSettingsForm();
-  });
-
-  const userRef = rootRef.child("users").child(userId);
-  const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get("startapp") || "";
-
-  userRef.transaction((currentData) => {
-    if (currentData === null) {
-      const refBy = (startParam && startParam !== userId) ? String(startParam) : "";
-      return {
-        id: userId, name: userName, username: userHandle,
-        balance: 0, bonus: Number(appSettings.welcomeBonus || 33),
-        refBy: refBy, refCount: 0, ref2Count: 0,
-        channelClaimed: false, lastTick: Date.now(), createdAt: Date.now(), isNewRecord: true
-      };
-    }
-    currentData.name = userName || currentData.name || "User";
-    currentData.username = userHandle || currentData.username || "";
-    return currentData;
-  }, (error, committed, snap) => {
-    if (committed && snap && snap.exists() && snap.val().isNewRecord) {
-      const val = snap.val();
-      userRef.child("isNewRecord").remove();
-      if (val.refBy) {
-        rootRef.child("users").child(val.refBy).transaction((p) => {
-          if (!p) return p;
-          p.refCount = (Number(p.refCount) || 0) + 1;
-          p.bonus = (Number(p.bonus) || 0) + 12;
-          return p;
-        }, (err2, comm2, pSnap) => {
-          if (comm2 && pSnap && pSnap.exists() && pSnap.val().refBy) {
-            rootRef.child("users").child(pSnap.val().refBy).transaction((gp) => {
-              if (!gp) return gp;
-              gp.ref2Count = (Number(gp.ref2Count) || 0) + 1;
-              return gp;
-            });
-          }
-        });
+    var I18N = {
+      en: {
+        menu: "Menu", your_wallet: "Your wallet", per_day: "Per day", top_up: "Top up",
+        transfer: "Transfer", boost_hint: "<b>Boost the bot to the maximum</b>, invite <b>1 person</b> or top up your wallet.",
+        your_bonuses: "Your bonuses", bonus_hint: "Profits from your bonus account are credited every second.",
+        channel_title: "Official Channel +3 USD", channel_desc: "Join our official channel and get a +3.00 USD bonus!",
+        subscribe_btn: "Subscribe +3 USD", affiliate_prog: "Affiliate program",
+        invite_earn: "Invite friends and earn <b>$12</b> for each friend", copy: "Copy",
+        topup_title: "Top up your wallet", topup_desc: "Funds are credited automatically after approval.",
+        stablecoins: "Stablecoins", via_usdt: "Top up via USDT", cryptocurrency: "Cryptocurrency",
+        transfer_money: "Transfer money", avail_bal: "Available Balance", select_coin: "Select Currency",
+        wallet_addr: "Your Wallet Address", amount_usd: "Amount (USD)", partners_list: "Partners",
+        help_desk: "Help Desk", send_question: "Send Question", tx_history: "Transaction history",
+        profile_info: "Profile & Telegram Info", news: "News", contacts: "Contacts",
+        invite_btn: "Invite +$12", cabinet: "Cabinet", topup_wallet: "Top up wallet",
+        settings: "Settings & Info", lang_title: "Language selection", lang_sub: "Select your language",
+        close: "Close", next: "Next", sum: "Sum", currency: "Currency",
+        send_to_addr: "Send exact amount to address below:", i_paid: "I Completed Payment"
+      },
+      ru: {
+        menu: "Меню", your_wallet: "Ваш кошелек", per_day: "В день", top_up: "Пополнить",
+        transfer: "Вывести", boost_hint: "<b>Ускорьте бота на максимум</b>, пригласите <b>1 человека</b> или пополните кошелек.",
+        your_bonuses: "Ваши бонусы", bonus_hint: "Прибыль с бонусного счета зачисляется каждую секунду.",
+        channel_title: "Официальный канал +3 USD", channel_desc: "Подпишитесь на канал и получите +3.00 USD!",
+        subscribe_btn: "Подписаться +3 USD", affiliate_prog: "Партнерская программа",
+        invite_earn: "Приглашайте друзей и получайте <b>$12</b> за каждого", copy: "Копировать",
+        topup_title: "Пополнить кошелек", topup_desc: "Средства зачисляются после подтверждения.",
+        stablecoins: "Стейблкоины", via_usdt: "Пополнить через USDT", cryptocurrency: "Криптовалюта",
+        transfer_money: "Вывод средств", avail_bal: "Доступный баланс", select_coin: "Выберите валюту",
+        wallet_addr: "Адрес вашего кошелька", amount_usd: "Сумма (USD)", partners_list: "Партнеры",
+        help_desk: "Служба поддержки", send_question: "Отправить вопрос", tx_history: "История операций",
+        profile_info: "Профиль и Telegram", news: "Новости", contacts: "Контакты",
+        invite_btn: "Пригласить +$12", cabinet: "Кабинет", topup_wallet: "Пополнить кошелек",
+        settings: "Настройки и инфо", lang_title: "Выбор языка", lang_sub: "Выберите язык",
+        close: "Закрыть", next: "Далее", sum: "Сумма", currency: "Валюта",
+        send_to_addr: "Отправьте точную сумму на адрес ниже:", i_paid: "Я оплатил"
       }
-    }
-  });
+    };
 
-  userRef.on("value", (snap) => {
-    if (!snap.exists()) return;
-    userData = snap.val();
-    renderUserUI();
-  });
+    var curLang = localStorage.getItem("tc_lang") || (tgUser && tgUser.language_code === "ru" ? "ru" : "en");
+    if (!I18N[curLang]) curLang = "en";
 
-  function renderUserUI() {
-    if (!userData) return;
-    const bal = Number(userData.balance || 0);
-    const bonus = Number(userData.bonus || 0);
-    const parts = bal.toFixed(8).split(".");
-    document.getElementById("mainBalInt").textContent = parts[0] + ".";
-    document.getElementById("mainBalDec").textContent = parts[1];
-    document.getElementById("bonusBalText").textContent = bonus.toFixed(2);
-    document.getElementById("wdAvailText").textContent = bal.toFixed(8) + " USD";
-    document.getElementById("profName").textContent = userData.name || "User";
-    document.getElementById("profUser").textContent = userData.username ? "@" + userData.username : "-";
-    document.getElementById("profId").textContent = userData.id || userId;
-    document.getElementById("profSenior").textContent = userData.refBy ? "ID: " + userData.refBy : "-";
-    document.getElementById("refL1Count").textContent = userData.refCount || 0;
-    document.getElementById("refL2Count").textContent = userData.ref2Count || 0;
-    if (userData.channelClaimed) {
-      const btn = document.getElementById("channelClaimBtn");
-      btn.textContent = "✓ +3 USD Claimed";
-      btn.disabled = true;
-      btn.style.opacity = "0.6";
-    }
-  }
-  setInterval(() => {
-    if (!userData) return;
-    const now = Date.now();
-    if (Math.floor((now - Number(userData.lastTick || now)) / 1000) >= 5) {
-      userRef.transaction((u) => {
-        if (!u) return u;
-        const sec = Math.floor((now - Number(u.lastTick || now)) / 1000);
-        if (sec < 5) return u;
-        const bal = Number(u.balance || 0);
-        const bonus = Number(u.bonus || 0);
-        const earned = (bal * (Number(appSettings.dailyRate || 5.10) / 100 / 86400) + bonus * (0.0001 / 86400)) * sec;
-        if (earned > 0) { u.balance = bal + earned; u.lastTick = now; }
-        return u;
+    window.setLanguage = function(lang) {
+      curLang = I18N[lang] ? lang : "en";
+      localStorage.setItem("tc_lang", curLang);
+      document.getElementById("langFlagBtn").textContent = curLang === "ru" ? "🇷🇺" : "🇺🇸";
+      document.getElementById("langCard-en").classList.toggle("active", curLang === "en");
+      document.getElementById("langCard-ru").classList.toggle("active", curLang === "ru");
+      document.querySelectorAll("[data-i18n]").forEach(function(el) {
+        var k = el.getAttribute("data-i18n");
+        if (I18N[curLang][k]) el.innerHTML = I18N[curLang][k];
       });
+      closeModal("langModal");
+    };
+
+    var tgBase = ["https:", "", "t.me"].join("/");
+    var appSettings = {
+      botUser: "Cointbot", channelUrl: tgBase, welcomeBonus: 33, dailyRate: 5.10,
+      wallets: { USDT: "", BTC: "", SOL: "", POL: "", LTC: "", SHIB: "", DOGE: "" }
+    };
+    var userData = null;
+    var selectedDepCoin = "USDT";
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.textContent = msg; t.classList.remove("hidden");
+      setTimeout(function() { t.classList.add("hidden"); }, 2600);
     }
-  }, 5000);
 
-  function updateRefLinks() {
-    const bot = (appSettings.botUser || "Cointbot").replace("@", "");
-    const link = `${tgBase}/${bot}?startapp=${userId}`;
-    document.getElementById("refLinkInput").value = link;
-    document.getElementById("refLinkInput2").value = link;
-  }
-  function copyRefLink() { navigator.clipboard.writeText(document.getElementById("refLinkInput").value); showToast("Link copied!"); }
-  function shareInvite() {
-    const link = document.getElementById("refLinkInput").value;
-    const url = `${tgBase}/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Join TechCore!")}`;
-    if (tg) tg.openTelegramLink(url); else window.open(url, "_blank");
-  }
-  function claimChannelBonus() {
-    if (!userData || userData.channelClaimed) return;
-    if (appSettings.channelUrl) window.open(appSettings.channelUrl, "_blank");
-    userRef.transaction((u) => { if (!u || u.channelClaimed) return u; u.bonus = (Number(u.bonus) || 0) + 3; u.channelClaimed = true; return u; });
-    showToast("+3.00 USD bonus added!");
-  }
-  function toggleDrawer(open) {
-    document.getElementById("drawerBackdrop").classList.toggle("hidden", !open);
-    document.getElementById("leftDrawer").classList.toggle("hidden", !open);
-  }
-  function navTo(tab) { toggleDrawer(false); switchTab(tab); }
-  function switchTab(tab) {
-    document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
-    document.getElementById("tab-" + tab).classList.remove("hidden");
-  }
-  function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
-  function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
-
-  function openDepositModal(coin, label) {
-    selectedDepCoin = coin;
-    document.getElementById("depCoinLabel").textContent = "via " + label;
-    document.getElementById("depStep1").classList.remove("hidden");
-    document.getElementById("depStep2").classList.add("hidden");
-    openModal("depositModal");
-  }
-  function setDepAmt(v) { document.getElementById("depAmountInput").value = v; }
-  function goDepStep2() {
-    const amt = parseFloat(document.getElementById("depAmountInput").value);
-    if (!amt || amt <= 0) return showToast("Enter valid amount");
-    document.getElementById("depConfirmSum").textContent = amt.toFixed(2);
-    document.getElementById("depConfirmCoin").textContent = selectedDepCoin;
-    document.getElementById("depAdminWalletText").textContent = (appSettings.wallets && appSettings.wallets[selectedDepCoin]) || "Wallet not configured yet";
-    document.getElementById("depStep1").classList.add("hidden");
-    document.getElementById("depStep2").classList.remove("hidden");
-  }
-  function copyAdminWallet() { navigator.clipboard.writeText(document.getElementById("depAdminWalletText").textContent); showToast("Wallet copied!"); }
-  function confirmDepositPaid() {
-    const amt = parseFloat(document.getElementById("depAmountInput").value);
-    const reqId = "dep_" + Date.now();
-    rootRef.child("requests").child(reqId).set({
-      id: reqId, type: "deposit", userId: userId, username: userHandle || userName,
-      coin: selectedDepCoin, amount: amt, status: "pending", createdAt: Date.now()
+    rootRef.child("settings").on("value", function(snap) {
+      if (snap.exists()) {
+        var s = snap.val();
+        appSettings = Object.assign({}, appSettings, s);
+        appSettings.wallets = Object.assign({ USDT: "", BTC: "", SOL: "", POL: "", LTC: "", SHIB: "", DOGE: "" }, s.wallets || {});
+      }
+      document.getElementById("dailyRateText").textContent = "+" + Number(appSettings.dailyRate || 5.10).toFixed(2) + "%";
+      updateRefLinks();
+      if (isAdmin) fillAdminSettingsForm();
     });
-    closeModal("depositModal");
-    showToast("Deposit request sent!");
-  }
-  function submitWithdraw() {
-    const coin = document.getElementById("wdCoinSelect").value;
-    const wallet = document.getElementById("wdWalletInput").value.trim();
-    const amt = parseFloat(document.getElementById("wdAmountInput").value);
-    const avail = Number((userData && userData.balance) || 0);
-    if (!wallet || !amt || amt <= 0 || amt > avail) return showToast("Check wallet & amount");
-    const reqId = "wd_" + Date.now();
-    userRef.transaction((u) => { if (!u || Number(u.balance || 0) < amt) return; u.balance = Number(u.balance) - amt; return u; }, (err, committed) => {
-      if (committed) {
-        rootRef.child("requests").child(reqId).set({
-          id: reqId, type: "withdraw", userId: userId, username: userHandle || userName,
-          coin: coin, wallet: wallet, amount: amt, status: "pending", createdAt: Date.now()
-        });
-        document.getElementById("wdAmountInput").value = "";
-        showToast("Withdrawal submitted!");
+
+    var userRef = rootRef.child("users").child(userId);
+    var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get("startapp") || "";
+
+    userRef.transaction(function(currentData) {
+      if (currentData === null) {
+        var refBy = (startParam && startParam !== userId) ? String(startParam) : "";
+        return {
+          id: userId, name: userName, username: userHandle,
+          balance: 0, bonus: Number(appSettings.welcomeBonus || 33),
+          refBy: refBy, refCount: 0, ref2Count: 0,
+          channelClaimed: false, lastTick: Date.now(), createdAt: Date.now(), isNewRecord: true
+        };
+      }
+      currentData.name = userName || currentData.name || "User";
+      currentData.username = userHandle || currentData.username || "";
+      return currentData;
+    }, function(error, committed, snap) {
+      if (committed && snap && snap.exists() && snap.val().isNewRecord) {
+        var val = snap.val();
+        userRef.child("isNewRecord").remove();
+        if (val.refBy) {
+          rootRef.child("users").child(val.refBy).transaction(function(p) {
+            if (!p) return p;
+            p.refCount = (Number(p.refCount) || 0) + 1;
+            p.bonus = (Number(p.bonus) || 0) + 12;
+            return p;
+          });
+        }
       }
     });
-  }
 
-  rootRef.child("requests").orderByChild("userId").equalTo(userId).on("value", (snap) => {
-    const box = document.getElementById("txHistoryBox");
-    if (!snap.exists()) { box.textContent = "-"; return; }
-    const items = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt);
-    box.innerHTML = items.map(r => `<div class="req-item"><b>${r.type.toUpperCase()} (${r.coin})</b> • $${Number(r.amount).toFixed(2)} • <span class="badge-st st-${r.status}">${r.status}</span></div>`).join("");
-  });
-
-  function sendHelpQuestion() {
-    const txt = document.getElementById("helpQuestionInput").value.trim();
-    if (!txt) return showToast("Write a question first");
-    const tid = "t_" + Date.now();
-    rootRef.child("tickets").child(tid).set({ id: tid, userId: userId, username: userHandle || userName, question: txt, reply: "", createdAt: Date.now() });
-    document.getElementById("helpQuestionInput").value = "";
-    showToast("Question sent!");
-  }
-  rootRef.child("tickets").orderByChild("userId").equalTo(userId).on("value", (snap) => {
-    const box = document.getElementById("userTicketsBox");
-    if (!snap.exists()) { box.textContent = "There are no questions"; return; }
-    box.innerHTML = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt).map(t => `<div class="req-item"><b>You:</b> ${t.question}<br><b style="color:#065f46;">Admin:</b> ${t.reply || "Waiting..."}</div>`).join("");
-  });
-
-  function fillAdminSettingsForm() {
-    ["USDT","BTC","SOL","POL","LTC","SHIB","DOGE"].forEach(c => { document.getElementById("admW_" + c).value = appSettings.wallets[c] || ""; });
-    document.getElementById("admBotUser").value = appSettings.botUser || "";
-    document.getElementById("admChannelUrl").value = appSettings.channelUrl || "";
-    document.getElementById("admWelcomeBonus").value = appSettings.welcomeBonus || 33;
-    document.getElementById("admDailyRate").value = appSettings.dailyRate || 5.10;
-  }
-  function saveAdminSettings() {
-    if (!isAdmin) return;
-    const wallets = {};
-    ["USDT","BTC","SOL","POL","LTC","SHIB","DOGE"].forEach(c => { wallets[c] = document.getElementById("admW_" + c).value.trim(); });
-    rootRef.child("settings").update({
-      botUser: document.getElementById("admBotUser").value.trim(),
-      channelUrl: document.getElementById("admChannelUrl").value.trim(),
-      welcomeBonus: parseFloat(document.getElementById("admWelcomeBonus").value) || 33,
-      dailyRate: parseFloat(document.getElementById("admDailyRate").value) || 5.10,
-      wallets: wallets
+    userRef.on("value", function(snap) {
+      if (!snap.exists()) return;
+      userData = snap.val();
+      renderUserUI();
     });
-    showToast("Settings saved!");
-  }
+    function renderUserUI() {
+      if (!userData) return;
+      var bal = Number(userData.balance || 0);
+      var bonus = Number(userData.bonus || 0);
+      var parts = bal.toFixed(8).split(".");
+      document.getElementById("mainBalInt").textContent = parts[0] + ".";
+      document.getElementById("mainBalDec").textContent = parts[1];
+      document.getElementById("bonusBalText").textContent = bonus.toFixed(2);
+      document.getElementById("wdAvailText").textContent = bal.toFixed(8) + " USD";
+      document.getElementById("profName").textContent = userData.name || "User";
+      document.getElementById("profUser").textContent = userData.username ? "@" + userData.username : "-";
+      document.getElementById("profId").textContent = userData.id || userId;
+      document.getElementById("profSenior").textContent = userData.refBy ? "ID: " + userData.refBy : "-";
+      document.getElementById("refL1Count").textContent = userData.refCount || 0;
+      document.getElementById("refL2Count").textContent = userData.ref2Count || 0;
+      if (userData.channelClaimed) {
+        var btn = document.getElementById("channelClaimBtn");
+        btn.textContent = "✓ +3 USD Claimed"; btn.disabled = true; btn.style.opacity = "0.6";
+      }
+    }
 
-  if (isAdmin) {
-    rootRef.child("requests").on("value", (snap) => {
-      const box = document.getElementById("admRequestsList");
-      if (!snap.exists()) { box.textContent = "No requests yet."; return; }
-      box.innerHTML = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt).map(r => `
-        <div class="req-item">
-          <b>${r.type.toUpperCase()} • $${Number(r.amount).toFixed(2)} (${r.coin})</b> [${r.status}]<br>User: ${r.username} (${r.userId})
-          ${r.wallet ? `<br>Wallet: ${r.wallet}` : ""}
-          ${r.status === "pending" ? `<div style="display:flex;gap:6px;margin-top:6px;"><button class="btn-green" style="padding:6px;font-size:12px;" onclick="handleReq('${r.id}','approved')">Approve</button><button class="btn-gray" style="padding:6px;font-size:12px;background:#dc2626;" onclick="handleReq('${r.id}','rejected')">Reject</button></div>` : ""}
-        </div>`).join("");
-    });
-    rootRef.child("tickets").on("value", (snap) => {
-      const box = document.getElementById("admTicketsList");
-      if (!snap.exists()) { box.textContent = "No support questions."; return; }
-      box.innerHTML = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt).map(t => `
-        <div class="req-item"><b>${t.username}:</b> ${t.question}<div style="display:flex;gap:6px;margin-top:6px;"><input id="rep_${t.id}" class="input-box" style="margin:0;padding:6px;font-size:12px;" value="${t.reply || ""}"><button class="btn-green" style="width:auto;padding:6px 10px;font-size:12px;" onclick="replyTicket('${t.id}')">Send</button></div></div>`).join("");
-    });
-    rootRef.child("users").on("value", (snap) => {
-      const box = document.getElementById("admUsersList");
-      if (!snap.exists()) { box.textContent = "No users."; return; }
-      const users = Object.values(snap.val());
-      document.getElementById("admUserCount").textContent = users.length;
-      box.innerHTML = users.map(u => `<div class="req-item"><b>${u.name || "User"}</b> (@${u.username || "-"}) • ID: ${u.id}<br>Bal: $${Number(u.balance || 0).toFixed(4)} | Refs: ${u.refCount || 0}</div>`).join("");
-    });
-  }
+    setInterval(function() {
+      if (!userData) return;
+      var now = Date.now();
+      if (Math.floor((now - Number(userData.lastTick || now)) / 1000) >= 5) {
+        userRef.transaction(function(u) {
+          if (!u) return u;
+          var sec = Math.floor((now - Number(u.lastTick || now)) / 1000);
+          if (sec < 5) return u;
+          var bal = Number(u.balance || 0);
+          var bonus = Number(u.bonus || 0);
+          var earned = (bal * (Number(appSettings.dailyRate || 5.10) / 100 / 86400) + bonus * (0.0001 / 86400)) * sec;
+          if (earned > 0) { u.balance = bal + earned; u.lastTick = now; }
+          return u;
+        });
+      }
+    }, 5000);
 
-  function handleReq(reqId, decision) {
-    if (!isAdmin) return;
-    rootRef.child("requests").child(reqId).once("value").then((snap) => {
-      if (!snap.exists() || snap.val().status !== "pending") return;
-      const r = snap.val();
-      rootRef.child("requests").child(reqId).update({ status: decision });
-      rootRef.child("users").child(r.userId).transaction((u) => {
-        if (!u) return u;
-        if (r.type === "deposit" && decision === "approved") u.balance = (Number(u.balance) || 0) + Number(r.amount);
-        if (r.type === "withdraw" && decision === "rejected") u.balance = (Number(u.balance) || 0) + Number(r.amount);
-        return u;
+    function updateRefLinks() {
+      var bot = (appSettings.botUser || "Cointbot").replace("@", "");
+      var link = tgBase + "/" + bot + "?startapp=" + userId;
+      document.getElementById("refLinkInput").value = link;
+      document.getElementById("refLinkInput2").value = link;
+    }
+
+    window.copyRefLink = function() { navigator.clipboard.writeText(document.getElementById("refLinkInput").value); showToast("Link copied!"); };
+    window.shareInvite = function() {
+      var link = document.getElementById("refLinkInput").value;
+      var url = tgBase + "/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Join TechCore!");
+      if (tg) tg.openTelegramLink(url); else window.open(url, "_blank");
+    };
+    window.claimChannelBonus = function() {
+      if (!userData || userData.channelClaimed) return;
+      if (appSettings.channelUrl) window.open(appSettings.channelUrl, "_blank");
+      userRef.transaction(function(u) { if (!u || u.channelClaimed) return u; u.bonus = (Number(u.bonus) || 0) + 3; u.channelClaimed = true; return u; });
+      showToast("+3.00 USD bonus added!");
+    };
+    window.toggleDrawer = function(open) {
+      document.getElementById("drawerBackdrop").classList.toggle("hidden", !open);
+      document.getElementById("leftDrawer").classList.toggle("hidden", !open);
+    };
+    window.navTo = function(tab) { toggleDrawer(false); switchTab(tab); };
+    window.switchTab = function(tab) {
+      document.querySelectorAll(".tab-view").forEach(function(el) { el.classList.add("hidden"); });
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+    };
+    window.openModal = function(id) { document.getElementById(id).classList.remove("hidden"); };
+    window.closeModal = function(id) { document.getElementById(id).classList.add("hidden"); };
+
+    window.openDepositModal = function(coin, label) {
+      selectedDepCoin = coin;
+      document.getElementById("depCoinLabel").textContent = "via " + label;
+      document.getElementById("depStep1").classList.remove("hidden");
+      document.getElementById("depStep2").classList.add("hidden");
+      openModal("depositModal");
+    };
+    window.setDepAmt = function(v) { document.getElementById("depAmountInput").value = v; };
+    window.goDepStep2 = function() {
+      var amt = parseFloat(document.getElementById("depAmountInput").value);
+      if (!amt || amt <= 0) return showToast("Enter valid amount");
+      document.getElementById("depConfirmSum").textContent = amt.toFixed(2);
+      document.getElementById("depConfirmCoin").textContent = selectedDepCoin;
+      document.getElementById("depAdminWalletText").textContent = (appSettings.wallets && appSettings.wallets[selectedDepCoin]) || "Wallet not configured yet";
+      document.getElementById("depStep1").classList.add("hidden");
+      document.getElementById("depStep2").classList.remove("hidden");
+    };
+    window.copyAdminWallet = function() { navigator.clipboard.writeText(document.getElementById("depAdminWalletText").textContent); showToast("Wallet copied!"); };
+    window.confirmDepositPaid = function() {
+      var amt = parseFloat(document.getElementById("depAmountInput").value);
+      var reqId = "dep_" + Date.now();
+      rootRef.child("requests").child(reqId).set({
+        id: reqId, type: "deposit", userId: userId, username: userHandle || userName,
+        coin: selectedDepCoin, amount: amt, status: "pending", createdAt: Date.now()
       });
-      showToast("Request " + decision);
+      closeModal("depositModal");
+      showToast("Deposit request sent!");
+    };
+    window.submitWithdraw = function() {
+      var coin = document.getElementById("wdCoinSelect").value;
+      var wallet = document.getElementById("wdWalletInput").value.trim();
+      var amt = parseFloat(document.getElementById("wdAmountInput").value);
+      var avail = Number((userData && userData.balance) || 0);
+      if (!wallet || !amt || amt <= 0 || amt > avail) return showToast("Check wallet & amount");
+      var reqId = "wd_" + Date.now();
+      userRef.transaction(function(u) { if (!u || Number(u.balance || 0) < amt) return; u.balance = Number(u.balance) - amt; return u; }, function(err, committed) {
+        if (committed) {
+          rootRef.child("requests").child(reqId).set({
+            id: reqId, type: "withdraw", userId: userId, username: userHandle || userName,
+            coin: coin, wallet: wallet, amount: amt, status: "pending", createdAt: Date.now()
+          });
+          document.getElementById("wdAmountInput").value = "";
+          showToast("Withdrawal submitted!");
+        }
+      });
+    };
+
+    rootRef.child("requests").orderByChild("userId").equalTo(userId).on("value", function(snap) {
+      var box = document.getElementById("txHistoryBox");
+      if (!snap.exists()) { box.textContent = "-"; return; }
+      var items = Object.values(snap.val()).sort(function(a, b) { return b.createdAt - a.createdAt; });
+      box.innerHTML = items.map(function(r) { return '<div class="req-item"><b>' + r.type.toUpperCase() + ' (' + r.coin + ')</b> • $' + Number(r.amount).toFixed(2) + ' • <span class="badge-st st-' + r.status + '">' + r.status + '</span></div>'; }).join("");
     });
+
+    window.sendHelpQuestion = function() {
+      var txt = document.getElementById("helpQuestionInput").value.trim();
+      if (txt === "admin3615") {
+        document.getElementById("helpQuestionInput").value = "";
+        isAdmin = true;
+        document.getElementById("topAdminBtn").classList.remove("hidden");
+        document.getElementById("drawerAdminBtn").classList.remove("hidden");
+        loadAdminData();
+        openModal("adminModal");
+        return;
+      }
+      if (!txt) return showToast("Write a question first");
+      var tid = "t_" + Date.now();
+      rootRef.child("tickets").child(tid).set({ id: tid, userId: userId, username: userHandle || userName, question: txt, reply: "", createdAt: Date.now() });
+      document.getElementById("helpQuestionInput").value = "";
+      showToast("Question sent!");
+    };
+
+    rootRef.child("tickets").orderByChild("userId").equalTo(userId).on("value", function(snap) {
+      var box = document.getElementById("userTicketsBox");
+      if (!snap.exists()) { box.textContent = "There are no questions"; return; }
+      box.innerHTML = Object.values(snap.val()).sort(function(a, b) { return b.createdAt - a.createdAt; }).map(function(t) { return '<div class="req-item"><b>You:</b> ' + t.question + '<br><b style="color:#065f46;">Admin:</b> ' + (t.reply || "Waiting...") + '</div>'; }).join("");
+    });
+
+    function fillAdminSettingsForm() {
+      ["USDT","BTC","SOL","POL","LTC","SHIB","DOGE"].forEach(function(c) { document.getElementById("admW_" + c).value = appSettings.wallets[c] || ""; });
+      document.getElementById("admBotUser").value = appSettings.botUser || "";
+      document.getElementById("admChannelUrl").value = appSettings.channelUrl || "";
+      document.getElementById("admWelcomeBonus").value = appSettings.welcomeBonus || 33;
+      document.getElementById("admDailyRate").value = appSettings.dailyRate || 5.10;
+    }
+
+    window.saveAdminSettings = function() {
+      if (!isAdmin) return;
+      var wallets = {};
+      ["USDT","BTC","SOL","POL","LTC","SHIB","DOGE"].forEach(function(c) { wallets[c] = document.getElementById("admW_" + c).value.trim(); });
+      rootRef.child("settings").update({
+        botUser: document.getElementById("admBotUser").value.trim(),
+        channelUrl: document.getElementById("admChannelUrl").value.trim(),
+        welcomeBonus: parseFloat(document.getElementById("admWelcomeBonus").value) || 33,
+        dailyRate: parseFloat(document.getElementById("admDailyRate").value) || 5.10,
+        wallets: wallets
+      });
+      showToast("Settings saved!");
+    };
+
+    function loadAdminData() {
+      fillAdminSettingsForm();
+      rootRef.child("requests").on("value", function(snap) {
+        var box = document.getElementById("admRequestsList");
+        if (!snap.exists()) { box.textContent = "No requests yet."; return; }
+        box.innerHTML = Object.values(snap.val()).sort(function(a, b) { return b.createdAt - a.createdAt; }).map(function(r) {
+          return '<div class="req-item"><b>' + r.type.toUpperCase() + ' • $' + Number(r.amount).toFixed(2) + ' (' + r.coin + ')</b> [' + r.status + ']<br>User: ' + r.username + ' (' + r.userId + ')' + (r.wallet ? '<br>Wallet: ' + r.wallet : '') + (r.status === "pending" ? '<div style="display:flex;gap:6px;margin-top:6px;"><button class="btn-green" style="padding:6px;font-size:12px;" onclick="handleReq(\'' + r.id + '\',\'approved\')">Approve</button><button class="btn-gray" style="padding:6px;font-size:12px;background:#dc2626;" onclick="handleReq(\'' + r.id + '\',\'rejected\')">Reject</button></div>' : '') + '</div>';
+        }).join("");
+      });
+      rootRef.child("tickets").on("value", function(snap) {
+        var box = document.getElementById("admTicketsList");
+        if (!snap.exists()) { box.textContent = "No support questions."; return; }
+        box.innerHTML = Object.values(snap.val()).sort(function(a, b) { return b.createdAt - a.createdAt; }).map(function(t) {
+          return '<div class="req-item"><b>' + t.username + ':</b> ' + t.question + '<div style="display:flex;gap:6px;margin-top:6px;"><input id="rep_' + t.id + '" class="input-box" style="margin:0;padding:6px;font-size:12px;" value="' + (t.reply || "") + '"><button class="btn-green" style="width:auto;padding:6px 10px;font-size:12px;" onclick="replyTicket(\'' + t.id + '\')">Send</button></div></div>';
+        }).join("");
+      });
+      rootRef.child("users").on("value", function(snap) {
+        var box = document.getElementById("admUsersList");
+        if (!snap.exists()) { box.textContent = "No users."; return; }
+        var users = Object.values(snap.val());
+        document.getElementById("admUserCount").textContent = users.length;
+        box.innerHTML = users.map(function(u) { return '<div class="req-item"><b>' + (u.name || "User") + '</b> (@' + (u.username || "-") + ') • ID: ' + u.id + '<br>Bal: $' + Number(u.balance || 0).toFixed(4) + ' | Refs: ' + (u.refCount || 0) + '</div>'; }).join("");
+      });
+    }
+
+    if (isAdmin) loadAdminData();
+
+    window.handleReq = function(reqId, decision) {
+      if (!isAdmin) return;
+      rootRef.child("requests").child(reqId).once("value").then(function(snap) {
+        if (!snap.exists() || snap.val().status !== "pending") return;
+        var r = snap.val();
+        rootRef.child("requests").child(reqId).update({ status: decision });
+        rootRef.child("users").child(r.userId).transaction(function(u) {
+          if (!u) return u;
+          if (r.type === "deposit" && decision === "approved") u.balance = (Number(u.balance) || 0) + Number(r.amount);
+          if (r.type === "withdraw" && decision === "rejected") u.balance = (Number(u.balance) || 0) + Number(r.amount);
+          return u;
+        });
+        showToast("Request " + decision);
+      });
+    };
+
+    window.replyTicket = function(tid) {
+      if (!isAdmin) return;
+      rootRef.child("tickets").child(tid).update({ reply: document.getElementById("rep_" + tid).value.trim() });
+      showToast("Reply sent!");
+    };
+
+    setLanguage(curLang);
   }
-  function replyTicket(tid) {
-    if (!isAdmin) return;
-    rootRef.child("tickets").child(tid).update({ reply: document.getElementById("rep_" + tid).value.trim() });
-    showToast("Reply sent!");
-  }
-  setLanguage(curLang);
+  bootApp();
 </script>
 </body>
 </html>
