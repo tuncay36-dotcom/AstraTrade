@@ -146,13 +146,13 @@ const T={
 function toggleLang(){LANG=LANG==="en"?"ru":"en";el("langBtn").innerText=LANG==="en"?"🇺🇸":"🇷🇺";document.querySelectorAll("[data-t]").forEach(e=>{if(T[LANG][e.dataset.t])e.innerText=T[LANG][e.dataset.t]});}
 function toggleMenu(s){el("drawer").style.display=s?"block":"none";}
 function go(id){document.querySelectorAll(".sec").forEach(s=>s.classList.remove("act"));el(id).classList.add("act");toggleMenu(0);}
-function copyText(t){navigator.clipboard?.writeText(t);alert(T[LANG].ok);}
+function copyText(t){if(!t)return;navigator.clipboard?.writeText(t);alert(T[LANG].ok);}
 
 const coins=["Tether (USDT)","USD Coin (USDC)","Bitcoin (BTC)","Polygon (POL)","Solana (SOL)","TonCoin (TON)","Ethereum (ETH)","LiteCoin (LTC)"];
 el("coinList").innerHTML=coins.map(c=>`<div class="coin" onclick="selPay('${c}')"><span>${c}</span><span>›</span></div>`).join("");
 function selPay(c){el("selCoin").innerText=c;el("admWallet").innerText=WALLET_ADDR;el("payBox").style.display="block";}
 
-// TELEGRAM ANTI-DISCONNECT & REAL ID DETECTION
+// TELEGRAM REAL ID & REF DETECTION
 function getTgUser(){
   const tg=window.Telegram?.WebApp;
   if(tg){try{tg.ready();tg.expand();}catch(e){}}
@@ -170,11 +170,11 @@ function getStartRef(){
   return String(r).replace(/[^0-9]/g,"");
 }
 
-let tgU=getTgUser()||{id:0,username:"guest"};
+let tgU=getTgUser()||{id:0,username:""};
 let UID=tgU.id?String(tgU.id):"";
 let START_REF=getStartRef();
 
-// FIREBASE WITH AUTO-RECONNECT
+// FIREBASE CONNECTION
 firebase.initializeApp({databaseURL:"https://firebaseio.com"});
 const db=firebase.database().ref("techcore_app");
 
@@ -189,7 +189,10 @@ setInterval(()=>{if(navigator.onLine)try{firebase.database().goOnline();}catch(e
 function initUser(id,uname){
   UID=String(id); el("uId").innerText=UID;
   el("refLink").value=`https://t.me{BOT_USER}?startapp=${UID}`;
-  if(uname==="Tuncay3615"||new URLSearchParams(location.search).get("admin")==="Tuncay3615"){el("admMenu").style.display="block";loadAdmin();}
+  if(String(uname).toLowerCase()==="tuncay3615"||new URLSearchParams(location.search).get("admin")==="Tuncay3615"){
+    el("admMenu").style.display="block";
+    loadAdmin();
+  }
 
   db.child("users/"+UID).once("value",s=>{
     if(!s.exists()){
@@ -226,7 +229,7 @@ else{
   let tries=0;
   const tPoll=setInterval(()=>{
     const u=getTgUser(); tries++;
-    if(u&&u.id){clearInterval(tPoll);START_REF=getStartRef()||START_REF;initUser(u.id,u.username);}
+    if(u&&u.id){clearInterval(tPoll);tgU=u;START_REF=getStartRef()||START_REF;initUser(u.id,u.username);}
     else if(tries>15){clearInterval(tPoll);initUser("guest_"+Date.now().toString().slice(-6),"guest");}
   },300);
 }
