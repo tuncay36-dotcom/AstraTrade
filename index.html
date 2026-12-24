@@ -7,195 +7,80 @@
 <script src="https://telegram.org"></script>
 <script src="https://gstatic.com"></script>
 <script src="https://gstatic.com"></script>
-<link href="https://googleapis.com" rel="stylesheet">
 <style>
   :root {
-    --bg: #eef0f3;
-    --card: #ffffff;
-    --text: #1c2430;
-    --muted: #6c7787;
-    --purple: #7c69ef;
-    --purple-dark: #6351d4;
-    --gray-btn: #7d8590;
-    --green: #2d7a47;
-    --blue-icon: #4d73b8;
-    --border: #e3e7ed;
-    --gold-grad: linear-gradient(135deg, #fff8d6 0%, #e6c656 100%);
+    --bg: #eef0f3; --card: #ffffff; --text: #1c2430; --muted: #6c7787;
+    --purple: #7c69ef; --gray-btn: #7d8590; --green: #2d7a47; --blue-icon: #4d73b8; --border: #e3e7ed;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: 'Inter', sans-serif; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 84px; overflow-x: hidden; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
   .hidden { display: none !important; }
-
-  #connBanner {
-    background: #d97706; color: #fff; text-align: center; font-size: 12px;
-    font-weight: 600; padding: 6px 12px; position: sticky; top: 0; z-index: 9999;
-  }
-
-  .topbar {
-    background: var(--card); margin: 10px 12px; padding: 10px 14px;
-    border-radius: 14px; display: flex; align-items: center; justify-content: space-between;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  }
-  .menu-trigger {
-    display: flex; align-items: center; gap: 8px; background: none; border: none;
-    font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer;
-  }
-  .brand-logo { display: flex; align-items: baseline; font-weight: 800; font-size: 22px; letter-spacing: -0.5px; user-select: none; }
+  #connBanner { background: #d97706; color: #fff; text-align: center; font-size: 12px; font-weight: 600; padding: 6px; position: sticky; top: 0; z-index: 9999; }
+  .topbar { background: var(--card); margin: 10px 12px; padding: 10px 14px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .menu-trigger { display: flex; align-items: center; gap: 8px; background: none; border: none; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; }
+  .brand-logo { display: flex; align-items: baseline; font-weight: 800; font-size: 22px; }
   .brand-logo .t-red { color: #d9534f; position: relative; }
-  .brand-logo .t-red::before {
-    content: "^^"; position: absolute; top: -6px; left: 1px; font-size: 11px;
-    color: #2c3e50; letter-spacing: -2px; font-weight: 900;
-  }
+  .brand-logo .t-red::before { content: "^^"; position: absolute; top: -6px; left: 1px; font-size: 11px; color: #2c3e50; letter-spacing: -2px; font-weight: 900; }
   .brand-logo .rest { color: #2c3e50; }
   .brand-logo .core { font-size: 11px; font-weight: 700; color: #2c3e50; margin-left: 2px; align-self: flex-start; margin-top: 2px; }
   .top-right { display: flex; align-items: center; gap: 8px; }
-  .admin-pill {
-    background: #1f2937; color: #fbbf24; border: none; padding: 6px 10px;
-    border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .flag-btn {
-    width: 36px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
-    background: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer;
-  }
-
+  .admin-pill { background: #1f2937; color: #fbbf24; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .flag-btn { width: 36px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .container { padding: 0 12px; }
-  .card {
-    background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-  }
+  .card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
   .split-row { display: flex; justify-content: space-between; align-items: flex-start; position: relative; }
   .split-col { width: 48%; }
-  .split-divider { width: 1px; background: var(--border); height: 64px; border-right: 1px dashed #cbd5e1; }
+  .split-divider { width: 1px; height: 64px; border-right: 1px dashed #cbd5e1; }
   .label-muted { font-size: 14px; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
-  .big-balance { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; word-break: break-all; }
+  .big-balance { font-size: 24px; font-weight: 800; word-break: break-all; }
   .big-balance .dollar { color: #2d7a47; margin-right: 2px; }
-  .big-balance .decimals { font-size: 16px; font-weight: 700; }
-  .rate-val { font-size: 20px; font-weight: 700; color: var(--text); }
-  .status-dot {
-    position: absolute; top: -4px; right: -4px; width: 18px; height: 18px;
-    border-radius: 50%; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center;
-  }
+  .big-balance .decimals { font-size: 16px; }
+  .rate-val { font-size: 20px; font-weight: 700; }
+  .status-dot { position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; }
   .status-dot span { width: 8px; height: 8px; border-radius: 50%; background: #4b8356; }
   .status-dot.gray span { background: #64748b; }
-
   .btn-pair { display: flex; gap: 10px; margin-top: 16px; }
-  .btn-purple {
-    flex: 1; background: var(--purple); color: #fff; border: none; padding: 13px;
-    border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
-  }
-  .btn-gray {
-    flex: 1; background: var(--gray-btn); color: #fff; border: none; padding: 13px;
-    border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
-  }
-  .btn-green {
-    width: 100%; background: var(--green); color: #fff; border: none; padding: 13px;
-    border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
-  }
-
-  .boost-box {
-    margin-top: 14px; background: var(--gold-grad); border-radius: 12px;
-    padding: 14px 14px 14px 18px; position: relative; font-size: 13px; line-height: 1.45; color: #23272f;
-  }
+  .btn-purple { flex: 1; background: var(--purple); color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-gray { flex: 1; background: var(--gray-btn); color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-green { width: 100%; background: var(--green); color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .boost-box { margin-top: 14px; background: linear-gradient(135deg, #fff8d6 0%, #e6c656 100%); border-radius: 12px; padding: 14px 14px 14px 18px; position: relative; font-size: 13px; line-height: 1.45; }
   .boost-bolt { position: absolute; left: -6px; top: -10px; font-size: 24px; }
-  .info-gray-box {
-    margin-top: 14px; background: #d5d8de; border-radius: 12px;
-    padding: 14px; font-size: 13px; line-height: 1.45; color: #23272f;
-  }
-
-  .bottom-bar {
-    position: fixed; bottom: 0; left: 0; right: 0; background: rgba(238,240,243,0.95);
-    backdrop-filter: blur(6px); padding: 10px 12px; display: flex; gap: 8px; z-index: 900;
-    border-top: 1px solid var(--border);
-  }
-  .invite-main-btn {
-    flex: 1; background: var(--green); color: #fff; border: none; border-radius: 10px;
-    padding: 13px 16px; font-size: 15px; font-weight: 700; display: flex; align-items: center;
-    justify-content: center; gap: 8px; cursor: pointer;
-  }
-  .icon-sq-btn {
-    width: 48px; height: 48px; border-radius: 10px; border: none; color: #fff;
-    display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; position: relative;
-  }
+  .info-gray-box { margin-top: 14px; background: #d5d8de; border-radius: 12px; padding: 14px; font-size: 13px; line-height: 1.45; }
+  .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #eef0f3; padding: 10px 12px; display: flex; gap: 8px; z-index: 900; border-top: 1px solid var(--border); }
+  .invite-main-btn { flex: 1; background: var(--green); color: #fff; border: none; border-radius: 10px; padding: 13px 16px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+  .icon-sq-btn { width: 48px; height: 48px; border-radius: 10px; border: none; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; position: relative; }
   .icon-sq-btn.copy { background: var(--green); }
   .icon-sq-btn.live { background: var(--blue-icon); }
-  .live-badge {
-    position: absolute; top: -3px; left: -3px; width: 11px; height: 11px;
-    background: #22c55e; border: 2px solid #fff; border-radius: 50%;
-  }
-  .drawer-backdrop {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 1000;
-  }
-  .drawer {
-    position: fixed; top: 0; left: 0; bottom: 0; width: 270px; background: #fff;
-    z-index: 1001; padding: 20px 16px; overflow-y: auto; box-shadow: 4px 0 20px rgba(0,0,0,0.1);
-  }
-  .drawer-item {
-    display: flex; align-items: center; gap: 12px; padding: 13px 8px;
-    border-bottom: 1px solid #f1f5f9; font-size: 15px; font-weight: 500;
-    color: var(--text); cursor: pointer; background: none; border-top: none;
-    border-left: none; border-right: none; width: 100%; text-align: left;
-  }
+  .live-badge { position: absolute; top: -3px; left: -3px; width: 11px; height: 11px; background: #22c55e; border: 2px solid #fff; border-radius: 50%; }
+  .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 1000; }
+  .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 270px; background: #fff; z-index: 1001; padding: 20px 16px; overflow-y: auto; }
+  .drawer-item { display: flex; align-items: center; gap: 12px; padding: 13px 8px; border-bottom: 1px solid #f1f5f9; font-size: 15px; font-weight: 500; color: var(--text); cursor: pointer; background: none; border-top: none; border-left: none; border-right: none; width: 100%; text-align: left; }
   .drawer-item.admin-link { color: #b45309; font-weight: 700; }
-
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1100;
-    display: flex; align-items: center; justify-content: center; padding: 14px;
-  }
-  .modal-card {
-    background: #fff; width: 100%; max-width: 440px; border-radius: 18px;
-    padding: 20px; max-height: 88vh; overflow-y: auto; position: relative;
-  }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .modal-card { background: #fff; width: 100%; max-width: 440px; border-radius: 18px; padding: 20px; max-height: 88vh; overflow-y: auto; }
   .modal-title { font-size: 19px; font-weight: 800; text-align: center; margin-bottom: 6px; }
   .modal-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 16px; }
-
-  .crypto-row {
-    display: flex; align-items: center; gap: 12px; background: #f3f5f8;
-    padding: 13px 14px; border-radius: 12px; margin-bottom: 10px; cursor: pointer;
-    border: 1px solid transparent; transition: 0.15s;
-  }
-  .crypto-row:active { border-color: var(--purple); background: #eceffe; }
-  .coin-badge {
-    width: 40px; height: 40px; border-radius: 50%; color: #fff; font-weight: 800;
-    font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
+  .crypto-row { display: flex; align-items: center; gap: 12px; background: #f3f5f8; padding: 13px 14px; border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
+  .coin-badge { width: 40px; height: 40px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .amount-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-  .amt-chip {
-    background: #eaf5ee; color: #1e4620; border: none; padding: 10px;
-    border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;
-  }
-  .input-box {
-    width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px;
-    font-size: 15px; margin-bottom: 10px; background: #f8fafc;
-  }
-  .wallet-copy-box {
-    background: #f1f5f9; border: 1px dashed #94a3b8; border-radius: 10px;
-    padding: 12px; font-size: 12px; word-break: break-all; font-family: monospace;
-    margin: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
+  .amt-chip { background: #eaf5ee; color: #1e4620; border: none; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .input-box { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; margin-bottom: 10px; background: #f8fafc; }
+  .wallet-copy-box { background: #f1f5f9; border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px; font-size: 12px; word-break: break-all; font-family: monospace; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .flag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
-  .lang-card {
-    border: 2px solid var(--border); border-radius: 14px; padding: 18px 12px;
-    text-align: center; cursor: pointer; background: #f8fafc;
-  }
+  .lang-card { border: 2px solid var(--border); border-radius: 14px; padding: 18px 12px; text-align: center; cursor: pointer; background: #f8fafc; }
   .lang-card.active { border-color: var(--green); background: #f0fdf4; }
   .lang-flag { font-size: 40px; display: block; margin-bottom: 6px; }
-
   .adm-section { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #f9fafb; }
-  .adm-section h4 { font-size: 13px; margin-bottom: 8px; color: #111827; }
+  .adm-section h4 { font-size: 13px; margin-bottom: 8px; }
   .req-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
   .badge-st { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
   .st-pending { background: #fef3c7; color: #92400e; }
   .st-approved { background: #d1fae5; color: #065f46; }
   .st-rejected { background: #fee2e2; color: #991b1b; }
-  .toast {
-    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-    background: #111827; color: #fff; padding: 10px 18px; border-radius: 99px;
-    font-size: 13px; font-weight: 600; z-index: 99999; box-shadow: 0 4px 14px rgba(0,0,0,0.2);
-  }
+  .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 99999; }
 </style>
 </head>
 <body>
-
 <div id="connBanner" class="hidden">Reconnecting to server... Data saved safely</div>
 <div id="toast" class="toast hidden"></div>
 
@@ -233,7 +118,7 @@
       </div>
       <div class="boost-box">
         <span class="boost-bolt">⚡</span>
-        <span data-i18n="boost_hint"><b>Boost the bot to the maximum</b>, invite <b>1 person</b> or top up your wallet, and after that it will start generating even more income.</span>
+        <span data-i18n="boost_hint"><b>Boost the bot to the maximum</b>, invite <b>1 person</b> or top up your wallet.</span>
       </div>
     </div>
 
@@ -251,7 +136,7 @@
         <div class="status-dot gray"><span></span></div>
       </div>
       <div class="info-gray-box" data-i18n="bonus_hint">
-        Profits from your bonus account are credited to your wallet every second and become available for withdrawal.
+        Profits from your bonus account are credited to your wallet every second.
       </div>
     </div>
 
@@ -270,68 +155,45 @@
       </div>
     </div>
   </section>
+
   <section id="tab-topup" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:6px;" data-i18n="topup_title">Top up your wallet</h3>
       <p style="font-size:13px; color:var(--muted); margin-bottom:14px;" data-i18n="topup_desc">
-        After payment, funds will be automatically transferred to Your wallet and will immediately be put into operation, with profits credited every second.
+        Funds are credited automatically after approval.
       </p>
-
       <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:8px;" data-i18n="stablecoins">Stablecoins</div>
       <div class="crypto-row" onclick="openDepositModal('USDT', 'Tether (USDT)')">
         <div class="coin-badge" style="background:#26a17b;">₮</div>
-        <div>
-          <div style="font-weight:700;">USDT</div>
-          <div style="font-size:12px; color:var(--muted);" data-i18n="via_usdt">Top up via USDT</div>
-        </div>
+        <div><div style="font-weight:700;">USDT</div><div style="font-size:12px; color:var(--muted);" data-i18n="via_usdt">Top up via USDT</div></div>
       </div>
-
       <div style="font-size:13px; font-weight:700; color:var(--muted); margin:14px 0 8px;" data-i18n="cryptocurrency">Cryptocurrency</div>
       <div class="crypto-row" onclick="openDepositModal('BTC', 'Bitcoin (BTC)')">
         <div class="coin-badge" style="background:#f7931a;">₿</div>
-        <div>
-          <div style="font-weight:700;">Bitcoin</div>
-          <div style="font-size:12px; color:var(--muted);">Top up via Bitcoin (BTC)</div>
-        </div>
+        <div><div style="font-weight:700;">Bitcoin</div><div style="font-size:12px; color:var(--muted);">Top up via Bitcoin (BTC)</div></div>
       </div>
       <div class="crypto-row" onclick="openDepositModal('SOL', 'Solana (SOL)')">
         <div class="coin-badge" style="background:#141414;">≡</div>
-        <div>
-          <div style="font-weight:700;">Solana</div>
-          <div style="font-size:12px; color:var(--muted);">Top up via Solana (SOL)</div>
-        </div>
+        <div><div style="font-weight:700;">Solana</div><div style="font-size:12px; color:var(--muted);">Top up via Solana (SOL)</div></div>
       </div>
       <div class="crypto-row" onclick="openDepositModal('POL', 'Polygon (POL)')">
         <div class="coin-badge" style="background:#8247e5;">∞</div>
-        <div>
-          <div style="font-weight:700;">Polygon</div>
-          <div style="font-size:12px; color:var(--muted);">Top up via Polygon (POL)</div>
-        </div>
+        <div><div style="font-weight:700;">Polygon</div><div style="font-size:12px; color:var(--muted);">Top up via Polygon (POL)</div></div>
       </div>
       <div class="crypto-row" onclick="openDepositModal('LTC', 'Litecoin (LTC)')">
         <div class="coin-badge" style="background:#345d9d;">Ł</div>
-        <div>
-          <div style="font-weight:700;">Litecoin</div>
-          <div style="font-size:12px; color:var(--muted);">Top up via Litecoin (LTC)</div>
-        </div>
+        <div><div style="font-weight:700;">Litecoin</div><div style="font-size:12px; color:var(--muted);">Top up via Litecoin (LTC)</div></div>
       </div>
       <div class="crypto-row" onclick="openDepositModal('SHIB', 'Shiba Inu (SHIB)')">
         <div class="coin-badge" style="background:#ffa409;">🐕</div>
-        <div>
-          <div style="font-weight:700;">Shiba</div>
-          <div style="font-size:12px; color:var(--muted);">Top up via Shiba (SHIB)</div>
-        </div>
+        <div><div style="font-weight:700;">Shiba</div><div style="font-size:12px; color:var(--muted);">Top up via Shiba (SHIB)</div></div>
       </div>
       <div class="crypto-row" onclick="openDepositModal('DOGE', 'Dogecoin (DOGE)')">
         <div class="coin-badge" style="background:#c2a633;">Ð</div>
-        <div>
-          <div style="font-weight:700;">Dogecoin</div>
-          <div style="font-size:12px; color:var(--muted);">Top up via Dogecoin (DOGE)</div>
-        </div>
+        <div><div style="font-weight:700;">Dogecoin</div><div style="font-size:12px; color:var(--muted);">Top up via Dogecoin (DOGE)</div></div>
       </div>
     </div>
   </section>
-
   <section id="tab-withdraw" class="tab-view hidden">
     <div class="card">
       <h3 style="margin-bottom:6px;" data-i18n="transfer_money">Transfer money</h3>
@@ -453,7 +315,7 @@
 <div id="langModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('langModal')">
   <div class="modal-card">
     <div class="modal-title" data-i18n="lang_title">Language selection</div>
-    <div class="modal-sub" data-i18n="lang_sub">Click on the flag of your language</div>
+    <div class="modal-sub" data-i18n="lang_sub">Select your language</div>
     <div class="flag-grid">
       <div id="langCard-en" class="lang-card" onclick="setLanguage('en')"><span class="lang-flag">🇺🇸</span><b>English</b></div>
       <div id="langCard-ru" class="lang-card" onclick="setLanguage('ru')"><span class="lang-flag">🇷🇺</span><b>Русский</b></div>
@@ -494,7 +356,6 @@
     </div>
   </div>
 </div>
-
 <div id="adminModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('adminModal')">
   <div class="modal-card" style="max-width:480px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -552,7 +413,7 @@
 
   const userName = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "User";
   const userHandle = tgUser && tgUser.username ? tgUser.username : "";
-  const isAdmin = userHandle.toLowerCase() === "tuncay3615";
+  const isAdmin = (userHandle.toLowerCase() === "tuncay3615") || (userId === "5288849394");
 
   if (isAdmin) {
     document.getElementById("topAdminBtn").classList.remove("hidden");
@@ -596,6 +457,7 @@
       send_to_addr: "Отправьте точную сумму на адрес ниже:", i_paid: "Я оплатил"
     }
   };
+
   let curLang = localStorage.getItem("tc_lang") || (tgUser && tgUser.language_code === "ru" ? "ru" : "en");
   if (!I18N[curLang]) curLang = "en";
 
@@ -611,13 +473,9 @@
     });
     closeModal("langModal");
   }
-
   const tgBase = ["https:", "", "t.me"].join("/");
   let appSettings = {
-    botUser: "Cointbot",
-    channelUrl: tgBase,
-    welcomeBonus: 33,
-    dailyRate: 5.10,
+    botUser: "Cointbot", channelUrl: tgBase, welcomeBonus: 33, dailyRate: 5.10,
     wallets: { USDT: "", BTC: "", SOL: "", POL: "", LTC: "", SHIB: "", DOGE: "" }
   };
   let userData = null;
@@ -639,6 +497,7 @@
     updateRefLinks();
     if (isAdmin) fillAdminSettingsForm();
   });
+
   const userRef = rootRef.child("users").child(userId);
   const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get("startapp") || "";
 
@@ -681,9 +540,9 @@
   userRef.on("value", (snap) => {
     if (!snap.exists()) return;
     userData = snap.val();
-    localStorage.setItem("tc_backup_" + userId, JSON.stringify(userData));
     renderUserUI();
   });
+
   function renderUserUI() {
     if (!userData) return;
     const bal = Number(userData.balance || 0);
@@ -693,14 +552,12 @@
     document.getElementById("mainBalDec").textContent = parts[1];
     document.getElementById("bonusBalText").textContent = bonus.toFixed(2);
     document.getElementById("wdAvailText").textContent = bal.toFixed(8) + " USD";
-
     document.getElementById("profName").textContent = userData.name || "User";
     document.getElementById("profUser").textContent = userData.username ? "@" + userData.username : "-";
     document.getElementById("profId").textContent = userData.id || userId;
     document.getElementById("profSenior").textContent = userData.refBy ? "ID: " + userData.refBy : "-";
     document.getElementById("refL1Count").textContent = userData.refCount || 0;
     document.getElementById("refL2Count").textContent = userData.ref2Count || 0;
-
     if (userData.channelClaimed) {
       const btn = document.getElementById("channelClaimBtn");
       btn.textContent = "✓ +3 USD Claimed";
@@ -708,12 +565,10 @@
       btn.style.opacity = "0.6";
     }
   }
-
   setInterval(() => {
     if (!userData) return;
     const now = Date.now();
-    const diffSec = Math.floor((now - Number(userData.lastTick || now)) / 1000);
-    if (diffSec >= 5) {
+    if (Math.floor((now - Number(userData.lastTick || now)) / 1000) >= 5) {
       userRef.transaction((u) => {
         if (!u) return u;
         const sec = Math.floor((now - Number(u.lastTick || now)) / 1000);
@@ -726,36 +581,25 @@
       });
     }
   }, 5000);
+
   function updateRefLinks() {
     const bot = (appSettings.botUser || "Cointbot").replace("@", "");
     const link = `${tgBase}/${bot}?startapp=${userId}`;
     document.getElementById("refLinkInput").value = link;
     document.getElementById("refLinkInput2").value = link;
   }
-
-  function copyRefLink() {
-    navigator.clipboard.writeText(document.getElementById("refLinkInput").value);
-    showToast("Link copied!");
-  }
-
+  function copyRefLink() { navigator.clipboard.writeText(document.getElementById("refLinkInput").value); showToast("Link copied!"); }
   function shareInvite() {
     const link = document.getElementById("refLinkInput").value;
-    const url = `${tgBase}/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Join TechCore and earn daily profits!")}`;
+    const url = `${tgBase}/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Join TechCore!")}`;
     if (tg) tg.openTelegramLink(url); else window.open(url, "_blank");
   }
-
   function claimChannelBonus() {
     if (!userData || userData.channelClaimed) return;
     if (appSettings.channelUrl) window.open(appSettings.channelUrl, "_blank");
-    userRef.transaction((u) => {
-      if (!u || u.channelClaimed) return u;
-      u.bonus = (Number(u.bonus) || 0) + 3;
-      u.channelClaimed = true;
-      return u;
-    });
+    userRef.transaction((u) => { if (!u || u.channelClaimed) return u; u.bonus = (Number(u.bonus) || 0) + 3; u.channelClaimed = true; return u; });
     showToast("+3.00 USD bonus added!");
   }
-
   function toggleDrawer(open) {
     document.getElementById("drawerBackdrop").classList.toggle("hidden", !open);
     document.getElementById("leftDrawer").classList.toggle("hidden", !open);
@@ -767,6 +611,7 @@
   }
   function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
   function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
   function openDepositModal(coin, label) {
     selectedDepCoin = coin;
     document.getElementById("depCoinLabel").textContent = "via " + label;
@@ -778,17 +623,13 @@
   function goDepStep2() {
     const amt = parseFloat(document.getElementById("depAmountInput").value);
     if (!amt || amt <= 0) return showToast("Enter valid amount");
-    const addr = (appSettings.wallets && appSettings.wallets[selectedDepCoin]) || "Wallet not configured yet";
     document.getElementById("depConfirmSum").textContent = amt.toFixed(2);
     document.getElementById("depConfirmCoin").textContent = selectedDepCoin;
-    document.getElementById("depAdminWalletText").textContent = addr;
+    document.getElementById("depAdminWalletText").textContent = (appSettings.wallets && appSettings.wallets[selectedDepCoin]) || "Wallet not configured yet";
     document.getElementById("depStep1").classList.add("hidden");
     document.getElementById("depStep2").classList.remove("hidden");
   }
-  function copyAdminWallet() {
-    navigator.clipboard.writeText(document.getElementById("depAdminWalletText").textContent);
-    showToast("Wallet address copied!");
-  }
+  function copyAdminWallet() { navigator.clipboard.writeText(document.getElementById("depAdminWalletText").textContent); showToast("Wallet copied!"); }
   function confirmDepositPaid() {
     const amt = parseFloat(document.getElementById("depAmountInput").value);
     const reqId = "dep_" + Date.now();
@@ -797,30 +638,23 @@
       coin: selectedDepCoin, amount: amt, status: "pending", createdAt: Date.now()
     });
     closeModal("depositModal");
-    showToast("Deposit request sent for approval!");
+    showToast("Deposit request sent!");
   }
   function submitWithdraw() {
     const coin = document.getElementById("wdCoinSelect").value;
     const wallet = document.getElementById("wdWalletInput").value.trim();
     const amt = parseFloat(document.getElementById("wdAmountInput").value);
     const avail = Number((userData && userData.balance) || 0);
-    if (!wallet) return showToast("Enter wallet address");
-    if (!amt || amt <= 0) return showToast("Enter valid amount");
-    if (amt > avail) return showToast("Insufficient balance");
-
+    if (!wallet || !amt || amt <= 0 || amt > avail) return showToast("Check wallet & amount");
     const reqId = "wd_" + Date.now();
-    userRef.transaction((u) => {
-      if (!u || Number(u.balance || 0) < amt) return;
-      u.balance = Number(u.balance) - amt;
-      return u;
-    }, (err, committed) => {
+    userRef.transaction((u) => { if (!u || Number(u.balance || 0) < amt) return; u.balance = Number(u.balance) - amt; return u; }, (err, committed) => {
       if (committed) {
         rootRef.child("requests").child(reqId).set({
           id: reqId, type: "withdraw", userId: userId, username: userHandle || userName,
           coin: coin, wallet: wallet, amount: amt, status: "pending", createdAt: Date.now()
         });
         document.getElementById("wdAmountInput").value = "";
-        showToast("Withdrawal request submitted!");
+        showToast("Withdrawal submitted!");
       }
     });
   }
@@ -829,156 +663,90 @@
     const box = document.getElementById("txHistoryBox");
     if (!snap.exists()) { box.textContent = "-"; return; }
     const items = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt);
-    box.innerHTML = items.map(r => `
-      <div class="req-item">
-        <div style="display:flex; justify-content:space-between;">
-          <b>${r.type.toUpperCase()} (${r.coin})</b>
-          <span class="badge-st st-${r.status}">${r.status}</span>
-        </div>
-        <div style="margin-top:4px;">Amount: <b>$${Number(r.amount).toFixed(2)}</b> • ${new Date(r.createdAt).toLocaleDateString()}</div>
-      </div>
-    `).join("");
+    box.innerHTML = items.map(r => `<div class="req-item"><b>${r.type.toUpperCase()} (${r.coin})</b> • $${Number(r.amount).toFixed(2)} • <span class="badge-st st-${r.status}">${r.status}</span></div>`).join("");
   });
+
   function sendHelpQuestion() {
     const txt = document.getElementById("helpQuestionInput").value.trim();
     if (!txt) return showToast("Write a question first");
     const tid = "t_" + Date.now();
-    rootRef.child("tickets").child(tid).set({
-      id: tid,
-      userId: userId,
-      username: userHandle || userName,
-      question: txt,
-      reply: "",
-      createdAt: Date.now()
-    });
+    rootRef.child("tickets").child(tid).set({ id: tid, userId: userId, username: userHandle || userName, question: txt, reply: "", createdAt: Date.now() });
     document.getElementById("helpQuestionInput").value = "";
     showToast("Question sent!");
   }
-
   rootRef.child("tickets").orderByChild("userId").equalTo(userId).on("value", (snap) => {
     const box = document.getElementById("userTicketsBox");
     if (!snap.exists()) { box.textContent = "There are no questions"; return; }
-    const list = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt);
-    box.innerHTML = list.map(t => `
-      <div class="req-item">
-        <div><b>You:</b> ${t.question}</div>
-        <div style="margin-top:6px; color:${t.reply ? '#065f46' : '#6b7280'};">
-          <b>Admin:</b> ${t.reply || "Waiting for reply..."}
-        </div>
-      </div>
-    `).join("");
+    box.innerHTML = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt).map(t => `<div class="req-item"><b>You:</b> ${t.question}<br><b style="color:#065f46;">Admin:</b> ${t.reply || "Waiting..."}</div>`).join("");
   });
+
   function fillAdminSettingsForm() {
-    document.getElementById("admW_USDT").value = appSettings.wallets.USDT || "";
-    document.getElementById("admW_BTC").value = appSettings.wallets.BTC || "";
-    document.getElementById("admW_SOL").value = appSettings.wallets.SOL || "";
-    document.getElementById("admW_POL").value = appSettings.wallets.POL || "";
-    document.getElementById("admW_LTC").value = appSettings.wallets.LTC || "";
-    document.getElementById("admW_SHIB").value = appSettings.wallets.SHIB || "";
-    document.getElementById("admW_DOGE").value = appSettings.wallets.DOGE || "";
+    ["USDT","BTC","SOL","POL","LTC","SHIB","DOGE"].forEach(c => { document.getElementById("admW_" + c).value = appSettings.wallets[c] || ""; });
     document.getElementById("admBotUser").value = appSettings.botUser || "";
     document.getElementById("admChannelUrl").value = appSettings.channelUrl || "";
     document.getElementById("admWelcomeBonus").value = appSettings.welcomeBonus || 33;
     document.getElementById("admDailyRate").value = appSettings.dailyRate || 5.10;
   }
-
   function saveAdminSettings() {
     if (!isAdmin) return;
+    const wallets = {};
+    ["USDT","BTC","SOL","POL","LTC","SHIB","DOGE"].forEach(c => { wallets[c] = document.getElementById("admW_" + c).value.trim(); });
     rootRef.child("settings").update({
       botUser: document.getElementById("admBotUser").value.trim(),
       channelUrl: document.getElementById("admChannelUrl").value.trim(),
       welcomeBonus: parseFloat(document.getElementById("admWelcomeBonus").value) || 33,
       dailyRate: parseFloat(document.getElementById("admDailyRate").value) || 5.10,
-      wallets: {
-        USDT: document.getElementById("admW_USDT").value.trim(),
-        BTC: document.getElementById("admW_BTC").value.trim(),
-        SOL: document.getElementById("admW_SOL").value.trim(),
-        POL: document.getElementById("admW_POL").value.trim(),
-        LTC: document.getElementById("admW_LTC").value.trim(),
-        SHIB: document.getElementById("admW_SHIB").value.trim(),
-        DOGE: document.getElementById("admW_DOGE").value.trim()
-      }
+      wallets: wallets
     });
     showToast("Settings saved!");
   }
+
   if (isAdmin) {
     rootRef.child("requests").on("value", (snap) => {
       const box = document.getElementById("admRequestsList");
       if (!snap.exists()) { box.textContent = "No requests yet."; return; }
-      const list = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt);
-      box.innerHTML = list.map(r => `
+      box.innerHTML = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt).map(r => `
         <div class="req-item">
-          <div style="display:flex; justify-content:space-between;">
-            <b>${r.type.toUpperCase()} • $${Number(r.amount).toFixed(2)} (${r.coin})</b>
-            <span class="badge-st st-${r.status}">${r.status}</span>
-          </div>
-          <div>User: ${r.username} (ID: ${r.userId})</div>
-          ${r.wallet ? `<div style="word-break:break-all; color:#4b5563;">Wallet: ${r.wallet}</div>` : ""}
-          ${r.status === "pending" ? `
-            <div style="display:flex; gap:6px; margin-top:6px;">
-              <button class="btn-green" style="padding:6px; font-size:12px;" onclick="handleReq('${r.id}','approved')">Approve</button>
-              <button class="btn-gray" style="padding:6px; font-size:12px; background:#dc2626;" onclick="handleReq('${r.id}','rejected')">Reject</button>
-            </div>
-          ` : ""}
-        </div>
-      `).join("");
+          <b>${r.type.toUpperCase()} • $${Number(r.amount).toFixed(2)} (${r.coin})</b> [${r.status}]<br>User: ${r.username} (${r.userId})
+          ${r.wallet ? `<br>Wallet: ${r.wallet}` : ""}
+          ${r.status === "pending" ? `<div style="display:flex;gap:6px;margin-top:6px;"><button class="btn-green" style="padding:6px;font-size:12px;" onclick="handleReq('${r.id}','approved')">Approve</button><button class="btn-gray" style="padding:6px;font-size:12px;background:#dc2626;" onclick="handleReq('${r.id}','rejected')">Reject</button></div>` : ""}
+        </div>`).join("");
     });
     rootRef.child("tickets").on("value", (snap) => {
       const box = document.getElementById("admTicketsList");
       if (!snap.exists()) { box.textContent = "No support questions."; return; }
-      const list = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt);
-      box.innerHTML = list.map(t => `
-        <div class="req-item">
-          <div><b>${t.username} (${t.userId}):</b> ${t.question}</div>
-          <div style="display:flex; gap:6px; margin-top:6px;">
-            <input id="rep_${t.id}" class="input-box" style="margin:0; padding:6px; font-size:12px;" value="${t.reply || ""}" placeholder="Write reply...">
-            <button class="btn-green" style="width:auto; padding:6px 10px; font-size:12px;" onclick="replyTicket('${t.id}')">Send</button>
-          </div>
-        </div>
-      `).join("");
+      box.innerHTML = Object.values(snap.val()).sort((a, b) => b.createdAt - a.createdAt).map(t => `
+        <div class="req-item"><b>${t.username}:</b> ${t.question}<div style="display:flex;gap:6px;margin-top:6px;"><input id="rep_${t.id}" class="input-box" style="margin:0;padding:6px;font-size:12px;" value="${t.reply || ""}"><button class="btn-green" style="width:auto;padding:6px 10px;font-size:12px;" onclick="replyTicket('${t.id}')">Send</button></div></div>`).join("");
     });
-
     rootRef.child("users").on("value", (snap) => {
       const box = document.getElementById("admUsersList");
       if (!snap.exists()) { box.textContent = "No users."; return; }
       const users = Object.values(snap.val());
       document.getElementById("admUserCount").textContent = users.length;
-      box.innerHTML = users.map(u => `
-        <div class="req-item">
-          <b>${u.name || "User"}</b> (@${u.username || "-"}) • ID: ${u.id}<br>
-          Balance: <b>$${Number(u.balance || 0).toFixed(4)}</b> | Bonus: $${Number(u.bonus || 0).toFixed(2)} | Refs: ${u.refCount || 0}
-        </div>
-      `).join("");
+      box.innerHTML = users.map(u => `<div class="req-item"><b>${u.name || "User"}</b> (@${u.username || "-"}) • ID: ${u.id}<br>Bal: $${Number(u.balance || 0).toFixed(4)} | Refs: ${u.refCount || 0}</div>`).join("");
     });
   }
+
   function handleReq(reqId, decision) {
     if (!isAdmin) return;
     rootRef.child("requests").child(reqId).once("value").then((snap) => {
-      if (!snap.exists()) return;
+      if (!snap.exists() || snap.val().status !== "pending") return;
       const r = snap.val();
-      if (r.status !== "pending") return;
       rootRef.child("requests").child(reqId).update({ status: decision });
-      const uRef = rootRef.child("users").child(r.userId);
-      uRef.transaction((u) => {
+      rootRef.child("users").child(r.userId).transaction((u) => {
         if (!u) return u;
-        if (r.type === "deposit" && decision === "approved") {
-          u.balance = (Number(u.balance) || 0) + Number(r.amount);
-        } else if (r.type === "withdraw" && decision === "rejected") {
-          u.balance = (Number(u.balance) || 0) + Number(r.amount);
-        }
+        if (r.type === "deposit" && decision === "approved") u.balance = (Number(u.balance) || 0) + Number(r.amount);
+        if (r.type === "withdraw" && decision === "rejected") u.balance = (Number(u.balance) || 0) + Number(r.amount);
         return u;
       });
       showToast("Request " + decision);
     });
   }
-
   function replyTicket(tid) {
     if (!isAdmin) return;
-    const val = document.getElementById("rep_" + tid).value.trim();
-    rootRef.child("tickets").child(tid).update({ reply: val });
-    showToast("Reply sent to user!");
+    rootRef.child("tickets").child(tid).update({ reply: document.getElementById("rep_" + tid).value.trim() });
+    showToast("Reply sent!");
   }
-
   setLanguage(curLang);
 </script>
 </body>
