@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Neon Uzay Kaçışı</title>
-    <!-- Doğru Telegram Web App SDK Bağlantısı -->
+    <title>Tech Tycoon</title>
     <script src="https://telegram.org"></script>
     <style>
         * {
@@ -13,369 +12,388 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         body {
-            background-color: #0b0c10;
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
-        }
-        canvas {
-            display: block;
-            width: 100vw;
-            height: 100vh;
-            touch-action: none; /* Sadece oyun alanında kaydırmayı kilitle */
-        }
-        #ui-layer {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
+            background-color: #0f172a;
+            color: #f8fafc;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            padding: 20px;
-            z-index: 5;
+            height: 100vh;
+            overflow: hidden;
         }
-        .header {
+        /* Üst Bilgi Paneli */
+        .top-bar {
+            background: #1e293b;
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 2px solid #334155;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        .player-title {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .balance {
+            font-size: 32px;
+            font-weight: 800;
+            color: #38bdf8;
+            text-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+        .income-rate {
+            font-size: 14px;
+            color: #4ade80;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Orta Tıklama Alanı */
+        .click-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 70%);
+        }
+        .tap-btn {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #0284c7, #38bdf8);
+            border: 6px solid #7dd3fc;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.08s;
+            touch-action: manipulation;
+        }
+        .tap-btn:active {
+            transform: scale(0.92);
+        }
+        .tap-icon {
+            font-size: 48px;
+        }
+        .tap-text {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0f172a;
+            margin-top: 5px;
+        }
+
+        /* Uçan +Para Animasyonu */
+        .floating-text {
+            position: absolute;
+            color: #4ade80;
+            font-weight: bold;
+            font-size: 20px;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-70px) scale(1.2); }
+        }
+
+        /* Alt Yatırım ve Yükseltme Mağazası */
+        .shop-container {
+            height: 48%;
+            background: #1e293b;
+            border-top: 2px solid #334155;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+        .shop-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .upgrade-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-bottom: 10px;
+        }
+        .upgrade-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 18px;
-            font-weight: bold;
-            text-shadow: 0 0 10px rgba(102, 252, 241, 0.7);
+            transition: border-color 0.2s;
         }
-        #score-board {
-            color: #66fcf1;
-            font-size: 24px;
+        .upgrade-card.affordable {
+            border-color: #38bdf8;
         }
-        #player-name {
-            color: #c5c6c7;
-            font-size: 14px;
+        .upgrade-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
-        #start-screen, #game-over-screen {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            background: rgba(31, 40, 51, 0.95);
-            padding: 30px;
-            border-radius: 20px;
-            border: 2px solid #45a29e;
-            box-shadow: 0 0 25px rgba(69, 162, 158, 0.5);
-            pointer-events: auto;
-            width: 85%;
-            max-width: 350px;
-            z-index: 10;
-        }
-        h1 {
-            color: #66fcf1;
+        .upgrade-icon {
             font-size: 28px;
-            margin-bottom: 10px;
+            background: #1e293b;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
         }
-        p {
-            color: #c5c6c7;
-            margin-bottom: 20px;
+        .upgrade-details h4 {
             font-size: 15px;
-            line-height: 1.4;
+            color: #f8fafc;
         }
-        button {
-            background: linear-gradient(45deg, #45a29e, #66fcf1);
-            color: #0b0c10;
+        .upgrade-details p {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .buy-btn {
+            background: #334155;
+            color: #94a3b8;
             border: none;
-            padding: 15px 30px;
-            font-size: 18px;
+            padding: 10px 14px;
+            border-radius: 10px;
             font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            width: 100%;
-            box-shadow: 0 4px 15px rgba(102, 252, 241, 0.4);
+            font-size: 13px;
+            cursor: not-allowed;
+            min-width: 90px;
+            text-align: center;
             touch-action: manipulation;
         }
-        button:active {
-            transform: scale(0.95);
+        .upgrade-card.affordable .buy-btn {
+            background: linear-gradient(45deg, #0284c7, #38bdf8);
+            color: #0f172a;
+            cursor: pointer;
         }
-        .hidden {
-            display: none !important;
+        .upgrade-card.affordable .buy-btn:active {
+            transform: scale(0.95);
         }
     </style>
 </head>
 <body>
 
-    <canvas id="gameCanvas"></canvas>
+    <div class="top-bar">
+        <div class="player-title" id="player-name">CEO: Oyuncu</div>
+        <div class="balance" id="balance">$0</div>
+        <div class="income-rate" id="income-rate">Pasif Gelir: $0 / sn</div>
+    </div>
 
-    <div id="ui-layer">
-        <div class="header">
-            <div id="player-name">Oyuncu</div>
-            <div id="score-board">Skor: 0</div>
+    <div class="click-zone" id="click-zone">
+        <button class="tap-btn" id="tap-btn" type="button">
+            <span class="tap-icon">💻</span>
+            <span class="tap-text" id="tap-power">+$1</span>
+        </button>
+    </div>
+
+    <div class="shop-container">
+        <div class="shop-title">
+            <span>Şirket Yatırımları</span>
+            <span style="font-size: 12px; color: #94a3b8;">Otomatik Kaydedilir</span>
         </div>
-    </div>
-
-    <div id="start-screen">
-        <h1>NEON KAÇIŞ</h1>
-        <p>Parmağını sağa ve sola kaydırarak kırmızı meteorlardan kaç, sarı enerjileri topla!</p>
-        <button id="start-btn" type="button">OYUNA BAŞLA</button>
-    </div>
-
-    <div id="game-over-screen" class="hidden">
-        <h1>OYUN BİTTİ</h1>
-        <p id="final-score">Skorun: 0</p>
-        <p id="high-score">En Yüksek: 0</p>
-        <button id="restart-btn" type="button">TEKRAR OYNA</button>
+        <div class="upgrade-list" id="upgrade-list"></div>
     </div>
 
     <script>
-        // Telegram Web App Güvenli Başlatma (Tarayıcıda da hata vermeden çalışır)
+        // Telegram Entegrasyonu
         let tg = null;
         if (window.Telegram && window.Telegram.WebApp) {
             tg = window.Telegram.WebApp;
             tg.expand();
             tg.ready();
-            const playerNameEl = document.getElementById('player-name');
             if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                playerNameEl.textContent = "Pilot: " + tg.initDataUnsafe.user.first_name;
+                document.getElementById('player-name').textContent = "CEO: " + tg.initDataUnsafe.user.first_name;
             }
         }
 
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const scoreBoard = document.getElementById('score-board');
-        const startScreen = document.getElementById('start-screen');
-        const gameOverScreen = document.getElementById('game-over-screen');
-        const finalScoreEl = document.getElementById('final-score');
-        const highScoreEl = document.getElementById('high-score');
-
-        let width, height;
-        const player = {
-            x: window.innerWidth / 2,
-            y: window.innerHeight - 120,
-            radius: 18,
-            color: '#66fcf1',
-            targetX: window.innerWidth / 2
+        // Oyun Verileri
+        let gameState = {
+            money: 0,
+            clickPower: 1,
+            passiveIncome: 0,
+            upgrades: [
+                { id: 0, name: "Mekanik Klavye", icon: "⌨️", baseCost: 15, cost: 15, power: 1, type: "click", count: 0, desc: "Tıklama başına +$1" },
+                { id: 1, name: "Stajyer Yazılımcı", icon: "👨‍💻", baseCost: 50, cost: 50, power: 2, type: "passive", count: 0, desc: "Saniyede +$2" },
+                { id: 2, name: "Kripto Madencisi", icon: "⛏️", baseCost: 250, cost: 250, power: 10, type: "passive", count: 0, desc: "Saniyede +$10" },
+                { id: 3, name: "Yüksek Hızlı Sunucu", icon: "🖥️", baseCost: 1000, cost: 1000, power: 15, type: "click", count: 0, desc: "Tıklama başına +$15" },
+                { id: 4, name: "Mobil Oyun Stüdyosu", icon: "📱", baseCost: 3000, cost: 3000, power: 85, type: "passive", count: 0, desc: "Saniyede +$85" },
+                { id: 5, name: "Yapay Zeka Şirketi", icon: "🤖", baseCost: 15000, cost: 15000, power: 450, type: "passive", count: 0, desc: "Saniyede +$450" },
+                { id: 6, name: "Uzay Teknolojileri", icon: "🚀", baseCost: 100000, cost: 100000, power: 3200, type: "passive", count: 0, desc: "Saniyede +$3.2K" }
+            ]
         };
 
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            player.y = height - 120;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        let isPlaying = false;
-        let score = 0;
-        let highScore = localStorage.getItem('neonHighScore') || 0;
-        let gameSpeed = 5;
-        let animationId;
-
-        let obstacles = [];
-        let coins = [];
-        let particles = [];
-
-        function updateTarget(clientX) {
-            if (!isPlaying) return;
-            player.targetX = Math.max(player.radius, Math.min(width - player.radius, clientX));
-        }
-
-        canvas.addEventListener('touchmove', (e) => {
-            e.preventDefault();
-            updateTarget(e.touches[0].clientX);
-        }, { passive: false });
-
-        canvas.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            updateTarget(e.touches[0].clientX);
-        }, { passive: false });
-
-        canvas.addEventListener('mousemove', (e) => updateTarget(e.clientX));
-
-        function createParticles(x, y, color) {
-            for (let i = 0; i < 15; i++) {
-                particles.push({
-                    x: x,
-                    y: y,
-                    vx: (Math.random() - 0.5) * 8,
-                    vy: (Math.random() - 0.5) * 8,
-                    radius: Math.random() * 4 + 1,
-                    color: color,
-                    alpha: 1
-                });
-            }
-        }
-
-        function spawnObjects() {
-            if (Math.random() < 0.04 + (score * 0.0005)) {
-                const size = Math.random() * 25 + 20;
-                obstacles.push({
-                    x: Math.random() * (width - size),
-                    y: -size,
-                    width: size,
-                    height: size,
-                    speed: gameSpeed + Math.random() * 2
-                });
-            }
-            if (Math.random() < 0.03) {
-                coins.push({
-                    x: Math.random() * (width - 30) + 15,
-                    y: -20,
-                    radius: 12,
-                    speed: gameSpeed
-                });
-            }
-        }
-
-        function update() {
-            player.x += (player.targetX - player.x) * 0.2;
-            gameSpeed = 5 + Math.floor(score / 100);
-
-            spawnObjects();
-
-            for (let i = obstacles.length - 1; i >= 0; i--) {
-                let obs = obstacles[i];
-                obs.y += obs.speed;
-
-                let distX = Math.abs(player.x - obs.x - obs.width / 2);
-                let distY = Math.abs(player.y - obs.y - obs.height / 2);
-
-                if (distX <= (obs.width / 2 + player.radius - 4) && distY <= (obs.height / 2 + player.radius - 4)) {
-                    gameOver();
-                    return;
+        // Kayıtlı Oyunu Yükle
+        const savedData = localStorage.getItem('techTycoonSave');
+        if (savedData) {
+            try {
+                const parsed = JSON.parse(savedData);
+                gameState.money = parsed.money || 0;
+                gameState.clickPower = parsed.clickPower || 1;
+                gameState.passiveIncome = parsed.passiveIncome || 0;
+                if (parsed.upgrades) {
+                    parsed.upgrades.forEach((savedUpg, index) => {
+                        if (gameState.upgrades[index]) {
+                            gameState.upgrades[index].cost = savedUpg.cost;
+                            gameState.upgrades[index].count = savedUpg.count;
+                        }
+                    });
                 }
-
-                if (obs.y > height) {
-                    obstacles.splice(i, 1);
-                    score += 5;
-                    scoreBoard.textContent = "Skor: " + score;
-                }
-            }
-
-            for (let i = coins.length - 1; i >= 0; i--) {
-                let coin = coins[i];
-                coin.y += coin.speed;
-
-                let dx = player.x - coin.x;
-                let dy = player.y - coin.y;
-                let distance = Math.sqrt(dx * dx + dy * dy);
-
-                if (distance < player.radius + coin.radius) {
-                    score += 25;
-                    scoreBoard.textContent = "Skor: " + score;
-                    createParticles(coin.x, coin.y, '#ffd700');
-                    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-                    coins.splice(i, 1);
-                    continue;
-                }
-
-                if (coin.y > height) {
-                    coins.splice(i, 1);
-                }
-            }
-
-            for (let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.alpha -= 0.03;
-                if (p.alpha <= 0) particles.splice(i, 1);
+            } catch (e) {
+                console.error("Kayıt yükleme hatası:", e);
             }
         }
 
-        function draw() {
-            ctx.fillStyle = 'rgba(11, 12, 16, 0.35)';
-            ctx.fillRect(0, 0, width, height);
+        // Sayı Formatlama (1.5K, 2.3M vb.)
+        function formatMoney(num) {
+            if (num >= 1e9) return "$" + (num / 1e9).toFixed(2) + "B";
+            if (num >= 1e6) return "$" + (num / 1e6).toFixed(2) + "M";
+            if (num >= 1e3) return "$" + (num / 1e3).toFixed(1) + "K";
+            return "$" + Math.floor(num);
+        }
 
-            // Oyuncu Gemisi
-            ctx.save();
-            ctx.translate(player.x, player.y);
-            ctx.beginPath();
-            ctx.moveTo(0, -player.radius);
-            ctx.lineTo(player.radius, player.radius);
-            ctx.lineTo(-player.radius, player.radius);
-            ctx.closePath();
-            ctx.fillStyle = player.color;
-            ctx.shadowBlur = 15;
-            ctx.shadowColor = player.color;
-            ctx.fill();
-            ctx.restore();
+        // Arayüzü Güncelle
+        function updateUI() {
+            document.getElementById('balance').textContent = formatMoney(gameState.money);
+            document.getElementById('income-rate').textContent = `Pasif Gelir: ${formatMoney(gameState.passiveIncome)} / sn`;
+            document.getElementById('tap-power').textContent = `+${formatMoney(gameState.clickPower)}`;
 
-            // Meteorlar
-            obstacles.forEach(obs => {
-                ctx.fillStyle = '#ff2a6d';
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = '#ff2a6d';
-                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+            gameState.upgrades.forEach(upg => {
+                const card = document.getElementById(`upg-card-${upg.id}`);
+                const btn = document.getElementById(`upg-btn-${upg.id}`);
+                const countEl = document.getElementById(`upg-count-${upg.id}`);
+                
+                if (card && btn && countEl) {
+                    btn.textContent = formatMoney(upg.cost);
+                    countEl.textContent = `Seviye: ${upg.count}`;
+                    if (gameState.money >= upg.cost) {
+                        card.classList.add('affordable');
+                    } else {
+                        card.classList.remove('affordable');
+                    }
+                }
             });
+        }
 
-            // Enerjiler
-            coins.forEach(coin => {
-                ctx.beginPath();
-                ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
-                ctx.fillStyle = '#ffd700';
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = '#ffd700';
-                ctx.fill();
-                ctx.closePath();
+        // Mağaza Kartlarını Oluştur
+        function renderShop() {
+            const list = document.getElementById('upgrade-list');
+            list.innerHTML = '';
+
+            gameState.upgrades.forEach(upg => {
+                const card = document.createElement('div');
+                card.className = 'upgrade-card';
+                card.id = `upg-card-${upg.id}`;
+
+                card.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-icon">${upg.icon}</div>
+                        <div class="upgrade-details">
+                            <h4>${upg.name} <span id="upg-count-${upg.id}" style="color:#38bdf8; font-size:12px;">Seviye: ${upg.count}</span></h4>
+                            <p>${upg.desc}</p>
+                        </div>
+                    </div>
+                    <button class="buy-btn" id="upg-btn-${upg.id}" type="button">${formatMoney(upg.cost)}</button>
+                `;
+
+                list.appendChild(card);
+
+                document.getElementById(`upg-btn-${upg.id}`).addEventListener('click', () => buyUpgrade(upg.id));
             });
-
-            // Parçacıklar
-            particles.forEach(p => {
-                ctx.save();
-                ctx.globalAlpha = p.alpha;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                ctx.fillStyle = p.color;
-                ctx.fill();
-                ctx.restore();
-            });
-
-            ctx.shadowBlur = 0;
         }
 
-        function loop() {
-            if (!isPlaying) return;
-            update();
-            draw();
-            animationId = requestAnimationFrame(loop);
+        // Yükseltme Satın Al
+        function buyUpgrade(id) {
+            const upg = gameState.upgrades[id];
+            if (gameState.money >= upg.cost) {
+                gameState.money -= upg.cost;
+                upg.count++;
+                upg.cost = Math.floor(upg.baseCost * Math.pow(1.35, upg.count));
+
+                if (upg.type === "click") {
+                    gameState.clickPower += upg.power;
+                } else {
+                    gameState.passiveIncome += upg.power;
+                }
+
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('medium');
+                }
+
+                saveGame();
+                updateUI();
+            }
         }
 
-        function startGame() {
-            isPlaying = true;
-            score = 0;
-            gameSpeed = 5;
-            obstacles = [];
-            coins = [];
-            particles = [];
-            player.x = width / 2;
-            player.targetX = width / 2;
-            scoreBoard.textContent = "Skor: 0";
-            startScreen.classList.add('hidden');
-            gameOverScreen.classList.add('hidden');
-            loop();
+        // Ekrana Uçan Para Yazısı Çıkar
+        function showFloatingText(x, y, amount) {
+            const zone = document.getElementById('click-zone');
+            const rect = zone.getBoundingClientRect();
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.textContent = `+${formatMoney(amount)}`;
+            
+            // Rastgele hafif sağ/sol kayma
+            const offsetX = (Math.random() - 0.5) * 60;
+            el.style.left = (x - rect.left + offsetX) + 'px';
+            el.style.top = (y - rect.top - 20) + 'px';
+            
+            zone.appendChild(el);
+            setTimeout(() => el.remove(), 800);
         }
 
-        function gameOver() {
-            isPlaying = false;
-            cancelAnimationFrame(animationId);
-            createParticles(player.x, player.y, '#ff2a6d');
-            draw();
+        // Ana Buton Tıklama Olayı
+        const tapBtn = document.getElementById('tap-btn');
+        tapBtn.addEventListener('click', (e) => {
+            gameState.money += gameState.clickPower;
+            
+            // Koordinat bul (Klavye veya dokunmatik için güvenli)
+            const rect = tapBtn.getBoundingClientRect();
+            const x = e.clientX || (rect.left + rect.width / 2);
+            const y = e.clientY || (rect.top + rect.height / 2);
+            
+            showFloatingText(x, y, gameState.clickPower);
 
-            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-
-            if (score > highScore) {
-                highScore = score;
-                localStorage.setItem('neonHighScore', highScore);
+            if (tg && tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
             }
 
-            finalScoreEl.textContent = "Skorun: " + score;
-            highScoreEl.textContent = "En Yüksek: " + highScore;
-            gameOverScreen.classList.remove('hidden');
+            updateUI();
+        });
+
+        // Oyunu Kaydet
+        function saveGame() {
+            localStorage.setItem('techTycoonSave', JSON.stringify(gameState));
         }
 
-        document.getElementById('start-btn').addEventListener('click', startGame);
-        document.getElementById('restart-btn').addEventListener('click', startGame);
+        // Pasif Gelir Döngüsü (Her saniye 10 kez çalışır, akıcı artış sağlar)
+        setInterval(() => {
+            if (gameState.passiveIncome > 0) {
+                gameState.money += gameState.passiveIncome / 10;
+                updateUI();
+            }
+        }, 100);
+
+        // Her 5 saniyede bir otomatik kayıt
+        setInterval(saveGame, 5000);
+
+        // Başlangıç
+        renderShop();
+        updateUI();
     </script>
 </body>
 </html>
