@@ -1,464 +1,385 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AstraMine Pro</title>
-<style>
-  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;margin:0;padding:0}
-  body{background:linear-gradient(135deg,#e0f2fe 0%,#f0fdf4 50%,#fef3c7 100%);color:#1e293b;min-height:100vh;padding-bottom:85px}
-  .warn{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#111;text-align:center;font-size:11px;font-weight:800;padding:7px;letter-spacing:.3px}
-  .wrap{max-width:460px;margin:auto;padding:16px}
-  .top{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px 16px;border-radius:18px;box-shadow:0 8px 20px rgba(14,165,233,0.12);margin-bottom:16px}
-  .logo{font-size:18px;font-weight:900;background:linear-gradient(90deg,#0284c7,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .card{background:#fff;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 10px 25px rgba(15,23,42,0.07);border:1px solid rgba(255,255,255,0.8)}
-  .hero{background:linear-gradient(135deg,#0ea5e9 0%,#6366f1 55%,#ec4899 100%);color:#fff;position:relative;overflow:hidden}
-  .wallet{background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff}
-  .plan{background:linear-gradient(135deg,#f97316 0%,#db2777 100%);color:#fff}
-  .spin-box{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-  .turbine{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;animation:spin 3s linear infinite;box-shadow:0 0 15px rgba(255,255,255,0.4)}
-  @keyframes spin{100%{transform:rotate(360deg)}}
-  .badge{background:#22c55e;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;text-transform:uppercase}
-  .big{font-size:27px;font-weight:900;letter-spacing:.5px;margin:10px 0;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,0.15)}
-  .bar-bg{background:rgba(255,255,255,0.25);height:8px;border-radius:10px;overflow:hidden;margin:10px 0 14px}
-  .bar-fill{background:#fde047;height:100%;width:65%;border-radius:10px}
-  input,select{width:100%;padding:12px 14px;border-radius:12px;border:2px solid #e2e8f0;margin-top:8px;font-size:14px;background:#f8fafc;color:#0f172a;outline:none}
-  input:focus,select:focus{border-color:#0ea5e9;background:#fff}
-  button{width:100%;padding:13px;border-radius:14px;border:none;margin-top:10px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .1s}
-  button:active{transform:scale(0.98)}
-  .btn-main{background:linear-gradient(90deg,#facc15,#f59e0b);color:#111;box-shadow:0 6px 15px rgba(245,158,11,0.35)}
-  .btn-blue{background:linear-gradient(90deg,#0284c7,#4f46e5);color:#fff;box-shadow:0 6px 15px rgba(79,70,229,0.3)}
-  .btn-glass{background:rgba(255,255,255,0.22);color:#fff;backdrop-filter:blur(4px)}
-  .btn-sm{width:auto;margin:0;padding:7px 12px;font-size:12px;border-radius:10px}
-  .ok{background:#16a34a;color:#fff}.no{background:#dc2626;color:#fff}
-  .hide{display:none!important}
-  .nav{position:fixed;bottom:10px;left:12px;right:12px;max-width:436px;margin:auto;background:#fff;display:flex;border-radius:20px;box-shadow:0 10px 30px rgba(15,23,42,0.15);padding:4px;z-index:99}
-  .nav button{margin:0;background:none;color:#64748b;padding:10px 4px;font-size:12px;border-radius:16px}
-  .nav button.act{background:linear-gradient(135deg,#e0f2fe,#ede9fe);color:#4f46e5}
-  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .stat-box{background:#fff;padding:14px;border-radius:18px;box-shadow:0 6px 15px rgba(15,23,42,0.05);text-align:center}
-  .chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  .pill{background:#f1f5f9;color:#475569;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;border:none;width:auto;margin:0}
-  .pill.on{background:#0284c7;color:#fff}
-  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;background:#f1f5f9;padding:4px;border-radius:12px}
-  .auth-tabs button{margin:0;padding:9px;background:none;color:#64748b;border-radius:10px}
-  .auth-tabs button.on{background:#fff;color:#0284c7;box-shadow:0 2px 6px rgba(0,0,0,0.06)}
-  .chart-box{background:linear-gradient(180deg,#f8fafc,#fff);border:1px solid #e2e8f0;border-radius:16px;padding:14px}
-  .ref-box{background:#f0f9ff;border:1px dashed #0284c7;border-radius:14px;padding:12px;margin-top:10px;font-size:12px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Uzay Kaçışı</title>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            background-color: #0b0c10;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(102, 252, 241, 0.7);
+        }
+        #score-board {
+            color: #66fcf1;
+            font-size: 24px;
+        }
+        #player-name {
+            color: #c5c6c7;
+            font-size: 14px;
+        }
+        #start-screen, #game-over-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: rgba(31, 40, 51, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #45a29e;
+            box-shadow: 0 0 25px rgba(69, 162, 158, 0.5);
+            pointer-events: auto;
+            width: 85%;
+            max-width: 350px;
+        }
+        h1 {
+            color: #66fcf1;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #c5c6c7;
+            margin-bottom: 20px;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        button {
+            background: linear-gradient(45deg, #45a29e, #66fcf1);
+            color: #0b0c10;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(102, 252, 241, 0.4);
+            transition: transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
 </head>
 <body>
-<div class="warn">⚠ SİMÜLASYON PLATFORMU: Tüm bakiyeler sanaldır ve gerçek maddi değeri yoktur.</div>
-<div class="wrap">
-  <div class="top">
-    <div class="logo">⚡ AstraMine Pro</div>
-    <div style="display:flex;gap:6px">
-      <button id="outBtn" class="btn-sm hide" style="background:#fee2e2;color:#dc2626" onclick="logout()">Çıkış</button>
-      <button class="btn-sm" style="background:#ede9fe;color:#6d28d9" onclick="toggleAdminAuth()">⚙ Admin</button>
-    </div>
-  </div>
 
-  <!-- ADMİN ŞİFRE KUTUSU (MOBİL UYUMLU) -->
-  <div id="admLoginBox" class="card hide" style="border:2px solid #8b5cf6">
-    <h4>🔐 Yönetici Girişi</h4>
-    <input id="admPassIn" type="password" placeholder="Admin şifresi (admin123)">
-    <div style="display:flex;gap:8px">
-      <button class="btn-blue" onclick="verifyAdmin()">Giriş Yap</button>
-      <button style="background:#e2e8f0;color:#475569" onclick="admLoginBox.classList.add('hide')">İptal</button>
-    </div>
-  </div>
+    <canvas id="gameCanvas"></canvas>
 
-  <!-- GİRİŞ / KAYIT -->
-  <div id="authView" class="card">
-    <div class="auth-tabs">
-      <button id="tabBtnLogin" class="on" onclick="setAuthMode('login')">🔑 Giriş Yap</button>
-      <button id="tabBtnReg" onclick="setAuthMode('reg')">✨ Yeni Üye Ol</button>
-    </div>
-    <h3 id="authTitle" style="margin-bottom:4px">Hesabınıza Giriş Yapın</h3>
-    <p id="authSub" style="font-size:12px;color:#64748b;margin-bottom:8px">Kullanıcı adı ve şifrenizle devam edin</p>
-    <input id="uName" placeholder="Kullanıcı adınız">
-    <input id="uPass" type="password" placeholder="Şifreniz">
-    <input id="uRef" class="hide" placeholder="Referans Kodu (İsteğe bağlı)">
-    <button id="authSubmitBtn" class="btn-blue" onclick="submitAuth()">🚀 Giriş Yap</button>
-  </div>
-
-  <!-- ANA UYGULAMA -->
-  <div id="appView" class="hide">
-    <!-- ANA EKRAN -->
-    <div id="tabHome" class="view">
-      <div class="card hero">
-        <div class="spin-box">
-          <div class="turbine">⚙️</div>
-          <div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <b>Bulut Kazım Motoru</b> <span class="badge">● Aktif</span>
-            </div>
-            <small style="opacity:.9">Üye: <b id="userLbl"></b> • Hız: <b id="rateLbl">10</b> MH/s</small>
-          </div>
+    <div id="ui-layer">
+        <div class="header">
+            <div id="player-name">Oyuncu</div>
+            <div id="score-board">Skor: 0</div>
         </div>
-        <div class="big"><span id="mineVal">0.0000000010</span> SUN</div>
-        <div class="bar-bg"><div class="bar-fill"></div></div>
-        <button class="btn-main" onclick="collectMine()">💰 Kazımı Cüzdana Aktar</button>
-      </div>
-
-      <div class="stats">
-        <div class="stat-box">
-          <small style="color:#64748b">Saniye Kazancı</small>
-          <div style="font-weight:800;color:#0284c7;margin-top:4px" id="secRate">0.0000001500 SUN</div>
-        </div>
-        <div class="stat-box">
-          <small style="color:#64748b">Aylık Plan Getirisi</small>
-          <div style="font-weight:800;color:#16a34a;margin-top:4px">%68 / Ay</div>
-        </div>
-      </div>
-
-      <!-- GERÇEK ZAMANLI BTC & USDT GRAFİĞİ -->
-      <div class="card" style="padding:16px">
-        <div class="chart-head">
-          <b style="font-size:14px">📊 Canlı Piyasa</b>
-          <div style="display:flex;gap:6px">
-            <button id="btnBtc" class="pill on" onclick="loadMarket('BTC')">BTC / USDT</button>
-            <button id="btnUsdt" class="pill" onclick="loadMarket('USDT')">USDT / TRY</button>
-          </div>
-        </div>
-        <div class="chart-box">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-            <div>
-              <small id="mktPair" style="color:#64748b;font-weight:700">BTC / USDT (Canlı)</small>
-              <div id="mktPrice" style="font-size:22px;font-weight:900;color:#0f172a">Yükleniyor...</div>
-            </div>
-            <span id="mktChg" style="font-size:12px;font-weight:800;padding:4px 8px;border-radius:8px;background:#dcfce7;color:#16a34a">+0.00%</span>
-          </div>
-          <svg id="mktSvg" viewBox="0 0 300 90" style="width:100%;height:95px;overflow:visible">
-            <defs>
-              <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <path id="svgArea" d="" fill="url(#gFill)"/>
-            <path id="svgLine" d="" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-        </div>
-      </div>
-
-      <div class="card wallet">
-        <small style="opacity:.9">Kullanılabilir Cüzdan Bakiyesi</small>
-        <div class="big"><span id="walVal">100.00</span> SUN</div>
-        <button class="btn-glass" onclick="go('tabOut',2)">📤 Çekim Talebi Oluştur →</button>
-      </div>
-
-      <!-- REFERANS SİSTEMİ KARTI -->
-      <div class="card">
-        <h4>🤝 Referans & Davet Sistemi</h4>
-        <p style="font-size:12px;color:#64748b;margin-top:4px">Her yeni üye davetinde <b>+10.00 SUN</b> sanal bonus kazanın. Davet Sayısı: <b id="refCount" style="color:#0284c7">0</b></p>
-        <div class="ref-box">
-          <div style="color:#64748b;margin-bottom:4px">Referans Kodunuz & Bağlantınız:</div>
-          <b id="myRefLink" style="color:#0369a1;word-break:break-all"></b>
-        </div>
-        <button class="btn-blue" onclick="copyRef()">📋 Referans Bağlantısını Kopyala</button>
-      </div>
     </div>
 
-    <!-- YATIRIM -->
-    <div id="tabIn" class="view hide">
-      <div class="card">
-        <h3>📥 Sanal Bakiye Yükle</h3>
-        <p style="font-size:13px;color:#64748b;margin:4px 0 10px">Simülasyon hızını test etmek için sanal bakiye ekleyin.</p>
-        <select id="inType" onchange="updAddr()">
-          <option value="faucet">⚡ Ücretsiz Test Musluğu (Anında)</option>
-          <option value="usdt">💎 USDT (TRC20 Simülasyon)</option>
-          <option value="ton">💠 TON Cüzdan (Simülasyon)</option>
-        </select>
-        <div id="addrBox" class="hide" style="margin-top:10px;font-size:12px;background:#f1f5f9;border:1px dashed #94a3b8;padding:10px;border-radius:10px;word-break:break-all;font-weight:700;color:#334155"></div>
-        <input id="inAmt" type="number" value="100" placeholder="Miktar (SUN)">
-        <button class="btn-blue" onclick="addBal()">✅ Sanal Bakiye Ekle</button>
-      </div>
+    <div id="start-screen">
+        <h1>NEON KAÇIŞ</h1>
+        <p>Parmağını sağa ve sola kaydırarak kırmızı meteorlardan kaç, sarı enerjileri topla!</p>
+        <button id="start-btn">OYUNA BAŞLA</button>
     </div>
 
-    <!-- ÇEKİM -->
-    <div id="tabOut" class="view hide">
-      <div class="card">
-        <h3>📤 Çekim Simülasyonu</h3>
-        <p style="font-size:13px;color:#64748b;margin:4px 0 10px">Çekilebilir Bakiye: <b style="color:#16a34a" id="outAvail">100.00</b> SUN</p>
-        <input id="outAddr" placeholder="Test Cüzdan Adresi (TRC20 / TON)">
-        <input id="outAmt" type="number" placeholder="Çekilecek Miktar (SUN)">
-        <button class="btn-main" onclick="reqOut()">🚀 Çekim Talebi Gönder</button>
-      </div>
-      <div class="card">
-        <h4>📋 İşlem Geçmişi</h4>
-        <div id="txList" style="margin-top:8px"></div>
-      </div>
+    <div id="game-over-screen" class="hidden">
+        <h1>OYUN BİTTİ</h1>
+        <p id="final-score">Skorun: 0</p>
+        <p id="high-score">En Yüksek: 0</p>
+        <button id="restart-btn">TEKRAR OYNA</button>
     </div>
 
-    <!-- AYLIK PLAN -->
-    <div id="tabPlan" class="view hide">
-      <div class="card plan">
-        <h3>📈 %68 Aylık Kazanç Planı</h3>
-        <p style="font-size:13px;opacity:.9;margin:6px 0">Günlük %2.2667 simülasyon getirisi hesaplanır.</p>
-        <div class="big">+<span id="dailyVal">2.2667</span> SUN</div>
-        <button class="btn-main" onclick="claimDaily()">🎁 Günlük Getiriyi Topla</button>
-      </div>
-    </div>
+    <script>
+        // Telegram Web App Başlatma
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Tam ekran yap
+        tg.ready();
 
-    <!-- ADMİN PANELİ -->
-    <div id="tabAdmin" class="view hide">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <h3>⚙ Yönetici Kontrol Merkezi</h3>
-          <button class="btn-sm" style="background:#f1f5f9;color:#475569" onclick="go('tabHome',0)">Kapat</button>
-        </div>
-        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">Kazım Hızı (MH/s)</label>
-        <input id="admRate" type="number">
-        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">USDT (TRC20) Test Adresi</label>
-        <input id="admUsdt">
-        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-top:10px">TON Test Adresi</label>
-        <input id="admTon">
-        <button class="btn-blue" onclick="saveAdm()">💾 Ayarları Kaydet</button>
-      </div>
-      <div class="card">
-        <h4>👥 Kayıtlı Üyeler (<span id="admUserCnt">0</span>)</h4>
-        <div id="admUsers" style="margin-top:8px"></div>
-      </div>
-      <div class="card">
-        <h4>⏳ Bekleyen Çekim Talepleri</h4>
-        <div id="admReqs" style="margin-top:8px"></div>
-      </div>
-    </div>
-  </div>
-</div>
+        // Kullanıcı adını Telegram'dan çek
+        const playerNameEl = document.getElementById('player-name');
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            playerNameEl.textContent = "Pilot: " + tg.initDataUnsafe.user.first_name;
+        }
 
-<div id="navBar" class="nav hide">
-  <button class="act" onclick="go('tabHome',0)">🏠<br>Ana Sayfa</button>
-  <button onclick="go('tabIn',1)">📥<br>Yatır</button>
-  <button onclick="go('tabOut',2)">📤<br>Çek</button>
-  <button onclick="go('tabPlan',3)">📈<br>Plan</button>
-</div>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreBoard = document.getElementById('score-board');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const finalScoreEl = document.getElementById('final-score');
+        const highScoreEl = document.getElementById('high-score');
 
-<script>
-const ADMIN_PASS = "admin123";
-let authMode = "login";
-let db = JSON.parse(localStorage.getItem("am_pro_db") || "null") || {
-  current: null,
-  rate: 10,
-  usdt: "TEST-TRC20-ADDR-0000",
-  ton: "TEST-TON-ADDR-0000",
-  users: {
-    miner01: { pass: "1234", bal: 100, mined: 0.0000000010, refs: 0, refBy: "" }
-  },
-  txs: []
-};
-const save = () => localStorage.setItem("am_pro_db", JSON.stringify(db));
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
 
-// URL'den ?ref= parametresini yakala
-const urlRef = new URLSearchParams(location.search).get("ref");
-if (urlRef) { setAuthMode("reg"); uRef.value = urlRef; }
+        // Oyun Değişkenleri
+        let isPlaying = false;
+        let score = 0;
+        let highScore = localStorage.getItem('neonHighScore') || 0;
+        let gameSpeed = 5;
+        let animationId;
 
-function setAuthMode(m) {
-  authMode = m;
-  tabBtnLogin.classList.toggle("on", m === "login");
-  tabBtnReg.classList.toggle("on", m === "reg");
-  authTitle.textContent = m === "login" ? "Hesabınıza Giriş Yapın" : "Yeni Üyelik Oluşturun";
-  authSub.textContent = m === "login" ? "Kullanıcı adı ve şifrenizle devam edin" : "Ücretsiz üye olun ve kazıma başlayın";
-  uRef.classList.toggle("hide", m === "login");
-  authSubmitBtn.textContent = m === "login" ? "🚀 Giriş Yap" : "✨ Kaydı Tamamla ve Başla";
-}
+        // Oyuncu Gemisi
+        const player = {
+            x: width / 2,
+            y: height - 100,
+            radius: 18,
+            color: '#66fcf1',
+            targetX: width / 2
+        };
 
-function submitAuth() {
-  const u = uName.value.trim(), p = uPass.value.trim(), r = uRef.value.trim();
-  if (!u || !p) return alert("Kullanıcı adı ve şifre zorunludur.");
-  if (authMode === "reg") {
-    if (db.users[u]) return alert("Bu kullanıcı adı zaten kayıtlı! Giriş yapmayı deneyin.");
-    let bonus = 100;
-    if (r && db.users[r] && r !== u) {
-      db.users[r].bal += 10;
-      db.users[r].refs = (db.users[r].refs || 0) + 1;
-      bonus = 105;
-    }
-    db.users[u] = { pass: p, bal: bonus, mined: 0.0000000010, refs: 0, refBy: r };
-    db.current = u; save(); render();
-    alert("Kayıt başarılı! Hoş geldiniz " + u);
-  } else {
-    if (!db.users[u] || db.users[u].pass !== p) return alert("Hatalı kullanıcı adı veya şifre! Yeni üyeyseniz 'Yeni Üye Ol' sekmesini kullanın.");
-    db.current = u; save(); render();
-  }
-}
+        let obstacles = [];
+        let coins = [];
+        let particles = [];
 
-function logout() { db.current = null; save(); render(); }
+        // Dokunmatik ve Fare Kontrolleri
+        function updateTarget(clientX) {
+            if (!isPlaying) return;
+            player.targetX = Math.max(player.radius, Math.min(width - player.radius, clientX));
+        }
 
-function toggleAdminAuth() {
-  admLoginBox.classList.toggle("hide");
-  admPassIn.value = "";
-}
+        window.addEventListener('touchmove', (e) => updateTarget(e.touches[0].clientX));
+        window.addEventListener('touchstart', (e) => updateTarget(e.touches[0].clientX));
+        window.addEventListener('mousemove', (e) => updateTarget(e.clientX));
 
-function verifyAdmin() {
-  if (admPassIn.value !== ADMIN_PASS) return alert("Hatalı yönetici şifresi!");
-  admLoginBox.classList.add("hide");
-  if (!db.current) { db.current = Object.keys(db.users)[0]; save(); render(); }
-  admRate.value = db.rate; admUsdt.value = db.usdt; admTon.value = db.ton;
-  go("tabAdmin", -1);
-}
+        // Parçacık Efekti
+        function createParticles(x, y, color) {
+            for (let i = 0; i < 15; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8,
+                    radius: Math.random() * 4 + 1,
+                    color: color,
+                    alpha: 1
+                });
+            }
+        }
 
-function saveAdm() {
-  db.rate = Number(admRate.value) || 10; db.usdt = admUsdt.value; db.ton = admTon.value;
-  save(); render(); alert("Yönetici ayarları kaydedildi!");
-}
+        function spawnObjects() {
+            // Engel Oluştur
+            if (Math.random() < 0.04 + (score * 0.0005)) {
+                const size = Math.random() * 25 + 20;
+                obstacles.push({
+                    x: Math.random() * (width - size),
+                    y: -size,
+                    width: size,
+                    height: size,
+                    speed: gameSpeed + Math.random() * 2
+                });
+            }
+            // Altın Oluştur
+            if (Math.random() < 0.03) {
+                coins.push({
+                    x: Math.random() * (width - 30) + 15,
+                    y: -20,
+                    radius: 12,
+                    speed: gameSpeed
+                });
+            }
+        }
 
-// GERÇEK BTC & USDT FİYAT VE GRAFİK ÇİZİCİ
-async function loadMarket(type) {
-  btnBtc.classList.toggle("on", type === "BTC");
-  btnUsdt.classList.toggle("on", type === "USDT");
-  mktPair.textContent = type === "BTC" ? "BTC / USDT (Gerçek Zamanlı)" : "USDT / TRY (Gerçek Zamanlı)";
-  mktPrice.textContent = "Güncelleniyor...";
-  try {
-    const id = type === "BTC" ? "bitcoin" : "tether";
-    const vs = type === "BTC" ? "usd" : "try";
-    const res = await fetch(`https://coingecko.com{id}/market_chart?vs_currency=${vs}&days=1`);
-    const data = await res.json();
-    const pts = data.prices.slice(-24).map(x => x[1]);
-    const last = pts[pts.length - 1], first = pts[0];
-    const diff = ((last - first) / first * 100).toFixed(2);
-    mktPrice.textContent = (type === "BTC" ? "$" + last.toLocaleString("en-US", {maximumFractionDigits:2}) : "₺" + last.toFixed(2));
-    mktChg.textContent = (diff >= 0 ? "+" : "") + diff + "%";
-    mktChg.style.background = diff >= 0 ? "#dcfce7" : "#fee2e2";
-    mktChg.style.color = diff >= 0 ? "#16a34a" : "#dc2626";
-    drawSpark(pts);
-  } catch (e) {
-    const fallback = type === "BTC" ? [96200,96450,96100,96800,97150,96900,97420] : [35.12,35.15,35.14,35.18,35.20,35.19,35.22];
-    mktPrice.textContent = type === "BTC" ? "$97,420.00" : "₺35.22";
-    drawSpark(fallback);
-  }
-}
+        function update() {
+            // Oyuncu yumuşak hareket
+            player.x += (player.targetX - player.x) * 0.2;
 
-function drawSpark(pts) {
-  const min = Math.min(...pts), max = Math.max(...pts), span = (max - min) || 1;
-  const coords = pts.map((v, i) => {
-    const x = (i / (pts.length - 1)) * 300;
-    const y = 80 - ((v - min) / span) * 68;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  const line = "M " + coords.join(" L ");
-  svgLine.setAttribute("d", line);
-  svgArea.setAttribute("d", line + " L 300,90 L 0,90 Z");
-}
+            // Hız artışı
+            gameSpeed = 5 + Math.floor(score / 100);
 
-function render() {
-  if (!db.current || !db.users[db.current]) {
-    authView.classList.remove("hide"); appView.classList.add("hide");
-    navBar.classList.add("hide"); outBtn.classList.add("hide"); return;
-  }
-  const u = db.users[db.current];
-  authView.classList.add("hide"); appView.classList.remove("hide");
-  navBar.classList.remove("hide"); outBtn.classList.remove("hide");
-  userLbl.textContent = db.current;
-  rateLbl.textContent = db.rate;
-  secRate.textContent = (db.rate * 0.000000015).toFixed(10) + " SUN";
-  mineVal.textContent = u.mined.toFixed(10);
-  walVal.textContent = u.bal.toFixed(2);
-  outAvail.textContent = u.bal.toFixed(2);
-  dailyVal.textContent = (u.bal * 0.68 / 30).toFixed(4);
-  refCount.textContent = u.refs || 0;
-  myRefLink.textContent = location.origin + location.pathname + "?ref=" + db.current;
+            spawnObjects();
 
-  const myTxs = db.txs.filter(t => t.user === db.current);
-  txList.innerHTML = myTxs.map(t => `<div class="row"><span><b>${t.amt} SUN</b><br><small style="color:#64748b">${t.addr}</small></span><span style="font-weight:700;color:${t.status==='Onaylandı'?'#16a34a':t.status==='Reddedildi'?'#dc2626':'#d97706'}">${t.status}</span></div>`).join("") || "<small style='color:#94a3b8'>Henüz işlem kaydı yok</small>";
+            // Engelleri Güncelle
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                let obs = obstacles[i];
+                obs.y += obs.speed;
 
-  const uKeys = Object.keys(db.users);
-  admUserCnt.textContent = uKeys.length;
-  admUsers.innerHTML = uKeys.map(k => `<div class="row"><span><b>${k}</b> <small style="color:#64748b">(Ref: ${db.users[k].refs||0})</small></span><b>${db.users[k].bal.toFixed(2)} SUN</b></div>`).join("");
+                // Çarpışma Kontrolü
+                let distX = Math.abs(player.x - obs.x - obs.width / 2);
+                let distY = Math.abs(player.y - obs.y - obs.height / 2);
 
-  admReqs.innerHTML = db.txs.map((t, i) => t.status === "Bekliyor" ? `<div class="row"><span><b>${t.user}: ${t.amt} SUN</b><br><small>${t.addr}</small></span><div style="display:flex;gap:4px"><button class="btn-sm ok" onclick="setTx(${i},'Onaylandı')">Onayla</button><button class="btn-sm no" onclick="setTx(${i},'Reddedildi')">Reddet</button></div></div>` : "").join("") || "<small style='color:#94a3b8'>Onay bekleyen talep yok</small>";
-}
+                if (distX <= (obs.width / 2 + player.radius - 4) && distY <= (obs.height / 2 + player.radius - 4)) {
+                    gameOver();
+                    return;
+                }
 
-function go(id, idx) {
-  document.querySelectorAll(".view").forEach(v => v.classList.add("hide"));
-  document.getElementById(id).classList.remove("hide");
-  document.querySelectorAll(".nav button").forEach((b, i) => b.classList.toggle("act", i === idx));
-}
+                if (obs.y > height) {
+                    obstacles.splice(i, 1);
+                    score += 5;
+                    scoreBoard.textContent = "Skor: " + score;
+                }
+            }
 
-function copyRef() {
-  navigator.clipboard?.writeText(myRefLink.textContent);
-  alert("Referans bağlantınız kopyalandı: " + myRefLink.textContent);
-}
+            // Altınları Güncelle
+            for (let i = coins.length - 1; i >= 0; i--) {
+                let coin = coins[i];
+                coin.y += coin.speed;
 
-function updAddr() {
-  const v = inType.value;
-  addrBox.classList.toggle("hide", v === "faucet");
-  addrBox.textContent = v === "usdt" ? "USDT Adresi: " + db.usdt : "TON Adresi: " + db.ton;
-}
+                let dx = player.x - coin.x;
+                let dy = player.y - coin.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
 
-function addBal() {
-  const a = Number(inAmt.value);
-  if (a > 0) { db.users[db.current].bal += a; save(); render(); alert(a + " SUN sanal bakiyenize eklendi!"); }
-}
+                if (distance < player.radius + coin.radius) {
+                    score += 25;
+                    scoreBoard.textContent = "Skor: " + score;
+                    createParticles(coin.x, coin.y, '#ffd700');
+                    // Telegram Titreşim Efekti
+                    if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+                    coins.splice(i, 1);
+                    continue;
+                }
 
-function collectMine() {
-  const u = db.users[db.current];
-  u.bal += u.mined; u.mined = 0.0000000010; save(); render();
-}
+                if (coin.y > height) {
+                    coins.splice(i, 1);
+                }
+            }
 
-function reqOut() {
-  const u = db.users[db.current];
-  const a = Number(outAmt.value), ad = outAddr.value.trim();
-  if (!ad || a <= 0 || a > u.bal) return alert("Geçerli bir adres ve bakiye girin.");
-  u.bal -= a; db.txs.unshift({ user: db.current, amt: a, addr: ad, status: "Bekliyor" });
-  save(); render(); alert("Çekim talebi yönetici onayına gönderildi!");
-}
+            // Parçacıkları Güncelle
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.03;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+        }
 
-function setTx(i, s) {
-  const tx = db.txs[i];
-  if (s === "Reddedildi" && db.users[tx.user]) db.users[tx.user].bal += tx.amt;
-  tx.status = s; save(); render();
-}
+        function draw() {
+            // Arka plan izi efekti
+            ctx.fillStyle = 'rgba(11, 12, 16, 0.3)';
+            ctx.fillRect(0, 0, width, height);
 
-function claimDaily() {
-  const u = db.users[db.current];
-  u.bal += (u.bal * 0.68 / 30); save(); render(); alert("Günlük %68 plan getirisi cüzdanınıza eklendi!");
-}
+            // Oyuncuyu Çiz (Parlayan Üçgen Gemi)
+            ctx.save();
+            ctx.translate(player.x, player.y);
+            ctx.beginPath();
+            ctx.moveTo(0, -player.radius);
+            ctx.lineTo(player.radius, player.radius);
+            ctx.lineTo(-player.radius, player.radius);
+            ctx.closePath();
+            ctx.fillStyle = player.color;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = player.color;
+            ctx.fill();
+            ctx.restore();
 
-setInterval(() => {
-  if (db.current && db.users[db.current]) {
-    db.users[db.current].mined += db.rate * 0.000000015;
-    mineVal.textContent = db.users[db.current].mined.toFixed(10);
-  }
-}, 1000);
+            // Engelleri Çiz
+            obstacles.forEach(obs => {
+                ctx.fillStyle = '#ff2a6d';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#ff2a6d';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+            });
 
-render();
-loadMarket("BTC");
-</script>
+            // Altınları Çiz
+            coins.forEach(coin => {
+                ctx.beginPath();
+                ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffd700';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#ffd700';
+                ctx.fill();
+                ctx.closePath();
+            });
+
+            // Parçacıkları Çiz
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+                ctx.restore();
+            });
+
+            ctx.shadowBlur = 0;
+        }
+
+        function loop() {
+            if (!isPlaying) return;
+            update();
+            draw();
+            animationId = requestAnimationFrame(loop);
+        }
+
+        function startGame() {
+            isPlaying = true;
+            score = 0;
+            gameSpeed = 5;
+            obstacles = [];
+            coins = [];
+            particles = [];
+            player.x = width / 2;
+            player.targetX = width / 2;
+            scoreBoard.textContent = "Skor: 0";
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            loop();
+        }
+
+        function gameOver() {
+            isPlaying = false;
+            cancelAnimationFrame(animationId);
+            createParticles(player.x, player.y, '#ff2a6d');
+            draw();
+
+            // Telegram Hata Titreşimi
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('neonHighScore', highScore);
+            }
+
+            finalScoreEl.textContent = "Skorun: " + score;
+            highScoreEl.textContent = "En Yüksek: " + highScore;
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', startGame);
+    </script>
 </body>
 </html>
-<script>
-const FB="https://firebaseio.com";
-const _s=save;
-save=()=>{_s();const{current,...r}=db;fetch(FB,{method:"PUT",body:JSON.stringify(r)})};
-fetch(FB).then(r=>r.json()).then(d=>{if(d){db={...db,...d,current:db.current};render()}});
-loadMarket=async(t)=>{
-  btnBtc.classList.toggle("on",t==="BTC");btnUsdt.classList.toggle("on",t==="USDT");
-  mktPair.textContent=t==="BTC"?"BTC / USDT (Canlı)":"USDT / TRY (Canlı)";
-  const id=t==="BTC"?"bitcoin":"tether",vs=t==="BTC"?"usd":"try";
-  const r=await(await fetch(`https://coingecko.com{id}/market_chart?vs_currency=${vs}&days=1`)).json();
-  const p=r.prices.slice(-24).map(x=>x[1]),l=p[p.length-1],f=p[0],df=((l-f)/f*100).toFixed(2);
-  mktPrice.textContent=t==="BTC"?"$"+l.toLocaleString("en-US",{maximumFractionDigits:2}):"₺"+l.toFixed(2);
-  mktChg.textContent=(df>=0?"+":"")+df+"%";drawSpark(p);
-};
-loadMarket("BTC");
-</script>
-<script>
-const H1="https://",H2="gamelevel-5ce18-default-rtdb",H3="about:sanitized";
-const FB=H1+H2+H3,CG=H1+"coingecko.com";
-const _s=save;
-save=()=>{_s();const{current,...r}=db;fetch(FB,{method:"PUT",body:JSON.stringify(r)})};
-fetch(FB).then(r=>r.json()).then(d=>{if(d){db={...db,...d,current:db.current};render()}});
-loadMarket=async(t)=>{
-  btnBtc.classList.toggle("on",t==="BTC");btnUsdt.classList.toggle("on",t==="USDT");
-  mktPair.textContent=t==="BTC"?"BTC / USDT (Canlı)":"USDT / TRY (Canlı)";
-  const id=t==="BTC"?"bitcoin":"tether",vs=t==="BTC"?"usd":"try";
-  const r=await(await fetch(CG+id+"/market_chart?vs_currency="+vs+"&days=1")).json();
-  const p=r.prices.slice(-24).map(x=>x[1]),l=p[p.length-1],f=p[0],df=((l-f)/f*100).toFixed(2);
-  mktPrice.textContent=t==="BTC"?"$"+l.toLocaleString("en-US",{maximumFractionDigits:2}):"₺"+l.toFixed(2);
-  mktChg.textContent=(df>=0?"+":"")+df+"%";drawSpark(p);
-};
-loadMarket("BTC");
-</script>
