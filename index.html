@@ -7,15 +7,15 @@
 <script src="https://telegram.org"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',sans-serif}
-body{background:linear-gradient(180deg,#1e1b4b 0%,#312e81 45%,#fef3c7 100%);color:#1e293b;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+body{background:linear-gradient(180deg,#0f172a 0%,#1e1b4b 45%,#312e81 100%);color:#1e293b;overflow:hidden;height:100vh;display:flex;flex-direction:column}
 .top-bar{position:absolute;top:0;left:0;width:100%;padding:10px 12px;display:flex;justify-content:space-between;z-index:15;pointer-events:none}
-.pill{background:rgba(255,255,255,.95);border:2px solid #f59e0b;border-radius:50px;padding:6px 12px;box-shadow:0 4px 12px rgba(0,0,0,.2);font-weight:800;font-size:13px;color:#b45309}
+.pill{background:rgba(255,255,255,.95);border:2px solid #f59e0b;border-radius:50px;padding:6px 12px;box-shadow:0 4px 12px rgba(0,0,0,.3);font-weight:800;font-size:13px;color:#b45309}
 .pill.lvl{border-color:#10b981;color:#047857}
 .pill.pre{border-color:#8b5cf6;color:#6d28d9}
-#bazaar-canvas{width:100%;height:54%;display:block;touch-action:none}
-.float-txt{position:absolute;font-weight:900;font-size:15px;pointer-events:none;z-index:30;text-shadow:0 2px 4px #000;animation:fUp .95s ease-out forwards}
-@keyframes fUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-60px)}}
-.panel{height:46%;background:#fffbeb;border-top:3px solid #f59e0b;border-radius:24px 24px 0 0;box-shadow:0 -6px 25px rgba(0,0,0,.25);display:flex;flex-direction:column;z-index:15}
+#bazaar-canvas{width:100%;height:55%;display:block;touch-action:none}
+.float-txt{position:absolute;font-weight:900;font-size:17px;pointer-events:none;z-index:30;text-shadow:0 2px 6px #000;animation:fUp .95s ease-out forwards}
+@keyframes fUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-65px) scale(1.2)}}
+.panel{height:45%;background:#fffbeb;border-top:3px solid #f59e0b;border-radius:24px 24px 0 0;box-shadow:0 -6px 25px rgba(0,0,0,.35);display:flex;flex-direction:column;z-index:15}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);background:#fef3c7;padding:5px;border-radius:20px 20px 0 0;gap:3px}
 .tab{background:transparent;border:none;padding:8px 2px;border-radius:12px;font-weight:800;font-size:11px;color:#92400e;cursor:pointer}
 .tab.active{background:#fff;color:#b45309;box-shadow:0 2px 6px rgba(0,0,0,.1)}
@@ -30,7 +30,7 @@ body{background:linear-gradient(180deg,#1e1b4b 0%,#312e81 45%,#fef3c7 100%);colo
 .btn.green{background:linear-gradient(45deg,#10b981,#059669)}
 .btn.blue{background:linear-gradient(45deg,#3b82f6,#2563eb)}
 .btn.purple{background:linear-gradient(45deg,#8b5cf6,#6d28d9)}
-.res-bar{display:flex;justify-content:space-around;background:#fef3c7;padding:6px;border-radius:12px;margin-bottom:8px;font-size:12px;font-weight:800;color:#78350f}
+.res-bar{display:flex;justify-content:space-around;align-items:center;background:#fef3c7;padding:6px;border-radius:12px;margin-bottom:8px;font-size:12px;font-weight:800;color:#78350f}
 </style>
 </head>
 <body>
@@ -49,27 +49,24 @@ body{background:linear-gradient(180deg,#1e1b4b 0%,#312e81 45%,#fef3c7 100%);colo
     <button class="tab" onclick="setTab('legacy',this)">👑 Lonca</button>
   </div>
 
-  <!-- 1. ATÖLYE (CRAFT) -->
   <div id="t-craft" class="content active">
     <div class="res-bar">
       <span>🪵 <span id="r-wood">10</span></span>
       <span>⛓️ <span id="r-iron">5</span></span>
       <span>🌿 <span id="r-herb">5</span></span>
       <span>💎 <span id="r-gem">0</span></span>
-      <button class="btn green" style="padding:4px 8px;font-size:10px" onclick="buyMats()">+Hammadde (15🪙)</button>
+      <button class="btn green" style="padding:5px 8px;font-size:10px" onclick="buyMats()">+Al (15🪙)</button>
     </div>
     <div class="grid" id="l-craft"></div>
   </div>
 
-  <!-- 2. TEZGAH STOKLARI -->
   <div id="t-stall" class="content">
     <div style="font-size:11px;color:#78350f;margin-bottom:8px;text-align:center">
-      💡 Pazar meydanına gelen müşterilerin üzerindeki baloncuklara dokunarak tezgahındaki ürünleri sat!
+      💡 Meydana gelen müşterilerin baloncuklarına dokunarak ürün sat!
     </div>
     <div id="l-stall"></div>
   </div>
 
-  <!-- 3. OTOMATİK ZİNDAN SEFERİ -->
   <div id="t-dungeon" class="content">
     <div class="row-card" style="background:#eef2ff;border-color:#818cf8;flex-direction:column;gap:8px;text-align:center">
       <h4 style="color:#3730a3;font-size:14px">⚔️ Zindan Keşif Birliği (Kat <span id="d-floor">1</span>)</h4>
@@ -77,16 +74,12 @@ body{background:linear-gradient(180deg,#1e1b4b 0%,#312e81 45%,#fef3c7 100%);colo
       <div style="width:100%;height:10px;background:#c7d2fe;border-radius:10px;overflow:hidden">
         <div id="d-bar" style="width:0%;height:100%;background:#4f46e5;transition:width .2s"></div>
       </div>
-      <div style="display:flex;gap:8px;width:100%">
-        <button class="btn blue" style="flex:1" id="b-hero" onclick="upgradeHero()">Silah Güçlendir (50 🪙)</button>
-      </div>
+      <button class="btn blue" style="width:100%" id="b-hero" onclick="upgradeHero()">Silah Güçlendir (50 🪙)</button>
     </div>
   </div>
 
-  <!-- 4. ÇIRAKLAR & OTOMASYON -->
   <div id="t-staff" class="content"><div id="l-staff"></div></div>
 
-  <!-- 5. LONCA MİRASI -->
   <div id="t-legacy" class="content">
     <div class="row-card" style="flex-direction:column;text-align:center;gap:8px;background:#faf5ff;border-color:#c084fc">
       <h3 style="color:#6b21a8;font-size:15px">👑 Lonca Üstatlığı (Prestij)</h3>
@@ -101,18 +94,18 @@ var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : nu
 if(tg){ tg.expand(); tg.ready(); }
 
 var ITEMS = [
-  {id:0,name:"Ahşap Kalkan",em:"🛡️",lvl:1,sell:25,req:{wood:2,iron:0,herb:0,gem:0},color:"#d97706"},
-  {id:1,name:"Şifa İksiri",em:"🧪",lvl:1,sell:35,req:{wood:0,iron:0,herb:2,gem:0},color:"#ef4444"},
-  {id:2,name:"Demir Kılıç",em:"🗡️",lvl:2,sell:75,req:{wood:1,iron:2,herb:0,gem:0},color:"#94a3b8"},
-  {id:3,name:"Mana İksiri",em:"⚗️",lvl:3,sell:140,req:{wood:0,iron:0,herb:3,gem:1},color:"#3b82f6"},
-  {id:4,name:"Şövalye Zırhı",em:"🦺",lvl:5,sell:320,req:{wood:0,iron:4,herb:0,gem:1},color:"#64748b"},
-  {id:5,name:"Büyü Asası",em:"🪄",lvl:7,sell:750,req:{wood:3,iron:0,herb:2,gem:2},color:"#a855f7"},
-  {id:6,name:"Ejder Kılıcı",em:"⚔️",lvl:10,sell:1800,req:{wood:0,iron:5,herb:0,gem:4},color:"#f59e0b"},
-  {id:7,name:"Kraliyet Tacı",em:"👑",lvl:14,sell:4500,req:{wood:0,iron:3,herb:3,gem:8},color:"#eab308"}
+  {id:0,name:"Ahşap Kalkan",em:"🛡️",lvl:1,sell:25,req:{wood:2,iron:0,herb:0,gem:0}},
+  {id:1,name:"Şifa İksiri",em:"🧪",lvl:1,sell:35,req:{wood:0,iron:0,herb:2,gem:0}},
+  {id:2,name:"Demir Kılıç",em:"🗡️",lvl:2,sell:75,req:{wood:1,iron:2,herb:0,gem:0}},
+  {id:3,name:"Mana İksiri",em:"⚗️",lvl:3,sell:140,req:{wood:0,iron:0,herb:3,gem:1}},
+  {id:4,name:"Şövalye Zırhı",em:"🦺",lvl:5,sell:320,req:{wood:0,iron:4,herb:0,gem:1}},
+  {id:5,name:"Büyü Asası",em:"🪄",lvl:7,sell:750,req:{wood:3,iron:0,herb:2,gem:2}},
+  {id:6,name:"Ejder Kılıcı",em:"⚔️",lvl:10,sell:1800,req:{wood:0,iron:5,herb:0,gem:4}},
+  {id:7,name:"Kraliyet Tacı",em:"👑",lvl:14,sell:4500,req:{wood:0,iron:3,herb:3,gem:8}}
 ];
 
 var STAFF = [
-  {id:0,name:"Oduncu & Madenci",ic:"⛏️",cost:120,desc:"Her saniye otomatik hammadde toplar"},
+  {id:0,name:"Oduncu & Madenci",ic:"⛏️",cost:120,desc:"Her 2 saniyede otomatik hammadde toplar"},
   {id:1,name:"Çırak Demirci",ic:"🔨",cost:450,desc:"Stokta azalan eşyaları otomatik üretir"},
   {id:2,name:"Tezgahtar",ic:"🤵",cost:1500,desc:"Müşterilere ürünleri otomatik satar!"},
   {id:3,name:"Simya Ustası",ic:"🧙‍♂️",cost:5000,desc:"Tüm satış fiyatlarını ekstra katlar"}
@@ -127,11 +120,11 @@ var st = {
 };
 
 var customers = [];
-var particles = [];
+var stars = [];
+for(var k=0;k<35;k++) stars.push({x:Math.random(),y:Math.random()*0.5,r:Math.random()*1.8+0.5,a:Math.random()});
 
 function spawnCustomer(){
   if(customers.length >= 5) return;
-  // Açık seviyedeki ürünlerden rastgele birini istesin
   var avail = ITEMS.filter(function(it){ return it.lvl <= st.lvl; });
   var want = avail[Math.floor(Math.random()*avail.length)];
   var slot = customers.length;
@@ -139,10 +132,10 @@ function spawnCustomer(){
   customers.push({
     id: Math.random(),
     wantId: want.id,
-    gx: -3.2,
-    gy: 0.6 + slot * 0.45,
-    tx: -0.6 + (slot % 3) * 0.65,
-    ty: 0.6 + Math.floor(slot / 3) * 0.55,
+    gx: -2.6,
+    gy: 0.4 + slot * 0.35,
+    tx: -0.7 + (slot % 3) * 0.7,
+    ty: 0.35 + Math.floor(slot / 3) * 0.55,
     shirt: colors[Math.floor(Math.random()*colors.length)],
     wc: 0,
     bounce: 0,
@@ -167,60 +160,85 @@ function addXp(a){
   }
 }
 
-// --- 3D İZOMETRİK PAZAR MEYDANI ÇİZİMİ ---
+// --- BÜYÜTÜLMÜŞ 3D İZOMETRİK PAZAR MEYDANI ---
 var cv = document.getElementById('bazaar-canvas'), ctx = cv.getContext('2d'), W, H;
 function rsz(){ W = cv.width = cv.clientWidth * devicePixelRatio; H = cv.height = cv.clientHeight * devicePixelRatio; }
 addEventListener('resize', rsz); rsz();
 
 function iso(gx, gy, gz){
-  var tw = Math.min(W, H) * 0.18, th = tw * 0.52;
-  return { x: W/2 + (gx - gy)*(tw/2), y: H*0.52 + (gx + gy)*(th/2) - (gz||0) };
+  // Ekranı tam dolduracak şekilde ölçek %65 büyütüldü
+  var tw = W * 0.28;
+  var th = tw * 0.52;
+  return { x: W * 0.50 + (gx - gy) * (tw / 2), y: H * 0.54 + (gx + gy) * (th / 2) - (gz || 0) };
 }
 
 function drawBox(gx, gy, w, d, c1, c2, c3, dep, lift){
   var p1=iso(gx,gy,lift), p2=iso(gx+w,gy,lift), p3=iso(gx+w,gy+d,lift), p4=iso(gx,gy+d,lift);
   ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p4.x,p4.y); ctx.closePath(); ctx.fillStyle=c1; ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,0.18)"; ctx.lineWidth=1; ctx.stroke();
+
   ctx.beginPath(); ctx.moveTo(p4.x,p4.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p3.x,p3.y+dep); ctx.lineTo(p4.x,p4.y+dep); ctx.closePath(); ctx.fillStyle=c2; ctx.fill();
   ctx.beginPath(); ctx.moveTo(p3.x,p3.y); ctx.lineTo(p2.x,p2.y); ctx.lineTo(p2.x,p2.y+dep); ctx.lineTo(p3.x,p3.y+dep); ctx.closePath(); ctx.fillStyle=c3; ctx.fill();
 }
 
 function drawBazaarScene(now){
   var s = devicePixelRatio;
-  // 1. Taş Pazar Meydanı Zemini
-  drawBox(-2.6, -2.6, 5.2, 5.2, "#e2e8f0", "#94a3b8", "#64748b", 22, 0);
-  // Halı / Meydan Merkezi
-  drawBox(-1.6, -1.6, 3.2, 3.2, "#fef3c7", "#fde68a", "#fcd34d", 2, 0);
 
-  // 2. Arka Tarafta Büyük Pazar Tezgahı ve Tenteli Çatı
-  drawBox(-1.4, -1.5, 2.8, 0.7, "#b45309", "#92400e", "#78350f", 18*s, 0);
-  // Tezgah Üstündeki Sergilenen Eşyalar
-  var slotX = -1.1;
+  // Yıldızlı Gökyüzü ve Ay
+  stars.forEach(function(stObj){
+    ctx.fillStyle = "rgba(255,255,255," + (0.4 + Math.sin(now*0.003 + stObj.a*10)*0.4) + ")";
+    ctx.beginPath(); ctx.arc(stObj.x * W, stObj.y * H, stObj.r * s, 0, 7); ctx.fill();
+  });
+  ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(W * 0.85, H * 0.16, 18 * s, 0, 7); ctx.fill();
+
+  // 1. Geniş Taş Meydan Zemini
+  drawBox(-2.2, -2.2, 4.4, 4.4, "#cbd5e1", "#64748b", "#475569", 26 * s, 0);
+  // Meydan Taş Desenleri ve Orta Halı
+  drawBox(-1.4, -1.4, 2.8, 2.8, "#fef3c7", "#fde68a", "#fcd34d", 2 * s, 0);
+
+  // Sol ve Sağ Dekoratif Fıçılar & Sandıklar
+  drawBox(-1.9, 0.8, 0.45, 0.45, "#b45309", "#92400e", "#78350f", 16 * s, 0);
+  drawBox(-1.85, 1.35, 0.4, 0.4, "#d97706", "#b45309", "#92400e", 14 * s, 0);
+  drawBox(1.45, 1.1, 0.5, 0.5, "#b45309", "#92400e", "#78350f", 16 * s, 0);
+
+  // 2. Büyük Pazar Tezgahı
+  drawBox(-1.3, -1.35, 2.5, 0.65, "#b45309", "#92400e", "#78350f", 22 * s, 0);
+
+  // Tezgah Üstündeki Eşyalar (Büyük ve Net)
+  var slotX = -1.05;
   ITEMS.forEach(function(it, idx){
-    if(st.inv[idx] > 0 && slotX < 1.2){
-      var sp = iso(slotX, -1.15, 20*s);
-      ctx.font = (14*s) + "px Arial"; ctx.textAlign = "center";
+    if(st.inv[idx] > 0 && slotX < 1.05){
+      var sp = iso(slotX, -1.02, 24 * s);
+      ctx.font = (18 * s) + "px Arial"; ctx.textAlign = "center";
       ctx.fillText(it.em, sp.x, sp.y);
-      slotX += 0.45;
+      slotX += 0.48;
     }
   });
 
-  // Çizgili Pazar Tentesi (Kırmızı-Beyaz)
-  var tLeft = iso(-1.5, -1.6, 44*s), tRight = iso(1.5, -1.6, 44*s), tFrontL = iso(-1.5, -0.6, 32*s), tFrontR = iso(1.5, -0.6, 32*s);
+  // Çizgili Kırmızı-Beyaz Pazar Tentesi
+  var tLeft = iso(-1.4, -1.45, 54 * s), tRight = iso(1.3, -1.45, 54 * s);
+  var tFrontL = iso(-1.4, -0.5, 40 * s), tFrontR = iso(1.3, -0.5, 40 * s);
   ctx.beginPath(); ctx.moveTo(tLeft.x, tLeft.y); ctx.lineTo(tRight.x, tRight.y); ctx.lineTo(tFrontR.x, tFrontR.y); ctx.lineTo(tFrontL.x, tFrontL.y); ctx.closePath();
   ctx.fillStyle = "#dc2626"; ctx.fill();
-  ctx.strokeStyle = "#fef2f2"; ctx.lineWidth = 2*s; ctx.stroke();
+  ctx.strokeStyle = "#fef2f2"; ctx.lineWidth = 2.5 * s; ctx.stroke();
 
-  // 3. Yanan Demirci Ocağı ve Örs (Sağ Köşe)
-  drawBox(1.4, -1.4, 0.8, 0.8, "#475569", "#334155", "#1e293b", 24*s, 0);
-  var firePos = iso(1.8, -1.0, 26*s);
-  var flicker = Math.sin(now * 0.02) * 3 * s;
-  ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc(firePos.x, firePos.y, (8 + flicker*0.3)*s, 0, 7); ctx.fill();
-  ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(firePos.x, firePos.y + 2*s, 4*s, 0, 7); ctx.fill();
+  // Tente Ön Süsleri (Dalgalı Beyaz Şerit)
+  ctx.beginPath(); ctx.moveTo(tFrontL.x, tFrontL.y); ctx.lineTo(tFrontR.x, tFrontR.y);
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4 * s; ctx.stroke();
 
-  // 4. Kahraman Şövalye (Sol Köşede Zindan Nöbeti)
-  var hPos = iso(-1.9, -0.5, 0);
-  ctx.fillStyle = "#3b82f6"; ctx.fillRect(hPos.x - 6*s, hPos.y - 18*s, 12*s, 14*s);
-  ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(hPos.x, hPos.y - 22*s, 5*s, 0, 7); ctx.fill();
+  // 3. Yanan Demirci Ocağı ve Alevler (Sağ Köşe)
+  drawBox(1.25, -1.3, 0.75, 0.75, "#475569", "#334155", "#1e293b", 28 * s, 0);
+  var firePos = iso(1.62, -0.92, 30 * s);
+  var flicker = Math.sin(now * 0.02) * 3.5 * s;
+  ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc(firePos.x, firePos.y, (10 + flicker*0.3) * s, 0, 7); ctx.fill();
+  ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(firePos.x, firePos.y + 2 * s, 5 * s, 0, 7); ctx.fill();
+
+  // 4. Kahraman Şövalye (Sol Köşede)
+  var hPos = iso(-1.7, -0.4, 0);
+  ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(hPos.x, hPos.y + 2*s, 10*s, 5*s, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#2563eb"; ctx.fillRect(hPos.x - 8*s, hPos.y - 24*s, 16*s, 20*s);
+  ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(hPos.x, hPos.y - 30*s, 7*s, 0, 7); ctx.fill();
+  ctx.font = (14*s) + "px Arial"; ctx.fillText("⚔️", hPos.x + 12*s, hPos.y - 14*s);
 }
 
 function drawCustomer(c, now){
@@ -228,28 +246,28 @@ function drawCustomer(c, now){
   var pos = iso(c.gx, c.gy, c.bounce);
   var x = pos.x, y = pos.y;
   var walking = Math.hypot(c.tx - c.gx, c.ty - c.gy) > 0.08;
-  var bob = walking ? Math.abs(Math.sin(c.wc * 12)) * 3 * s : 0;
+  var bob = walking ? Math.abs(Math.sin(c.wc * 12)) * 4 * s : 0;
 
   ctx.save();
   ctx.translate(x, y - bob);
   // Gölge
-  ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 2*s + bob, 8*s, 4*s, 0, 0, 7); ctx.fill();
-  // Gövde
-  ctx.fillStyle = c.shirt; ctx.beginPath(); ctx.roundRect(-6*s, -16*s, 12*s, 14*s, 4*s); ctx.fill();
-  // Kafa
-  ctx.fillStyle = "#fed7aa"; ctx.beginPath(); ctx.arc(0, -21*s, 5.5*s, 0, 7); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.ellipse(0, 3*s + bob, 11*s, 5.5*s, 0, 0, 7); ctx.fill();
+  // Gövde (Büyütüldü)
+  ctx.fillStyle = c.shirt; ctx.beginPath(); ctx.roundRect(-8*s, -22*s, 16*s, 20*s, 5*s); ctx.fill();
+  // Kafa (Büyütüldü)
+  ctx.fillStyle = "#fed7aa"; ctx.beginPath(); ctx.arc(0, -29*s, 7.5*s, 0, 7); ctx.fill();
   ctx.restore();
 
-  // Müşterinin İstediği Eşya Baloncuğu
+  // Büyük & Net Sipariş Baloncuğu
   if(!c.leaving){
     var item = ITEMS[c.wantId];
     var hasStock = st.inv[c.wantId] > 0;
-    var by = y - 36 * s - c.bounce;
+    var by = y - 50 * s - c.bounce;
     ctx.fillStyle = hasStock ? "#dcfce7" : "#ffffff";
-    ctx.beginPath(); ctx.arc(x, by, 13 * s, 0, 7); ctx.fill();
-    ctx.strokeStyle = hasStock ? "#10b981" : "#f59e0b"; ctx.lineWidth = 2 * s; ctx.stroke();
-    ctx.font = (14 * s) + "px Arial"; ctx.textAlign = "center";
-    ctx.fillText(item.em, x, by + 5 * s);
+    ctx.beginPath(); ctx.arc(x, by, 17 * s, 0, 7); ctx.fill();
+    ctx.strokeStyle = hasStock ? "#10b981" : "#f59e0b"; ctx.lineWidth = 2.5 * s; ctx.stroke();
+    ctx.font = (18 * s) + "px Arial"; ctx.textAlign = "center";
+    ctx.fillText(item.em, x, by + 6 * s);
   }
 }
 
@@ -260,9 +278,8 @@ function loop(){
 
   drawBazaarScene(now);
 
-  // Müşteri Doğurma ve Hareket
   spawnTimer -= dt;
-  if(spawnTimer <= 0){ spawnCustomer(); spawnTimer = 3.5; }
+  if(spawnTimer <= 0){ spawnCustomer(); spawnTimer = 3.2; }
 
   customers.sort(function(a,b){ return (a.gx + a.gy) - (b.gx + b.gy); });
   for(var i = customers.length - 1; i >= 0; i--){
@@ -276,14 +293,12 @@ function loop(){
       customers.splice(i, 1);
       continue;
     } else if(st.staff[2] > 0 && st.inv[c.wantId] > 0){
-      // Tezgahtar Çırağı varsa otomatik sat!
       sellToCustomer(c, false);
     }
     if(c.bounce > 0.1) c.bounce *= 0.82; else c.bounce = 0;
     drawCustomer(c, now);
   }
 
-  // Zindan Seferi İlerlemesi
   st.dProg += dt * (0.15 + st.heroPow * 0.05);
   if(st.dProg >= 1){
     st.dProg = 0;
@@ -299,16 +314,15 @@ function loop(){
   requestAnimationFrame(loop);
 }
 
-// --- DOKUNMATİK SATIŞ ---
 cv.addEventListener('pointerdown', function(e){
   var rc = cv.getBoundingClientRect(), cx = (e.clientX - rc.left) * devicePixelRatio, cy = (e.clientY - rc.top) * devicePixelRatio;
   var hit = null, md = 1e9;
   customers.forEach(function(c){
     if(c.leaving) return;
-    var p = iso(c.gx, c.gy, 0), d = Math.hypot(cx - p.x, cy - (p.y - 20 * devicePixelRatio));
+    var p = iso(c.gx, c.gy, 0), d = Math.hypot(cx - p.x, cy - (p.y - 28 * devicePixelRatio));
     if(d < md){ md = d; hit = c; }
   });
-  if(hit && md < 34 * devicePixelRatio){
+  if(hit && md < 45 * devicePixelRatio){
     sellToCustomer(hit, true, e.clientX, e.clientY);
   }
 });
@@ -321,14 +335,14 @@ function sellToCustomer(c, manual, sx, sy){
     st.coins += earn;
     addXp(15 + c.wantId * 10);
     c.leaving = true;
-    c.tx = 3.2; c.ty = 2.5;
+    c.tx = 2.8; c.ty = 2.2;
     if(manual){
       floatTxt(sx, sy, "+" + fmt(earn) + " 🪙", "#10b981");
       if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     }
     save(); ui();
   } else if(manual){
-    c.bounce = 12 * devicePixelRatio;
+    c.bounce = 15 * devicePixelRatio;
     floatTxt(sx, sy, item.name + " Üret!", "#ef4444");
   }
 }
@@ -404,7 +418,6 @@ function ui(){
   var bh = document.getElementById('b-hero');
   bh.textContent = "Silah Güçlendir (" + fmt(st.heroCost) + " 🪙)"; bh.disabled = st.coins < st.heroCost;
 
-  // 1. Atölye Grid
   var cg = document.getElementById('l-craft'); cg.innerHTML = '';
   ITEMS.forEach(function(it){
     var lk = st.lvl < it.lvl;
@@ -427,7 +440,6 @@ function ui(){
     cg.appendChild(d);
   });
 
-  // 2. Tezgah Listesi
   var sl = document.getElementById('l-stall'); sl.innerHTML = '';
   ITEMS.forEach(function(it){
     if(st.lvl >= it.lvl){
@@ -435,20 +447,17 @@ function ui(){
     }
   });
 
-  // 3. Çıraklar
   var stl = document.getElementById('l-staff'); stl.innerHTML = '';
   STAFF.forEach(function(sf, i){
     var lv = st.staff[i], cost = Math.floor(sf.cost * Math.pow(1.65, lv));
     stl.innerHTML += '<div class="row-card"><div><h4 style="font-size:12px">' + sf.ic + ' ' + sf.name + ' Lv.' + lv + '</h4><p style="font-size:10px;color:#64748b">' + sf.desc + '</p></div><button class="btn green" ' + (st.coins<cost?'disabled':'') + ' onclick="buyStaff(' + i + ')">' + fmt(cost) + ' 🪙</button></div>';
   });
 
-  // 4. Lonca Prestij
   var g = Math.floor(Math.sqrt(st.coins / 50000)), bp = document.getElementById('b-pre');
   bp.textContent = g > 0 ? ("Mühür Kazan (+" + g + " Kraliyet Mührü)") : "50K 🪙 Gerekli";
   bp.disabled = g < 1;
 }
 
-// Çırak Otomasyon Döngüsü
 setInterval(function(){
   if(st.staff[0] > 0){
     st.mats.wood += st.staff[0]; st.mats.iron += st.staff[0]; st.mats.herb += st.staff[0];
