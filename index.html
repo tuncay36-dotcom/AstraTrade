@@ -11,6 +11,8 @@
 body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 .hdr{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:12px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);position:sticky;top:0;z-index:10}
 .logo{font-size:24px;font-weight:900;color:#e05666;letter-spacing:-1px}.logo span{color:#1c2b4b;font-size:12px;vertical-align:top}
+.st{font-size:10px;padding:2px 6px;border-radius:10px;background:#e6f4ea;color:#137333;font-weight:700}
+.st.off{background:#fce8e6;color:#c5221f}
 .card{background:#fff;border-radius:16px;padding:16px;margin:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .row{display:flex;justify-content:space-between;align-items:center}
 .bal{font-size:28px;font-weight:800;color:#1c2b4b;margin:6px 0}
@@ -31,7 +33,7 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 
 <div class="hdr">
   <div onclick="toggleMenu(1)" style="font-size:20px;cursor:pointer">☰ <span data-t="menu" style="font-size:14px;font-weight:600">Menu</span></div>
-  <div class="logo">Tach<span>core</span></div>
+  <div class="logo">Tach<span>core</span> <span id="netSt" class="st">ONLINE</span></div>
   <div id="langBtn" onclick="toggleLang()" style="font-size:22px;cursor:pointer">🇺🇸</div>
 </div>
 
@@ -133,19 +135,14 @@ body{background:#f2f4f7;color:#1c1e21;padding-bottom:75px}
 </div>
 
 <script>
-firebase.initializeApp({databaseURL:"https://firebaseio.com"});
-const db=firebase.database().ref("techcore_app");
-const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
-const tgU=tg?.initDataUnsafe?.user||{id:100000,username:"guest",first_name:"User"};
-const UID=String(tgU.id);
-const START_REF=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("ref")||"";
-let LANG="en", BOT_USER="Cointbot", WALLET_ADDR="TYourTronAddressHere", UDATA={bal:0,bonus:33,l1:0,l2:0,ref:""};
+const el=id=>document.getElementById(id);
+let LANG="en", BOT_USER="Cointbot", WALLET_ADDR="TYourTronAddressHere";
+let UDATA=JSON.parse(localStorage.getItem("tc_u")||'{"bal":0,"bonus":33,"l1":0,"l2":0,"ref":""}');
 
 const T={
   en:{menu:"Menu",wallet:"Your wallet",day:"Per day",topup:"Top up",transfer:"Transfer",boost:"Boost the bot to the maximum, invite 1 person or top up your wallet.",bonuses:"Your bonuses",bInfo:"Profits from your bonus account are credited to your wallet every second.",topupTitle:"Top up your wallet",copyW:"Copy Wallet",paid:"I Completed Payment",wdTitle:"Transfer money",avail:"Available:",affTitle:"Affiliate program",copyL:"Copy Link",helpTitle:"Help Desk",send:"Send",histTitle:"Transaction history",save:"Save Settings",cab:"🏠 Cabinet",topupW:"💳 Top up wallet",transM:"💸 Transfer money",inv:"Invite +$12",ok:"Done!"},
   ru:{menu:"Меню",wallet:"Ваш кошелек",day:"В день",topup:"Пополнить",transfer:"Перевод",boost:"Ускорьте бота на максимум, пригласите 1 человека или пополните кошелек.",bonuses:"Ваши бонусы",bInfo:"Прибыль с бонусного счета начисляется каждую секунду.",topupTitle:"Пополнить кошелек",copyW:"Копировать адрес",paid:"Я оплатил",wdTitle:"Перевод средств",avail:"Доступно:",affTitle:"Партнерская программа",copyL:"Копировать ссылку",helpTitle:"Служба поддержки",send:"Отправить",histTitle:"История операций",save:"Сохранить",cab:"🏠 Кабинет",topupW:"💳 Пополнить кошелек",transM:"💸 Перевод средств",inv:"Пригласить +$12",ok:"Готово!"}
 };
-const el=id=>document.getElementById(id);
 function toggleLang(){LANG=LANG==="en"?"ru":"en";el("langBtn").innerText=LANG==="en"?"🇺🇸":"🇷🇺";document.querySelectorAll("[data-t]").forEach(e=>{if(T[LANG][e.dataset.t])e.innerText=T[LANG][e.dataset.t]});}
 function toggleMenu(s){el("drawer").style.display=s?"block":"none";}
 function go(id){document.querySelectorAll(".sec").forEach(s=>s.classList.remove("act"));el(id).classList.add("act");toggleMenu(0);}
@@ -155,25 +152,84 @@ const coins=["Tether (USDT)","USD Coin (USDC)","Bitcoin (BTC)","Polygon (POL)","
 el("coinList").innerHTML=coins.map(c=>`<div class="coin" onclick="selPay('${c}')"><span>${c}</span><span>›</span></div>`).join("");
 function selPay(c){el("selCoin").innerText=c;el("admWallet").innerText=WALLET_ADDR;el("payBox").style.display="block";}
 
-if(tgU.username==="Tuncay3615"||new URLSearchParams(location.search).get("admin")==="Tuncay3615"){el("admMenu").style.display="block";loadAdmin();}
+// TELEGRAM ANTI-DISCONNECT & REAL ID DETECTION
+function getTgUser(){
+  const tg=window.Telegram?.WebApp;
+  if(tg){try{tg.ready();tg.expand();}catch(e){}}
+  let u=tg?.initDataUnsafe?.user;
+  if(!u&&tg?.initData){try{const p=new URLSearchParams(tg.initData);u=JSON.parse(p.get("user"));}catch(e){}}
+  if(!u&&location.hash.includes("tgWebAppData=")){try{const h=new URLSearchParams(location.hash.slice(1));const p=new URLSearchParams(h.get("tgWebAppData"));u=JSON.parse(p.get("user"));}catch(e){}}
+  if(u&&u.id)localStorage.setItem("tc_tg",JSON.stringify(u));
+  else u=JSON.parse(localStorage.getItem("tc_tg")||"null");
+  return u;
+}
+function getStartRef(){
+  const tg=window.Telegram?.WebApp;
+  let r=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("ref")||new URLSearchParams(location.search).get("tgWebAppStartParam")||"";
+  if(!r&&tg?.initData){try{r=new URLSearchParams(tg.initData).get("start_param")||"";}catch(e){}}
+  return String(r).replace(/[^0-9]/g,"");
+}
 
-db.child("settings").on("value",s=>{const v=s.val()||{};if(v.wallet)WALLET_ADDR=v.wallet;if(v.bot)BOT_USER=v.bot;el("setW").value=WALLET_ADDR;el("setBot").value=BOT_USER;el("refLink").value=`https://t.me{BOT_USER}?startapp=${UID}`;});
+let tgU=getTgUser()||{id:0,username:"guest"};
+let UID=tgU.id?String(tgU.id):"";
+let START_REF=getStartRef();
 
-db.child("users/"+UID).once("value",s=>{
-  if(!s.exists()){
-    const ref=(START_REF&&START_REF!==UID)?START_REF:"";
-    db.child("users/"+UID).set({id:UID,user:tgU.username||"",bal:0,bonus:33,l1:0,l2:0,ref:ref,ts:Date.now()});
-    if(ref) db.child("users/"+ref).once("value",rs=>{if(rs.exists()){const r=rs.val();db.child("users/"+ref).update({l1:(r.l1||0)+1,bonus:(r.bonus||33)+12});if(r.ref)db.child("users/"+r.ref+"/l2").transaction(x=>(x||0)+1);}});
-  }
+// FIREBASE WITH AUTO-RECONNECT
+firebase.initializeApp({databaseURL:"https://firebaseio.com"});
+const db=firebase.database().ref("techcore_app");
+
+firebase.database().ref(".info/connected").on("value",snap=>{
+  const ok=snap.val()===true;
+  el("netSt").innerText=ok?"ONLINE":"RECONNECTING";
+  el("netSt").className=ok?"st":"st off";
+  if(!ok)try{firebase.database().goOnline();}catch(e){}
 });
+setInterval(()=>{if(navigator.onLine)try{firebase.database().goOnline();}catch(e){}},15000);
 
-db.child("users/"+UID).on("value",s=>{
-  if(!s.exists())return; UDATA=s.val();
-  el("uId").innerText=UID; el("uRef").innerText=UDATA.ref||"-";
-  el("l1").innerText=UDATA.l1||0; el("l2").innerText=UDATA.l2||0;
-  el("bBal").innerText=Number(UDATA.bonus||33).toFixed(2);
-  el("wdAvail").innerText=Number(UDATA.bal||0).toFixed(4);
-});
+function initUser(id,uname){
+  UID=String(id); el("uId").innerText=UID;
+  el("refLink").value=`https://t.me{BOT_USER}?startapp=${UID}`;
+  if(uname==="Tuncay3615"||new URLSearchParams(location.search).get("admin")==="Tuncay3615"){el("admMenu").style.display="block";loadAdmin();}
+
+  db.child("users/"+UID).once("value",s=>{
+    if(!s.exists()){
+      const ref=(START_REF&&START_REF!==UID)?START_REF:"";
+      db.child("users/"+UID).set({id:UID,user:uname||"",bal:0,bonus:33,l1:0,l2:0,ref:ref,ts:Date.now()});
+      if(ref) db.child("users/"+ref).once("value",rs=>{if(rs.exists()){const r=rs.val();db.child("users/"+ref).update({l1:(r.l1||0)+1,bonus:(r.bonus||33)+12});if(r.ref)db.child("users/"+r.ref+"/l2").transaction(x=>(x||0)+1);}});
+    }
+  });
+
+  db.child("users/"+UID).on("value",s=>{
+    if(!s.exists())return; UDATA=s.val();
+    localStorage.setItem("tc_u",JSON.stringify(UDATA));
+    el("uRef").innerText=UDATA.ref||"-";
+    el("l1").innerText=UDATA.l1||0; el("l2").innerText=UDATA.l2||0;
+    el("bBal").innerText=Number(UDATA.bonus||33).toFixed(2);
+    el("wdAvail").innerText=Number(UDATA.bal||0).toFixed(4);
+  });
+
+  db.child("requests").orderByChild("uid").equalTo(UID).on("value",s=>{
+    const list=[]; s.forEach(c=>list.push(c.val()));
+    el("histList").innerHTML=list.reverse().map(r=>`<div class="coin"><div><b>${r.type.toUpperCase()}</b> $${r.amt}<br><small>${r.detail}</small></div><span class="badge">${r.status}</span></div>`).join("")||"-";
+  });
+
+  db.child("tickets").orderByChild("uid").equalTo(UID).on("value",s=>{
+    const list=[]; s.forEach(c=>list.push(c.val()));
+    el("chatList").innerHTML=list.reverse().map(m=>`<div style="background:#f8f9fa;padding:10px;border-radius:10px;margin-top:8px"><b>You:</b> ${m.q}${m.a?`<br><b style="color:#287d4f">Support:</b> ${m.a}`:""}</div>`).join("");
+  });
+}
+
+db.child("settings").on("value",s=>{const v=s.val()||{};if(v.wallet)WALLET_ADDR=v.wallet;if(v.bot)BOT_USER=v.bot;el("setW").value=WALLET_ADDR;el("setBot").value=BOT_USER;if(UID)el("refLink").value=`https://t.me{BOT_USER}?startapp=${UID}`;});
+
+if(UID) initUser(UID,tgU.username);
+else{
+  let tries=0;
+  const tPoll=setInterval(()=>{
+    const u=getTgUser(); tries++;
+    if(u&&u.id){clearInterval(tPoll);START_REF=getStartRef()||START_REF;initUser(u.id,u.username);}
+    else if(tries>15){clearInterval(tPoll);initUser("guest_"+Date.now().toString().slice(-6),"guest");}
+  },300);
+}
 
 setInterval(()=>{
   const inc=((Number(UDATA.bal||0)*0.051)+(Number(UDATA.bonus||33)*0.0001))/86400;
@@ -181,9 +237,10 @@ setInterval(()=>{
   el("wBal").innerText=UDATA.bal.toFixed(8);
 },1000);
 
-function inviteTg(){const u=el("refLink").value;if(tg?.openTelegramLink)tg.openTelegramLink(`https://t.me{encodeURIComponent(u)}`);else copyText(u);}
+function inviteTg(){const u=el("refLink").value;const tg=window.Telegram?.WebApp;if(tg?.openTelegramLink)tg.openTelegramLink(`https://t.me{encodeURIComponent(u)}`);else copyText(u);}
 
 function sendReq(type){
+  if(!UID)return alert("Wait...");
   const amt=Number(type==="deposit"?el("depAmt").value:el("wdAmt").value);
   if(amt<=0)return alert("Invalid amount");
   if(type==="withdraw"){
@@ -196,21 +253,11 @@ function sendReq(type){
   alert(T[LANG].ok); go("hist");
 }
 
-db.child("requests").orderByChild("uid").equalTo(UID).on("value",s=>{
-  const list=[]; s.forEach(c=>list.push(c.val()));
-  el("histList").innerHTML=list.reverse().map(r=>`<div class="coin"><div><b>${r.type.toUpperCase()}</b> $${r.amt}<br><small>${r.detail}</small></div><span class="badge">${r.status}</span></div>`).join("")||"-";
-});
-
 function sendMsg(){
-  const txt=el("msgInp").value.trim(); if(!txt)return;
+  const txt=el("msgInp").value.trim(); if(!txt||!UID)return;
   db.child("tickets").push({uid:UID,user:tgU.username||UID,q:txt,a:"",ts:Date.now()});
   el("msgInp").value=""; alert(T[LANG].ok);
 }
-
-db.child("tickets").orderByChild("uid").equalTo(UID).on("value",s=>{
-  const list=[]; s.forEach(c=>list.push(c.val()));
-  el("chatList").innerHTML=list.reverse().map(m=>`<div style="background:#f8f9fa;padding:10px;border-radius:10px;margin-top:8px"><b>You:</b> ${m.q}${m.a?`<br><b style="color:#287d4f">Support:</b> ${m.a}`:""}</div>`).join("");
-});
 
 function saveAdmin(){db.child("settings").set({wallet:el("setW").value,bot:el("setBot").value});alert(T[LANG].ok);}
 
