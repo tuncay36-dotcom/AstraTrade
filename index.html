@@ -1,1176 +1,355 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Grand Harvest 3D: Canlı Çiftlik</title>
-    <script src="https://telegram.org"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        body {
-            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 50%, #dcfce7 100%);
-            color: #1e293b;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* Üst Bilgi Paneli */
-        .top-bar {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            padding: 10px 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 15;
-            pointer-events: none;
-        }
-        .pill {
-            background: rgba(255, 255, 255, 0.95);
-            border: 2px solid #f59e0b;
-            border-radius: 50px;
-            padding: 6px 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            font-weight: 800;
-            font-size: 13px;
-            color: #b45309;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .pill.prestige { border-color: #a855f7; color: #7e22ce; }
-        .pill.level { border-color: #22c55e; color: #15803d; }
-
-        /* 3D Çiftlik Alanı */
-        #farm-canvas {
-            width: 100%;
-            height: 54%;
-            display: block;
-            touch-action: none;
-        }
-
-        /* Uçan Bildirimler */
-        .floating-text {
-            position: absolute;
-            font-weight: 900;
-            font-size: 16px;
-            pointer-events: none;
-            z-index: 30;
-            text-shadow: 0 2px 4px rgba(255,255,255,0.95);
-            animation: floatUp 0.95s ease-out forwards;
-        }
-        @keyframes floatUp {
-            0% { opacity: 1; transform: translateY(0) scale(0.9); }
-            100% { opacity: 0; transform: translateY(-65px) scale(1.2); }
-        }
-
-        /* Alt Yönetim Paneli */
-        .control-panel {
-            height: 46%;
-            background: #ffffff;
-            border-top: 3px solid #4ade80;
-            border-radius: 24px 24px 0 0;
-            box-shadow: 0 -6px 25px rgba(0,0,0,0.12);
-            display: flex;
-            flex-direction: column;
-            z-index: 15;
-        }
-
-        /* 5'li Sekme Menüsü */
-        .tabs {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            background: #f1f5f9;
-            padding: 5px;
-            border-radius: 20px 20px 0 0;
-            gap: 3px;
-        }
-        .tab-btn {
-            background: transparent;
-            border: none;
-            padding: 8px 2px;
-            border-radius: 12px;
-            font-weight: 800;
-            font-size: 11px;
-            color: #64748b;
-            cursor: pointer;
-            transition: all 0.2s;
-            touch-action: manipulation;
-        }
-        .tab-btn.active {
-            background: #ffffff;
-            color: #15803d;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-        }
-
-        .tab-content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 10px 12px;
-            display: none;
-        }
-        .tab-content.active {
-            display: block;
-        }
-
-        /* Tohum Kartları */
-        .seed-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-        }
-        .seed-card {
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 8px 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-        .seed-card.active {
-            background: #f0fdf4;
-            border-color: #22c55e;
-        }
-        .seed-card.locked {
-            opacity: 0.5;
-            background: #e2e8f0;
-        }
-        .seed-icon { font-size: 24px; }
-        .seed-info h4 { font-size: 12px; color: #1e293b; }
-        .seed-info p { font-size: 10px; color: #64748b; }
-
-        /* Liste Kartları */
-        .list-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .action-btn {
-            background: linear-gradient(45deg, #22c55e, #16a34a);
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 10px;
-            font-weight: 800;
-            font-size: 11px;
-            cursor: pointer;
-            touch-action: manipulation;
-            white-space: nowrap;
-        }
-        .action-btn:disabled {
-            background: #cbd5e1;
-            color: #64748b;
-        }
-        .action-btn.gold { background: linear-gradient(45deg, #f59e0b, #d97706); }
-        .action-btn.blue { background: linear-gradient(45deg, #0ea5e9, #0284c7); }
-        .action-btn.purple { background: linear-gradient(45deg, #a855f7, #7e22ce); }
-
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.75);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 50;
-        }
-        .modal-box {
-            background: white;
-            padding: 24px;
-            border-radius: 24px;
-            width: 85%;
-            max-width: 340px;
-            text-align: center;
-            border: 3px solid #f59e0b;
-        }
-        .hidden { display: none !important; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Grand Harvest 3D</title>
+<script src="https://telegram.org"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',sans-serif}
+body{background:linear-gradient(180deg,#38bdf8 0%,#bae6fd 50%,#dcfce7 100%);color:#1e293b;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+.top-bar{position:absolute;top:0;left:0;width:100%;padding:10px 12px;display:flex;justify-content:space-between;z-index:15;pointer-events:none}
+.pill{background:rgba(255,255,255,.95);border:2px solid #f59e0b;border-radius:50px;padding:6px 12px;box-shadow:0 4px 12px rgba(0,0,0,.1);font-weight:800;font-size:13px;color:#b45309}
+.pill.lvl{border-color:#22c55e;color:#15803d}
+.pill.pre{border-color:#a855f7;color:#7e22ce}
+#farm-canvas{width:100%;height:54%;display:block;touch-action:none}
+.float-txt{position:absolute;font-weight:900;font-size:15px;pointer-events:none;z-index:30;text-shadow:0 2px 4px #fff;animation:fUp .9s ease-out forwards}
+@keyframes fUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-60px)}}
+.panel{height:46%;background:#fff;border-top:3px solid #4ade80;border-radius:24px 24px 0 0;box-shadow:0 -6px 25px rgba(0,0,0,.12);display:flex;flex-direction:column;z-index:15}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:#f1f5f9;padding:5px;border-radius:20px 20px 0 0;gap:3px}
+.tab{background:transparent;border:none;padding:8px 2px;border-radius:12px;font-weight:800;font-size:11px;color:#64748b;cursor:pointer}
+.tab.active{background:#fff;color:#15803d;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.content{flex:1;overflow-y:auto;padding:10px 12px;display:none}
+.content.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.card{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.card.active{background:#f0fdf4;border-color:#22c55e}
+.card.locked{opacity:.5;background:#e2e8f0}
+.row-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.btn{background:linear-gradient(45deg,#22c55e,#16a34a);color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer}
+.btn:disabled{background:#cbd5e1;color:#64748b}
+.btn.gold{background:linear-gradient(45deg,#f59e0b,#d97706)}
+.btn.blue{background:linear-gradient(45deg,#0ea5e9,#0284c7)}
+.btn.purple{background:linear-gradient(45deg,#a855f7,#7e22ce)}
+</style>
 </head>
 <body>
-
-    <div class="top-bar">
-        <div class="pill">🪙 <span id="ui-coins">80</span></div>
-        <div class="pill level">⭐ Lv.<span id="ui-level">1</span></div>
-        <div class="pill prestige">🌟 <span id="ui-prestige">1.00</span>x</div>
+<div class="top-bar">
+  <div class="pill">🪙 <span id="u-coins">80</span></div>
+  <div class="pill lvl">⭐ Lv.<span id="u-lvl">1</span></div>
+  <div class="pill pre">🌟 <span id="u-pre">1.00</span>x</div>
+</div>
+<canvas id="farm-canvas"></canvas>
+<div class="panel">
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('seeds',this)">🌱 Tarla</button>
+    <button class="tab" onclick="setTab('animals',this)">🐄 Hayvan</button>
+    <button class="tab" onclick="setTab('barn',this)">📦 Ambar</button>
+    <button class="tab" onclick="setTab('fac',this)">🏭 Tesis</button>
+    <button class="tab" onclick="setTab('leg',this)">👑 Miras</button>
+  </div>
+  <div id="t-seeds" class="content active">
+    <div class="row-card" style="background:#fef3c7;border-color:#f59e0b">
+      <div><h4 style="font-size:12px;color:#92400e">Tarla (<span id="u-plots">4</span>/16)</h4><p style="font-size:10px;color:#b45309">Yeni arazi aç</p></div>
+      <button class="btn gold" id="b-plot" onclick="buyPlot()">Aç (40 🪙)</button>
     </div>
-
-    <canvas id="farm-canvas"></canvas>
-
-    <div class="control-panel">
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('seeds', this)">🌱 Tarla</button>
-            <button class="tab-btn" onclick="switchTab('animals', this)">🐄 Hayvan</button>
-            <button class="tab-btn" onclick="switchTab('barn', this)">📦 Ambar</button>
-            <button class="tab-btn" onclick="switchTab('factory', this)">🏭 Tesis</button>
-            <button class="tab-btn" onclick="switchTab('legacy', this)">👑 Miras</button>
-        </div>
-
-        <!-- 1. TARLA SEKMESİ -->
-        <div id="tab-seeds" class="tab-content active">
-            <div class="list-card" style="background:#fef3c7; border-color:#f59e0b;">
-                <div>
-                    <h4 style="font-size:12px; color:#92400e;">Tarla Genişletme (<span id="ui-plots">4</span>/16)</h4>
-                    <p style="font-size:10px; color:#b45309;">Yeni tarla parseli aç</p>
-                </div>
-                <button class="action-btn gold" id="btn-buy-plot" onclick="buyPlot()">Aç (\$40)</button>
-            </div>
-            <div class="seed-grid" id="seed-grid"></div>
-        </div>
-
-        <!-- 2. HAYVANLAR SEKMESİ -->
-        <div id="tab-animals" class="tab-content">
-            <div style="font-size:11px; color:#475569; margin-bottom:8px; text-align:center;">
-                💡 Çiftlikteki hayvanlara dokunarak onları sevebilir, besleyebilir ve ürünlerini toplayabilirsin!
-            </div>
-            <div id="animal-shop-list"></div>
-        </div>
-
-        <!-- 3. AMBAR SEKMESİ -->
-        <div id="tab-barn" class="tab-content">
-            <div class="list-card" style="background:#f0fdf4; border-color:#22c55e;">
-                <div>
-                    <h4 style="font-size:12px; color:#166534;">Tüm Mahsulü ve Ürünleri Sat</h4>
-                    <p style="font-size:10px; color:#15803d;">Ambardaki her şeyi nakite çevir</p>
-                </div>
-                <button class="action-btn" onclick="sellAllBarn()">Hepsini Sat</button>
-            </div>
-            <div id="barn-list"></div>
-        </div>
-
-        <!-- 4. TESİSLER SEKMESİ -->
-        <div id="tab-factory" class="tab-content">
-            <div id="factory-list"></div>
-        </div>
-
-        <!-- 5. MİRAS SEKMESİ -->
-        <div id="tab-legacy" class="tab-content">
-            <div class="list-card" style="flex-direction:column; text-align:center; gap:8px; background:#faf5ff; border-color:#c084fc;">
-                <h3 style="color:#6b21a8; font-size:15px;">👑 Çiftlik Mirası (Prestij)</h3>
-                <p style="font-size:11px; color:#581c87; line-height:1.4;">
-                    Çiftliğini devrederek kalıcı <b>Altın Tohum</b> kazan! Her tohum tüm tarla, hayvan ve fabrika gelirlerini <b>+%25</b> artırır.
-                </p>
-                <div style="font-size:12px; font-weight:bold; color:#7e22ce;">
-                    Çarpan: <span id="legacy-current">1.00x</span> ➔ <span id="legacy-next">1.00x</span>
-                </div>
-                <button class="action-btn purple" id="btn-prestige" onclick="doPrestige()" style="width:100%; padding:10px;">
-                    Miras Bırak
-                </button>
-            </div>
-        </div>
+    <div class="grid" id="l-seeds"></div>
+  </div>
+  <div id="t-animals" class="content"><div id="l-animals"></div></div>
+  <div id="t-barn" class="content">
+    <div class="row-card" style="background:#f0fdf4;border-color:#22c55e">
+      <div><h4 style="font-size:12px;color:#166534">Tüm Ambarı Sat</h4></div>
+      <button class="btn" onclick="sellAll()">Hepsini Sat</button>
     </div>
-
-    <!-- Çevrimdışı Kazanç Modalı -->
-    <div id="offline-modal" class="modal-overlay hidden">
-        <div class="modal-box">
-            <h2 style="color:#b45309; margin-bottom:8px;">🌞 Hoş Geldin Çiftçi!</h2>
-            <p id="offline-text" style="color:#475569; font-size:13px; margin-bottom:16px;"></p>
-            <button class="action-btn gold" style="width:100%; padding:12px; font-size:14px;" onclick="closeOfflineModal()">Kazancı Topla!</button>
-        </div>
+    <div id="l-barn"></div>
+  </div>
+  <div id="t-fac" class="content"><div id="l-fac"></div></div>
+  <div id="t-leg" class="content">
+    <div class="row-card" style="flex-direction:column;text-align:center;gap:8px;background:#faf5ff;border-color:#c084fc">
+      <h3 style="color:#6b21a8;font-size:15px">👑 Çiftlik Mirası</h3>
+      <p style="font-size:11px;color:#581c87">Çiftliği devret, kalıcı <b>Altın Tohum</b> (+%25 gelir) kazan!</p>
+      <button class="btn purple" id="b-pre" onclick="doPrestige()" style="width:100%;padding:10px">Miras Bırak</button>
     </div>
-
-    <script>
-        let tg = null;
-        if (window.Telegram && window.Telegram.WebApp) {
-            tg = window.Telegram.WebApp;
-            tg.expand();
-            tg.ready();
-        }
-
-        // --- EKİN TANIMLARI ---
-        const CROPS = [
-            { id: 0, name: "Buğday", emoji: "🌾", cost: 5, sell: 14, time: 4, reqLvl: 1, color: "#facc15", stem: "#eab308" },
-            { id: 1, name: "Havuç", emoji: "🥕", cost: 20, sell: 55, time: 8, reqLvl: 2, color: "#f97316", stem: "#22c55e" },
-            { id: 2, name: "Domates", emoji: "🍅", cost: 80, sell: 220, time: 14, reqLvl: 4, color: "#ef4444", stem: "#16a34a" },
-            { id: 3, name: "Altın Mısır", emoji: "🌽", cost: 300, sell: 850, time: 22, reqLvl: 6, color: "#fde047", stem: "#15803d" },
-            { id: 4, name: "Çilek", emoji: "🍓", cost: 1200, sell: 3500, time: 35, reqLvl: 9, color: "#f43f5e", stem: "#16a34a" },
-            { id: 5, name: "Balkabağı", emoji: "🎃", cost: 5000, sell: 15000, time: 50, reqLvl: 12, color: "#ea580c", stem: "#15803d" }
-        ];
-
-        // --- HAYVAN TANIMLARI ---
-        const ANIMAL_TYPES = [
-            { id: 'chicken', name: "Gezen Tavuk", icon: "🐔", product: "Taze Yumurta", prodEmoji: "🥚", buyCost: 60, feedCost: 5, sellValue: 35, prodTime: 6, maxCount: 6 },
-            { id: 'cow', name: "Süt İneği", icon: "🐄", product: "Doğal Süt", prodEmoji: "🥛", buyCost: 250, feedCost: 20, sellValue: 140, prodTime: 10, maxCount: 4 },
-            { id: 'sheep', name: "Yünlü Koyun", icon: "🐑", product: "Organik Yün", prodEmoji: "🧶", buyCost: 900, feedCost: 60, sellValue: 480, prodTime: 15, maxCount: 4 }
-        ];
-
-        // --- TESİS TANIMLARI ---
-        const FACTORIES = [
-            { id: 0, name: "Otomatik Sulama", icon: "💧", baseCost: 150, income: 6, desc: "Tarlaları nemli tutar + pasif gelir" },
-            { id: 1, name: "Otomatik Yemlik", icon: "🌾", baseCost: 500, income: 22, desc: "Hayvanları otomatik besler!" },
-            { id: 2, name: "Mandıra & Fırın", icon: "🧀", baseCost: 2000, income: 110, desc: "Süt ve yumurtayı işleyip satar" },
-            { id: 3, name: "Hasat Dronu", icon: "🚁", baseCost: 10000, income: 550, desc: "Olgunlaşan ekinleri otomatik biçer!" }
-        ];
-
-        // --- OYUN DURUMU ---
-        let state = {
-            coins: 80,
-            xp: 0,
-            level: 1,
-            selectedSeed: 0,
-            unlockedPlots: 4,
-            plotCost: 40,
-            goldenSeeds: 0,
-            cropBarn: [0, 0, 0, 0, 0, 0],
-            animalBarn: { chicken: 0, cow: 0, sheep: 0 },
-            factories: [0, 0, 0, 0],
-            lastSave: Date.now()
-        };
-
-        let plots = [];
-        for (let r = 0; r < 4; r++) {
-            for (let c = 0; c < 4; c++) {
-                const idx = r * 4 + c;
-                plots.push({ id: idx, row: r, col: c, unlocked: idx < 4, cropId: null, progress: 0, watered: false, bounce: 0 });
-            }
-        }
-
-        // Çiftlikte Dolaşan Canlı Hayvanlar Listesi
-        let farmAnimals = [];
-
-        function createAnimalEntity(type) {
-            // Çimenlik alanda (tarlaların etrafında) rastgele konum
-            const pos = getRandomPasturePos();
-            return {
-                uid: Math.random().toString(36).substr(2, 9),
-                type: type,
-                gx: pos.gx,
-                gy: pos.gy,
-                targetGx: pos.gx,
-                targetGy: pos.gy,
-                dir: 1, // 1: sağa bakar, -1: sola bakar
-                state: 'idle', // 'idle', 'walk', 'eat'
-                stateTimer: Math.random() * 3 + 1,
-                walkCycle: Math.random() * 10,
-                fed: true, // Başlangıçta tok ve üretim yapıyor
-                progress: 0,
-                bounce: 0
-            };
-        }
-
-        // Tarlaların dışındaki çimenlik alan koordinatları (-2.6 ile +2.6 arası, tarla -2 ile +2 arası)
-        function getRandomPasturePos() {
-            const zones = [
-                { gx: -2.4 + Math.random() * 4.8, gy: -2.55 + Math.random() * 0.45 }, // Üst mera
-                { gx: -2.4 + Math.random() * 4.8, gy: 2.1 + Math.random() * 0.45 },   // Alt mera
-                { gx: -2.55 + Math.random() * 0.45, gy: -2.0 + Math.random() * 4.0 }, // Sol mera
-                { gx: 2.1 + Math.random() * 0.45, gy: -2.0 + Math.random() * 4.0 }    // Sağ mera
-            ];
-            return zones[Math.floor(Math.random() * zones.length)];
-        }
-
-        // Kayıt Yükleme
-        function loadGame() {
-            const raw = localStorage.getItem('grandHarvestLive_v2');
-            if (!raw) {
-                // İlk başlangıçta 1 tavuk ve 1 inek hediye ver ki çiftlik hemen canlı başlasın!
-                farmAnimals.push(createAnimalEntity('chicken'));
-                farmAnimals.push(createAnimalEntity('cow'));
-                return;
-            }
-            try {
-                const saved = JSON.parse(raw);
-                Object.assign(state, saved.state);
-                if (saved.plots) saved.plots.forEach((sp, i) => { if (plots[i]) Object.assign(plots[i], sp); });
-                if (saved.farmAnimals) farmAnimals = saved.farmAnimals;
-
-                const offlineSec = Math.floor((Date.now() - state.lastSave) / 1000);
-                if (offlineSec > 30) {
-                    const rate = getPassiveIncome();
-                    if (rate > 0) {
-                        const earned = Math.floor(rate * offlineSec * 0.5);
-                        if (earned > 0) {
-                            state.coins += earned;
-                            document.getElementById('offline-text').innerHTML =
-                                `Yokluğunda <b>${formatTime(offlineSec)}</b> geçti.<br>Çiftliğin senin için <b>${formatMoney(earned)} 🪙</b> üretti!`;
-                            document.getElementById('offline-modal').classList.remove('hidden');
-                        }
-                    }
-                }
-            } catch (e) { console.error(e); }
-        }
-
-        function saveGame() {
-            state.lastSave = Date.now();
-            localStorage.setItem('grandHarvestLive_v2', JSON.stringify({ state, plots, farmAnimals }));
-        }
-
-        function closeOfflineModal() {
-            document.getElementById('offline-modal').classList.add('hidden');
-            updateAllUI();
-        }
-
-        function getPrestigeMultiplier() { return 1 + (state.goldenSeeds * 0.25); }
-
-        function getPassiveIncome() {
-            let total = 0;
-            FACTORIES.forEach((f, i) => total += f.income * state.factories[i]);
-            return total * getPrestigeMultiplier();
-        }
-
-        function addXP(amount) {
-            state.xp += amount;
-            const req = state.level * 100;
-            if (state.xp >= req) {
-                state.xp -= req;
-                state.level++;
-                showFloat(window.innerWidth / 2, window.innerHeight / 3, `🎉 SEVİYE ${state.level}!`, "#16a34a");
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-            }
-        }
-
-        function formatMoney(n) {
-            if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
-            if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
-            if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
-            return Math.floor(n).toString();
-        }
-
-        function formatTime(sec) {
-            if (sec >= 3600) return Math.floor(sec / 3600) + " saat";
-            if (sec >= 60) return Math.floor(sec / 60) + " dakika";
-            return sec + " saniye";
-        }
-
-        // --- 3D İZOMETRİK ÇİZİM MOTORU ---
-        const canvas = document.getElementById('farm-canvas');
-        const ctx = canvas.getContext('2d');
-        let width, height;
-        let particles = [];
-        let clouds = [
-            { x: 0.1, y: 0.12, s: 0.00012, sc: 1 },
-            { x: 0.6, y: 0.18, s: 0.00009, sc: 0.8 },
-            { x: 0.85, y: 0.09, s: 0.00015, sc: 1.1 }
-        ];
-
-        function resize() {
-            width = canvas.width = canvas.clientWidth * window.devicePixelRatio;
-            height = canvas.height = canvas.clientHeight * window.devicePixelRatio;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        function isoToScreen(gx, gy, gz = 0) {
-            const tileW = Math.min(width, height) * 0.175;
-            const tileH = tileW * 0.52;
-            const ox = width / 2;
-            const oy = height * 0.48;
-            return {
-                x: ox + (gx - gy) * (tileW / 2),
-                y: oy + (gx + gy) * (tileH / 2) - gz
-            };
-        }
-
-        function drawIsoBox(gx, gy, w, d, topC, leftC, rightC, depth = 12, lift = 0) {
-            const p1 = isoToScreen(gx, gy, lift);
-            const p2 = isoToScreen(gx + w, gy, lift);
-            const p3 = isoToScreen(gx + w, gy + d, lift);
-            const p4 = isoToScreen(gx, gy + d, lift);
-
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-            ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
-            ctx.closePath();
-            ctx.fillStyle = topC;
-            ctx.fill();
-            ctx.strokeStyle = "rgba(255,255,255,0.2)";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(p4.x, p4.y); ctx.lineTo(p3.x, p3.y);
-            ctx.lineTo(p3.x, p3.y + depth); ctx.lineTo(p4.x, p4.y + depth);
-            ctx.closePath();
-            ctx.fillStyle = leftC;
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
-            ctx.lineTo(p2.x, p2.y + depth); ctx.lineTo(p3.x, p3.y + depth);
-            ctx.closePath();
-            ctx.fillStyle = rightC;
-            ctx.fill();
-        }
-
-        // --- GERÇEKÇİ 3D HAYVAN ÇİZİMLERİ (İnek, Tavuk, Koyun) ---
-        function drawAnimal(animal, now) {
-            const sc = window.devicePixelRatio;
-            const pos = isoToScreen(animal.gx, animal.gy, animal.bounce);
-            const x = pos.x;
-            const y = pos.y;
-
-            // Yürüme zıplaması ve otlama eğilmesi
-            const isWalking = animal.state === 'walk';
-            const isEating = animal.state === 'eat';
-            const legSwing = isWalking ? Math.sin(animal.walkCycle * 12) * 3 * sc : 0;
-            const bodyBob = isWalking ? Math.abs(Math.sin(animal.walkCycle * 12)) * 2 * sc : 0;
-            const headDip = isEating ? Math.abs(Math.sin(now * 0.008)) * 5 * sc : 0;
-
-            ctx.save();
-            ctx.translate(x, y - bodyBob);
-
-            // Zemin Gölgesi
-            ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
-            ctx.beginPath();
-            ctx.ellipse(0, 3 * sc + bodyBob, (animal.type === 'cow' ? 14 : 8) * sc, (animal.type === 'cow' ? 7 : 4) * sc, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Yön çevirme (Sağ / Sol)
-            ctx.scale(animal.dir, 1);
-
-            if (animal.type === 'cow') {
-                // --- GERÇEKÇİ SİYAH-BEYAZ SÜT İNEĞİ ---
-                // 4 Bacak
-                ctx.strokeStyle = "#f8fafc";
-                ctx.lineWidth = 2.8 * sc;
-                ctx.beginPath();
-                ctx.moveTo(-7 * sc, -4 * sc); ctx.lineTo((-7 - legSwing * 0.5) * sc, 4 * sc);
-                ctx.moveTo(-3 * sc, -3 * sc); ctx.lineTo((-3 + legSwing * 0.5) * sc, 5 * sc);
-                ctx.moveTo(5 * sc, -4 * sc); ctx.lineTo((5 + legSwing * 0.5) * sc, 4 * sc);
-                ctx.moveTo(8 * sc, -3 * sc); ctx.lineTo((8 - legSwing * 0.5) * sc, 5 * sc);
-                ctx.stroke();
-
-                // Kuyruk
-                ctx.strokeStyle = "#1e293b";
-                ctx.lineWidth = 1.5 * sc;
-                ctx.beginPath();
-                ctx.moveTo(-11 * sc, -11 * sc);
-                ctx.quadraticCurveTo(-15 * sc, -7 * sc, (-13 + Math.sin(now * 0.005) * 2) * sc, -3 * sc);
-                ctx.stroke();
-
-                // Gövde (Beyaz)
-                ctx.fillStyle = "#ffffff";
-                ctx.beginPath();
-                ctx.roundRect(-11 * sc, -15 * sc, 22 * sc, 12 * sc, 5 * sc);
-                ctx.fill();
-                ctx.strokeStyle = "#cbd5e1";
-                ctx.lineWidth = 1 * sc;
-                ctx.stroke();
-
-                // Siyah İnek Benekleri
-                ctx.fillStyle = "#1e293b";
-                ctx.beginPath();
-                ctx.arc(-4 * sc, -11 * sc, 3.5 * sc, 0, Math.PI * 2);
-                ctx.arc(4 * sc, -8 * sc, 3 * sc, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Pembe Süt Memesi
-                ctx.fillStyle = "#fbcfe8";
-                ctx.beginPath();
-                ctx.arc(1 * sc, -3 * sc, 2.5 * sc, 0, Math.PI);
-                ctx.fill();
-
-                // Kafa ve Boyun (Otlayınca aşağı eğilir)
-                ctx.save();
-                ctx.translate(10 * sc, (-13 + headDip) * sc);
-                ctx.fillStyle = "#ffffff";
-                ctx.beginPath();
-                ctx.roundRect(0, -4 * sc, 8 * sc, 8 * sc, 3 * sc);
-                ctx.fill();
-                // Pembe Burun
-                ctx.fillStyle = "#f472b6";
-                ctx.beginPath();
-                ctx.roundRect(4 * sc, 0, 5 * sc, 4 * sc, 2 * sc);
-                ctx.fill();
-                // Kulak ve Boynuz
-                ctx.fillStyle = "#1e293b";
-                ctx.beginPath(); ctx.arc(1 * sc, -3 * sc, 2 * sc, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = "#fef08a";
-                ctx.beginPath(); ctx.moveTo(2 * sc, -4 * sc); ctx.lineTo(1 * sc, -7 * sc); ctx.lineTo(4 * sc, -4 * sc); ctx.fill();
-                // Göz
-                ctx.fillStyle = "#0f172a";
-                ctx.beginPath(); ctx.arc(4.5 * sc, -1.5 * sc, 1 * sc, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-
-            } else if (animal.type === 'chicken') {
-                // --- GERÇEKÇİ GEZEN TAVUK ---
-                // Turuncu Bacaklar
-                ctx.strokeStyle = "#f97316";
-                ctx.lineWidth = 1.6 * sc;
-                ctx.beginPath();
-                ctx.moveTo(-1 * sc, -2 * sc); ctx.lineTo((-1 - legSwing * 0.4) * sc, 3 * sc);
-                ctx.moveTo(2 * sc, -2 * sc); ctx.lineTo((2 + legSwing * 0.4) * sc, 3 * sc);
-                ctx.stroke();
-
-                // Kuyruk Tüyleri
-                ctx.fillStyle = "#f1f5f9";
-                ctx.beginPath();
-                ctx.moveTo(-5 * sc, -6 * sc);
-                ctx.lineTo(-9 * sc, -10 * sc);
-                ctx.lineTo(-4 * sc, -9 * sc);
-                ctx.fill();
-
-                // Tombul Beyaz/Krem Gövde
-                ctx.fillStyle = "#fffbeb";
-                ctx.beginPath();
-                ctx.ellipse(0, -6 * sc, 6.5 * sc, 5 * sc, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = "#fde68a";
-                ctx.lineWidth = 1 * sc;
-                ctx.stroke();
-
-                // Kanat
-                ctx.fillStyle = "#fef3c7";
-                ctx.beginPath();
-                ctx.ellipse(-1 * sc, -6 * sc, 3.5 * sc, 2.2 * sc, 0.2, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Kafa (Yem yerken gagalar)
-                ctx.save();
-                ctx.translate(4.5 * sc, (-9 + headDip * 0.8) * sc);
-                ctx.fillStyle = "#fffbeb";
-                ctx.beginPath(); ctx.arc(0, 0, 3.2 * sc, 0, Math.PI * 2); ctx.fill();
-                // Kırmızı İbik
-                ctx.fillStyle = "#ef4444";
-                ctx.beginPath();
-                ctx.arc(-0.5 * sc, -3.5 * sc, 1.5 * sc, 0, Math.PI * 2);
-                ctx.arc(1 * sc, -3 * sc, 1.2 * sc, 0, Math.PI * 2);
-                ctx.fill();
-                // Turuncu Gaga
-                ctx.fillStyle = "#f59e0b";
-                ctx.beginPath();
-                ctx.moveTo(2.8 * sc, -0.5 * sc); ctx.lineTo(6 * sc, 0.5 * sc); ctx.lineTo(2.8 * sc, 1.5 * sc);
-                ctx.fill();
-                // Göz
-                ctx.fillStyle = "#0f172a";
-                ctx.beginPath(); ctx.arc(1 * sc, -0.8 * sc, 0.8 * sc, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-
-            } else if (animal.type === 'sheep') {
-                // --- GERÇEKÇİ YÜNLÜ KOYUN ---
-                ctx.strokeStyle = "#334155";
-                ctx.lineWidth = 2.2 * sc;
-                ctx.beginPath();
-                ctx.moveTo(-5 * sc, -3 * sc); ctx.lineTo((-5 - legSwing * 0.4) * sc, 4 * sc);
-                ctx.moveTo(4 * sc, -3 * sc); ctx.lineTo((4 + legSwing * 0.4) * sc, 4 * sc);
-                ctx.stroke();
-
-                // Bulut Gibi Yün Gövde
-                ctx.fillStyle = "#f8fafc";
-                ctx.beginPath();
-                ctx.arc(-4 * sc, -8 * sc, 5 * sc, 0, Math.PI * 2);
-                ctx.arc(1 * sc, -9 * sc, 5.5 * sc, 0, Math.PI * 2);
-                ctx.arc(5 * sc, -7 * sc, 4.5 * sc, 0, Math.PI * 2);
-                ctx.arc(0, -6 * sc, 5 * sc, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Koyu Yüz
-                ctx.save();
-                ctx.translate(7 * sc, (-8 + headDip * 0.8) * sc);
-                ctx.fillStyle = "#334155";
-                ctx.beginPath(); ctx.ellipse(0, 0, 3.8 * sc, 3 * sc, 0.3, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = "#ffffff";
-                ctx.beginPath(); ctx.arc(1 * sc, -0.8 * sc, 0.9 * sc, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-            }
-
-            ctx.restore();
-
-            // --- HAYVAN DURUM BALONCUĞU (Aç mı, Üretiyor mu, Hazır mı?) ---
-            const typeInfo = ANIMAL_TYPES.find(t => t.id === animal.type);
-            const topY = y - (animal.type === 'cow' ? 24 : 18) * sc - animal.bounce;
-
-            if (animal.progress >= 1) {
-                // ÜRÜN HAZIR! (Parlayan baloncuk)
-                const bob = Math.abs(Math.sin(now * 0.007)) * 4 * sc;
-                ctx.fillStyle = "#ffffff";
-                ctx.beginPath(); ctx.arc(x, topY - 8 * sc - bob, 11 * sc, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 2 * sc; ctx.stroke();
-                ctx.font = `${13 * sc}px Arial`; ctx.textAlign = "center";
-                ctx.fillText(typeInfo.prodEmoji, x, topY - 4 * sc - bob);
-            } else if (!animal.fed) {
-                // ACIKTI! (Yem istiyor)
-                ctx.fillStyle = "#fef3c7";
-                ctx.beginPath(); ctx.arc(x, topY - 6 * sc, 9 * sc, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.5 * sc; ctx.stroke();
-                ctx.font = `${11 * sc}px Arial`; ctx.textAlign = "center";
-                ctx.fillText("🌾", x, topY - 2 * sc);
-            } else {
-                // ÜRETİM İLERLEME ÇUBUĞU
-                const bw = 20 * sc, bh = 3.5 * sc;
-                ctx.fillStyle = "rgba(0,0,0,0.35)";
-                ctx.fillRect(x - bw / 2, topY - 4 * sc, bw, bh);
-                ctx.fillStyle = "#38bdf8";
-                ctx.fillRect(x - bw / 2, topY - 4 * sc, bw * animal.progress, bh);
-            }
-        }
-
-        // --- ARKA PLANDA KIRMIZI AHIR VE DÖNEN YEL DEĞİRMENİ ---
-        function drawFarmBuildings(now) {
-            const sc = window.devicePixelRatio;
-            // Sol üst köşede sevimli 3D Kırmızı Ahır
-            const barnPos = isoToScreen(-2.3, -2.5, 0);
-            ctx.save();
-            ctx.translate(barnPos.x, barnPos.y);
-            // Ahır Gövdesi
-            ctx.fillStyle = "#dc2626";
-            ctx.fillRect(-22 * sc, -26 * sc, 36 * sc, 24 * sc);
-            // Beyaz Çapraz Ahır Kapısı
-            ctx.fillStyle = "#fef2f2";
-            ctx.fillRect(-10 * sc, -16 * sc, 12 * sc, 14 * sc);
-            ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.5 * sc;
-            ctx.strokeRect(-10 * sc, -16 * sc, 12 * sc, 14 * sc);
-            // Üçgen Çatı
-            ctx.fillStyle = "#7f1d1d";
-            ctx.beginPath();
-            ctx.moveTo(-26 * sc, -26 * sc);
-            ctx.lineTo(-4 * sc, -42 * sc);
-            ctx.lineTo(18 * sc, -26 * sc);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-
-            // Sağ üst köşede Dönen Yel Değirmeni
-            const millPos = isoToScreen(-2.5, 1.9, 0);
-            ctx.save();
-            ctx.translate(millPos.x, millPos.y);
-            ctx.fillStyle = "#d97706";
-            ctx.beginPath();
-            ctx.moveTo(-10 * sc, 0); ctx.lineTo(-6 * sc, -36 * sc);
-            ctx.lineTo(6 * sc, -36 * sc); ctx.lineTo(10 * sc, 0);
-            ctx.closePath(); ctx.fill();
-            // Çatı
-            ctx.fillStyle = "#92400e";
-            ctx.beginPath(); ctx.arc(0, -36 * sc, 7 * sc, Math.PI, 0); ctx.fill();
-            // Dönen Pervaneler
-            ctx.translate(0, -32 * sc);
-            ctx.rotate(now * 0.0015);
-            ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 2.5 * sc;
-            for (let i = 0; i < 4; i++) {
-                ctx.rotate(Math.PI / 2);
-                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -18 * sc); ctx.stroke();
-            }
-            ctx.restore();
-        }
-
-        function spawnParticles(x, y, color, count = 10) {
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x, y,
-                    vx: (Math.random() - 0.5) * 6,
-                    vy: -Math.random() * 5 - 2,
-                    size: Math.random() * 4 + 3,
-                    color, alpha: 1
-                });
-            }
-        }
-
-        // --- ANA OYUN DÖNGÜSÜ ---
-        let lastTime = Date.now();
-        function loop() {
-            const now = Date.now();
-            const dt = (now - lastTime) / 1000;
-            lastTime = now;
-
-            ctx.clearRect(0, 0, width, height);
-
-            // 1. Bulutlar
-            ctx.fillStyle = "rgba(255,255,255,0.85)";
-            clouds.forEach(c => {
-                c.x += c.s;
-                if (c.x > 1.2) c.x = -0.2;
-                const cx = c.x * width, cy = c.y * height, r = 20 * c.sc * window.devicePixelRatio;
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.arc(cx + r * 0.8, cy - r * 0.2, r * 0.8, 0, Math.PI * 2);
-                ctx.arc(cx + r * 1.5, cy + r * 0.05, r * 0.7, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            // 2. Geniş Çimenlik Çiftlik Adası (-2.7 ile +2.7 arası mera dahil)
-            drawIsoBox(-2.7, -2.7, 5.4, 5.4, "#4ade80", "#22c55e", "#16a34a", 22, 0);
-
-            // 3. Arka Plan Ahır ve Değirmen
-            drawFarmBuildings(now);
-
-            // 4. Tarla Parselleri (4x4)
-            plots.forEach(plot => {
-                const gx = plot.col - 2;
-                const gy = plot.row - 2;
-
-                if (state.factories[0] > 0 && plot.cropId !== null && !plot.watered) plot.watered = true;
-
-                if (plot.cropId !== null && plot.progress < 1) {
-                    const crop = CROPS[plot.cropId];
-                    plot.progress += (dt / crop.time) * (plot.watered ? 2.0 : 1.0);
-                    if (plot.progress >= 1) plot.progress = 1;
-                }
-
-                if (state.factories[3] > 0 && plot.cropId !== null && plot.progress >= 1) {
-                    harvestPlot(plot, false);
-                }
-
-                if (plot.bounce > 0.1) plot.bounce *= 0.82;
-                else plot.bounce = 0;
-
-                if (plot.unlocked) {
-                    const topC = plot.watered ? "#78350f" : "#b45309";
-                    drawIsoBox(gx + 0.08, gy + 0.08, 0.84, 0.84, topC, "#92400e", "#78350f", 6, plot.bounce);
-
-                    if (plot.cropId !== null) {
-                        const center = isoToScreen(gx + 0.5, gy + 0.5, 0);
-                        const crop = CROPS[plot.cropId];
-                        const sc = window.devicePixelRatio;
-                        const isReady = plot.progress >= 1;
-                        const bob = isReady ? Math.abs(Math.sin(now * 0.006)) * 5 * sc : 0;
-                        const by = center.y - plot.bounce - bob;
-
-                        const offs = [{ x: -10 * sc, y: -3 * sc }, { x: 10 * sc, y: -3 * sc }, { x: -10 * sc, y: 6 * sc }, { x: 10 * sc, y: 6 * sc }];
-                        offs.forEach(o => {
-                            const px = center.x + o.x, py = by + o.y;
-                            if (plot.progress < 0.35) {
-                                ctx.fillStyle = "#4ade80";
-                                ctx.beginPath(); ctx.arc(px, py - 3 * sc, 3 * sc, 0, Math.PI * 2); ctx.fill();
-                            } else {
-                                const h = (9 + plot.progress * 12) * sc;
-                                ctx.strokeStyle = crop.stem; ctx.lineWidth = 2.5 * sc;
-                                ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - h); ctx.stroke();
-                                ctx.fillStyle = isReady ? crop.color : "#22c55e";
-                                ctx.beginPath(); ctx.arc(px, py - h, (isReady ? 6.5 : 4.5) * sc, 0, Math.PI * 2); ctx.fill();
-                            }
-                        });
-
-                        if (isReady) {
-                            ctx.font = `${14 * sc}px Arial`; ctx.textAlign = "center";
-                            ctx.fillText("✨", center.x, by - 26 * sc);
-                        } else {
-                            const bw = 24 * sc, bh = 3.5 * sc;
-                            ctx.fillStyle = "rgba(0,0,0,0.4)";
-                            ctx.fillRect(center.x - bw / 2, by - 22 * sc, bw, bh);
-                            ctx.fillStyle = plot.watered ? "#38bdf8" : "#4ade80";
-                            ctx.fillRect(center.x - bw / 2, by - 22 * sc, bw * plot.progress, bh);
-                        }
-                    }
-                } else {
-                    drawIsoBox(gx + 0.1, gy + 0.1, 0.8, 0.8, "#86efac", "#4ade80", "#22c55e", 3, 0);
-                    const center = isoToScreen(gx + 0.5, gy + 0.5, 0);
-                    ctx.font = `${12 * window.devicePixelRatio}px Arial`; ctx.textAlign = "center";
-                    ctx.fillText("🔒", center.x, center.y + 4);
-                }
-            });
-
-            // 5. Canlı Hayvanların Yapay Zekası ve Çizimi (Derinliğe göre sıralı)
-            farmAnimals.sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
-            farmAnimals.forEach(a => {
-                const info = ANIMAL_TYPES.find(t => t.id === a.type);
-
-                // Otomatik Yemlik Tesisi Varsa Aç Hayvanı Besle
-                if (state.factories[1] > 0 && !a.fed && a.progress === 0) {
-                    a.fed = true;
-                }
-
-                // Ürün Üretimi
-                if (a.fed && a.progress < 1) {
-                    a.progress += dt / info.prodTime;
-                    if (a.progress >= 1) {
-                        a.progress = 1;
-                        a.fed = false; // Ürün toplanınca tekrar acıkacak
-                    }
-                }
-
-                // Yapay Zeka Hareketi (Gezinme, Durma, Otlama)
-                a.stateTimer -= dt;
-                if (a.stateTimer <= 0) {
-                    const rand = Math.random();
-                    if (rand < 0.45) {
-                        a.state = 'walk';
-                        const nextPos = getRandomPasturePos();
-                        a.targetGx = nextPos.gx;
-                        a.targetGy = nextPos.gy;
-                        a.stateTimer = Math.random() * 3 + 2;
-                    } else if (rand < 0.8) {
-                        a.state = 'eat'; // Başını eğip çimen yer
-                        a.stateTimer = Math.random() * 2.5 + 1.5;
-                    } else {
-                        a.state = 'idle';
-                        a.stateTimer = Math.random() * 2 + 1;
-                    }
-                }
-
-                if (a.state === 'walk') {
-                    const dx = a.targetGx - a.gx;
-                    const dy = a.targetGy - a.gy;
-                    const dist = Math.hypot(dx, dy);
-                    if (dist > 0.05) {
-                        const speed = 0.45 * dt;
-                        a.gx += (dx / dist) * speed;
-                        a.gy += (dy / dist) * speed;
-                        a.walkCycle += dt;
-                        // Ekrandaki yatay harekete göre yüzünü çevir
-                        const screenDx = (dx - dy);
-                        if (Math.abs(screenDx) > 0.01) a.dir = screenDx > 0 ? 1 : -1;
-                    } else {
-                        a.state = 'eat';
-                    }
-                }
-
-                if (a.bounce > 0.1) a.bounce *= 0.82;
-                else a.bounce = 0;
-
-                drawAnimal(a, now);
-            });
-
-            // 6. Parçacıklar
-            for (let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i];
-                p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.alpha -= 0.025;
-                if (p.alpha <= 0) { particles.splice(i, 1); continue; }
-                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.size * window.devicePixelRatio, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-            }
-
-            requestAnimationFrame(loop);
-        }
-
-        // --- DOKUNMATİK ETKİLEŞİM (Önce Hayvanlar, Sonra Tarlalar) ---
-        canvas.addEventListener('pointerdown', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const cx = (e.clientX - rect.left) * window.devicePixelRatio;
-            const cy = (e.clientY - rect.top) * window.devicePixelRatio;
-
-            // 1. Önce tıklanan yerde hayvan var mı kontrol et
-            let clickedAnimal = null;
-            let minAnimalDist = Infinity;
-            farmAnimals.forEach(a => {
-                const pos = isoToScreen(a.gx, a.gy, 0);
-                const d = Math.hypot(cx - pos.x, cy - (pos.y - 10 * window.devicePixelRatio));
-                if (d < minAnimalDist) { minAnimalDist = d; clickedAnimal = a; }
-            });
-
-            if (clickedAnimal && minAnimalDist < 26 * window.devicePixelRatio) {
-                onAnimalTap(clickedAnimal, e.clientX, e.clientY, cx, cy);
-                return;
-            }
-
-            // 2. Hayvan yoksa tarla parsellerini kontrol et
-            let closestPlot = null, minPlotDist = Infinity;
-            plots.forEach(p => {
-                const center = isoToScreen(p.col - 1.5, p.row - 1.5, 0);
-                const d = Math.hypot(cx - center.x, cy - center.y);
-                if (d < minPlotDist) { minPlotDist = d; closestPlot = p; }
-            });
-
-            if (closestPlot && minPlotDist < Math.min(width, height) * 0.11) {
-                onPlotTap(closestPlot, e.clientX, e.clientY, cx, cy);
-            }
-        });
-
-        function onAnimalTap(animal, sx, sy, cx, cy) {
-            const info = ANIMAL_TYPES.find(t => t.id === animal.type);
-            animal.bounce = 16 * window.devicePixelRatio;
-
-            // 1. Ürün Hazırsa Topla!
-            if (animal.progress >= 1) {
-                state.animalBarn[animal.type]++;
-                animal.progress = 0;
-                animal.fed = false;
-                addXP(15);
-                spawnParticles(cx, cy, "#facc15", 14);
-                showFloat(sx, sy, `+1 ${info.prodEmoji} ${info.product}!`, "#16a34a");
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                updateAllUI();
-            }
-            // 2. Hayvan Açsa Yem Ver!
-            else if (!animal.fed) {
-                if (state.coins >= info.feedCost) {
-                    state.coins -= info.feedCost;
-                    animal.fed = true;
-                    animal.state = 'eat';
-                    spawnParticles(cx, cy, "#4ade80", 10);
-                    showFloat(sx, sy, `🌾 Beslendi (-${info.feedCost} 🪙)`, "#0284c7");
-                    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-                    updateAllUI();
-                } else {
-                    showFloat(sx, sy, `Yem için ${info.feedCost} 🪙 Gerekli!`, "#ef4444");
-                }
-            }
-            // 3. Toksa Sevgi Göster (Kalp Çıkar)
-            else {
-                spawnParticles(cx, cy, "#f43f5e", 6);
-                showFloat(sx, sy, `❤️ Mutlu ${info.name.split(' ')[1]}!`, "#e11d48");
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            }
-        }
-
-        function onPlotTap(plot, sx, sy, cx, cy) {
-            if (!plot.unlocked) {
-                showFloat(sx, sy, "Önce Tarla Aç!", "#f59e0b");
-                return;
-            }
-            plot.bounce = 12 * window.devicePixelRatio;
-
-            if (plot.cropId === null) {
-                const seed = CROPS[state.selectedSeed];
-                if (state.level < seed.reqLvl) {
-                    showFloat(sx, sy, `Lv.${seed.reqLvl} Gerekli!`, "#ef4444");
-                    return;
-                }
-                if (state.coins >= seed.cost) {
-                    state.coins -= seed.cost;
-                    plot.cropId = seed.id;
-                    plot.progress = 0.05;
-                    plot.watered = false;
-                    spawnParticles(cx, cy, "#d97706", 8);
-                    showFloat(sx, sy, `-${formatMoney(seed.cost)} 🪙`, "#ef4444");
-                    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-                    updateAllUI();
-                } else {
-                    showFloat(sx, sy, "Yetersiz Altın!", "#ef4444");
-                }
-            } else if (plot.progress < 1) {
-                if (!plot.watered) {
-                    plot.watered = true;
-                    spawnParticles(cx, cy, "#38bdf8", 12);
-                    showFloat(sx, sy, "💧 2x Hız!", "#0284c7");
-                } else {
-                    plot.progress = Math.min(1, plot.progress + 0.08);
-                    spawnParticles(cx, cy, "#4ade80", 4);
-                }
-            } else {
-                harvestPlot(plot, true, sx, sy, cx, cy);
-            }
-        }
-
-        function harvestPlot(plot, manual = true, sx = 0, sy = 0, cx = 0, cy = 0) {
-            const crop = CROPS[plot.cropId];
-            state.cropBarn[crop.id]++;
-            addXP(10 + crop.id * 8);
-            plot.cropId = null;
-            plot.progress = 0;
-            plot.watered = false;
-
-            if (manual) {
-                spawnParticles(cx, cy, crop.color, 14);
-                showFloat(sx, sy, `+1 ${crop.emoji} Ambarda!`, "#16a34a");
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-            }
-            updateAllUI();
-        }
-
-        function showFloat(x, y, text, color) {
-            const el = document.createElement('div');
-            el.className = 'floating-text';
-            el.textContent = text;
-            el.style.color = color;
-            el.style.left = (x - 40) + 'px';
-            el.style.top = (y - 25) + 'px';
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 950);
-        }
-
-        // --- MAĞAZA VE SEKMELER ---
-        function switchTab(tabName, btnEl) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            btnEl.classList.add('active');
-            document.getElementById('tab-' + tabName).classList.add('active');
-            updateAllUI();
-        }
-
-        function buyPlot() {
-            if (state.unlockedPlots < 16 && state.coins >= state.plotCost) {
-                state.coins -= state.plotCost;
-                plots[state.unlockedPlots].unlocked = true;
-                plots[state.unlockedPlots].bounce = 16 * window.devicePixelRatio;
-                state.unlockedPlots++;
-                state.plotCost = Math.floor(state.plotCost * 1.75);
-                addXP(25);
-                saveGame();
-                updateAllUI();
-            }
-        }
-
-        function buyAnimal(typeId) {
-            const info = ANIMAL_TYPES.find(t => t.id === typeId);
-            const currentCount = farmAnimals.filter(a => a.type === typeId).length;
-            if (currentCount < info.maxCount && state.coins >= info.buyCost) {
-                state.coins -= info.buyCost;
-                farmAnimals.push(createAnimalEntity(typeId));
-                addXP(30);
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                saveGame();
-                updateAllUI();
-            }
-        }
-
-        function sellCrop(id) {
-            const count = state.cropBarn[id];
-            if (count > 0) {
-                state.coins += Math.floor(count * CROPS[id].sell * getPrestigeMultiplier());
-                state.cropBarn[id] = 0;
-                saveGame(); updateAllUI();
-            }
-        }
-
-        function sellAnimalProd(typeId) {
-            const info = ANIMAL_TYPES.find(t => t.id === typeId);
-            const count = state.animalBarn[typeId];
-            if (count > 0) {
-                state.coins += Math.floor(count * info.sellValue * getPrestigeMultiplier());
-                state.animalBarn[typeId] = 0;
-                saveGame(); updateAllUI();
-            }
-        }
-
-        function sellAllBarn() {
-            let total = 0;
-            CROPS.forEach((c, i) => {
-                if (state.cropBarn[i] > 0) { total += state.cropBarn[i] * c.sell; state.cropBarn[i] = 0; }
-            });
-            ANIMAL_TYPES.forEach(a => {
-                if (state.animalBarn[a.id] > 0) { total += state.animalBarn[a.id] * a.sellValue; state.animalBarn[a.id] = 0; }
-            });
-            if (total > 0) {
-                state.coins += Math.floor(total * getPrestigeMultiplier());
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                saveGame(); updateAllUI();
-            }
-        }
-
-        function buyFactory(id) {
-            const f = FACTORIES[id];
-            const cost = Math.floor(f.baseCost * Math.pow(1.45, state.factories[id]));
-            if (state.coins >= cost) {
-                state.coins -= cost;
-                state.factories[id]++;
-                addXP(35);
-                saveGame(); updateAllUI();
-            }
-        }
-
-        function doPrestige() {
-            const earnable = Math.floor(Math.sqrt(state.coins / 100000));
-            if (earnable < 1) return;
-            state.goldenSeeds += earnable;
-            state.coins = 80; state.level = 1; state.xp = 0;
-            state.unlockedPlots = 4; state.plotCost = 40;
-            state.cropBarn = [0, 0, 0, 0, 0, 0];
-            state.animalBarn = { chicken: 0, cow: 0, sheep: 0 };
-            state.factories = [0, 0, 0, 0];
-            plots.forEach((p, i) => { p.unlocked = i < 4; p.cropId = null; p.progress = 0; p.watered = false; });
-            farmAnimals = [createAnimalEntity('chicken'), createAnimalEntity('cow')];
-            saveGame(); updateAllUI();
-        }
-
-        function updateAllUI() {
-            document.getElementById('ui-coins').textContent = formatMoney(state.coins);
-            document.getElementById('ui-level').textContent = state.
+  </div>
+</div>
+
+<script>
+var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if(tg){ tg.expand(); tg.ready(); }
+
+var CROPS = [
+  {id:0,name:"Buğday",em:"🌾",cost:5,sell:14,time:4,lvl:1,c:"#facc15",s:"#eab308"},
+  {id:1,name:"Havuç",em:"🥕",cost:20,sell:55,time:8,lvl:2,c:"#f97316",s:"#22c55e"},
+  {id:2,name:"Domates",em:"🍅",cost:80,sell:220,time:14,lvl:4,c:"#ef4444",s:"#16a34a"},
+  {id:3,name:"Mısır",em:"🌽",cost:300,sell:850,time:22,lvl:6,c:"#fde047",s:"#15803d"},
+  {id:4,name:"Çilek",em:"🍓",cost:1200,sell:3500,time:35,lvl:9,c:"#f43f5e",s:"#16a34a"},
+  {id:5,name:"Kabak",em:"🎃",cost:5000,sell:15000,time:50,lvl:12,c:"#ea580c",s:"#15803d"}
+];
+var ANIMALS = [
+  {id:'chicken',name:"Gezen Tavuk",ic:"🐔",prod:"Yumurta",pem:"🥚",cost:60,feed:5,sell:35,time:6,max:6},
+  {id:'cow',name:"Süt İneği",ic:"🐄",prod:"Süt",pem:"🥛",cost:250,feed:20,sell:140,time:10,max:4},
+  {id:'sheep',name:"Yünlü Koyun",ic:"🐑",prod:"Yün",pem:"🧶",cost:900,feed:60,sell:480,time:15,max:4}
+];
+var FACS = [
+  {id:0,name:"Oto Sulama",ic:"💧",cost:150,inc:6,desc:"Tarlaları nemli tutar + gelir"},
+  {id:1,name:"Oto Yemlik",ic:"🌾",cost:500,inc:22,desc:"Hayvanları otomatik besler"},
+  {id:2,name:"Mandıra",ic:"🧀",cost:2000,inc:110,desc:"Süt ve yumurta işler"},
+  {id:3,name:"Hasat Dronu",ic:"🚁",cost:10000,inc:550,desc:"Olgun ekinleri otomatik biçer"}
+];
+
+var st = {coins:80,xp:0,lvl:1,seed:0,plots:4,pCost:40,gSeeds:0,cBarn:[0,0,0,0,0,0],aBarn:{chicken:0,cow:0,sheep:0},facs:[0,0,0,0]};
+var plots = [];
+for(var r=0;r<4;r++) for(var c=0;c<4;c++){ var i=r*4+c; plots.push({r:r,c:c,ok:i<4,cid:null,p:0,w:false,b:0}); }
+var ents = [];
+
+function randPos(){
+  var z=[{x:-2.3+Math.random()*4.6,y:-2.5+Math.random()*.4},{x:-2.3+Math.random()*4.6,y:2.1+Math.random()*.4},{x:-2.5+Math.random()*.4,y:-2+Math.random()*4},{x:2.1+Math.random()*.4,y:-2+Math.random()*4}];
+  return z[Math.floor(Math.random()*z.length)];
+}
+function addEnt(type){
+  var p=randPos();
+  ents.push({type:type,gx:p.x,gy:p.y,tx:p.x,ty:p.y,dir:1,st:'idle',tm:2,wc:0,fed:true,p:0,b:0});
+}
+
+function load(){
+  var raw=localStorage.getItem('gh3d_v7');
+  if(!raw){ addEnt('chicken'); addEnt('cow'); return; }
+  try{
+    var d=JSON.parse(raw); Object.assign(st,d.st);
+    if(d.plots) d.plots.forEach(function(p,i){if(plots[i])Object.assign(plots[i],p);});
+    if(d.ents && d.ents.length) ents=d.ents; else { addEnt('chicken'); addEnt('cow'); }
+  }catch(e){}
+}
+function save(){ localStorage.setItem('gh3d_v7',JSON.stringify({st:st,plots:plots,ents:ents})); }
+function mult(){ return 1+st.gSeeds*0.25; }
+function fmt(n){ return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":Math.floor(n); }
+function xp(a){ st.xp+=a; if(st.xp>=st.lvl*100){st.xp-=st.lvl*100;st.lvl++;floatTxt(innerWidth/2,innerHeight/3,"🎉 LV."+st.lvl,"#16a34a");} }
+
+var cv=document.getElementById('farm-canvas'), ctx=cv.getContext('2d'), W, H, parts=[];
+function rsz(){ W=cv.width=cv.clientWidth*devicePixelRatio; H=cv.height=cv.clientHeight*devicePixelRatio; }
+addEventListener('resize',rsz); rsz();
+
+function iso(gx,gy,gz){
+  var tw=Math.min(W,H)*0.175, th=tw*0.52;
+  return {x:W/2+(gx-gy)*(tw/2), y:H*0.48+(gx+gy)*(th/2)-(gz||0)};
+}
+function box(gx,gy,w,d,c1,c2,c3,dep,lift){
+  var p1=iso(gx,gy,lift),p2=iso(gx+w,gy,lift),p3=iso(gx+w,gy+d,lift),p4=iso(gx,gy+d,lift);
+  ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p4.x,p4.y);ctx.closePath();ctx.fillStyle=c1;ctx.fill();
+  ctx.beginPath();ctx.moveTo(p4.x,p4.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p3.x,p3.y+dep);ctx.lineTo(p4.x,p4.y+dep);ctx.closePath();ctx.fillStyle=c2;ctx.fill();
+  ctx.beginPath();ctx.moveTo(p3.x,p3.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p2.x,p2.y+dep);ctx.lineTo(p3.x,p3.y+dep);ctx.closePath();ctx.fillStyle=c3;ctx.fill();
+}
+
+function drawEnt(a,now){
+  var s=devicePixelRatio, pos=iso(a.gx,a.gy,a.b), x=pos.x, y=pos.y;
+  var wk=a.st==='walk', et=a.st==='eat';
+  var ls=wk?Math.sin(a.wc*12)*3*s:0, bb=wk?Math.abs(Math.sin(a.wc*12))*2*s:0, hd=et?Math.abs(Math.sin(now*0.008))*5*s:0;
+  ctx.save(); ctx.translate(x,y-bb);
+  ctx.fillStyle="rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(0,3*s+bb,(a.type==='cow'?13:7)*s,(a.type==='cow'?6:3.5)*s,0,0,7); ctx.fill();
+  ctx.scale(a.dir,1);
+  if(a.type==='cow'){
+    ctx.strokeStyle="#fff";ctx.lineWidth=2.5*s;ctx.beginPath();ctx.moveTo(-6*s,-4*s);ctx.lineTo((-6-ls*.5)*s,4*s);ctx.moveTo(6*s,-4*s);ctx.lineTo((6+ls*.5)*s,4*s);ctx.stroke();
+    ctx.fillStyle="#fff";ctx.fillRect(-10*s,-14*s,20*s,11*s);ctx.strokeStyle="#cbd5e1";ctx.strokeRect(-10*s,-14*s,20*s,11*s);
+    ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(-3*s,-10*s,3*s,0,7);ctx.arc(4*s,-7*s,2.5*s,0,7);ctx.fill();
+    ctx.save();ctx.translate(9*s,(-12+hd)*s);ctx.fillStyle="#fff";ctx.fillRect(0,-4*s,7*s,7*s);ctx.fillStyle="#f472b6";ctx.fillRect(3*s,0,4*s,3*s);ctx.restore();
+  }else if(a.type==='chicken'){
+    ctx.strokeStyle="#f97316";ctx.lineWidth=1.5*s;ctx.beginPath();ctx.moveTo(-1*s,-2*s);ctx.lineTo((-1-ls*.4)*s,3*s);ctx.moveTo(2*s,-2*s);ctx.lineTo((2+ls*.4)*s,3*s);ctx.stroke();
+    ctx.fillStyle="#fffbeb";ctx.beginPath();ctx.ellipse(0,-6*s,6*s,4.5*s,0,0,7);ctx.fill();
+    ctx.save();ctx.translate(4*s,(-9+hd*.8)*s);ctx.beginPath();ctx.arc(0,0,3*s,0,7);ctx.fill();
+    ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(0,-3*s,1.5*s,0,7);ctx.fill();
+    ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.moveTo(2.5*s,0);ctx.lineTo(5.5*s,1*s);ctx.lineTo(2.5*s,2*s);ctx.fill();ctx.restore();
+  }else{
+    ctx.strokeStyle="#334155";ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(-4*s,-3*s);ctx.lineTo((-4-ls*.4)*s,4*s);ctx.moveTo(4*s,-3*s);ctx.lineTo((4+ls*.4)*s,4*s);ctx.stroke();
+    ctx.fillStyle="#f8fafc";ctx.beginPath();ctx.arc(-3*s,-8*s,5*s,0,7);ctx.arc(2*s,-8*s,5*s,0,7);ctx.fill();
+    ctx.save();ctx.translate(6*s,(-8+hd*.8)*s);ctx.fillStyle="#334155";ctx.beginPath();ctx.arc(0,0,3.2*s,0,7);ctx.fill();ctx.restore();
+  }
+  ctx.restore();
+  var inf=ANIMALS.find(function(t){return t.id===a.type;}), ty=y-(a.type==='cow'?22:16)*s-a.b;
+  if(a.p>=1){
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,ty-8*s,10*s,0,7);ctx.fill();ctx.strokeStyle="#22c55e";ctx.stroke();
+    ctx.font=(12*s)+"px Arial";ctx.textAlign="center";ctx.fillText(inf.pem,x,ty-4*s);
+  }else if(!a.fed){
+    ctx.fillStyle="#fef3c7";ctx.beginPath();ctx.arc(x,ty-6*s,8*s,0,7);ctx.fill();
+    ctx.font=(10*s)+"px Arial";ctx.textAlign="center";ctx.fillText("🌾",x,ty-2*s);
+  }else{
+    ctx.fillStyle="rgba(0,0,0,.3)";ctx.fillRect(x-10*s,ty-4*s,20*s,3*s);
+    ctx.fillStyle="#38bdf8";ctx.fillRect(x-10*s,ty-4*s,20*s*a.p,3*s);
+  }
+}
+
+var lt=Date.now();
+function loop(){
+  var now=Date.now(), dt=(now-lt)/1000; lt=now;
+  ctx.clearRect(0,0,W,H);
+  box(-2.7,-2.7,5.4,5.4,"#4ade80","#22c55e","#16a34a",20,0);
+
+  // Kırmızı Ahır & Dönen Değirmen
+  var s=devicePixelRatio, bp=iso(-2.3,-2.5,0);
+  ctx.fillStyle="#dc2626";ctx.fillRect(bp.x-20*s,bp.y-24*s,32*s,22*s);
+  ctx.fillStyle="#7f1d1d";ctx.beginPath();ctx.moveTo(bp.x-24*s,bp.y-24*s);ctx.lineTo(bp.x-4*s,bp.y-38*s);ctx.lineTo(bp.x+16*s,bp.y-24*s);ctx.fill();
+
+  var mp=iso(-2.5,1.9,0);
+  ctx.fillStyle="#d97706";ctx.fillRect(mp.x-6*s,mp.y-32*s,12*s,32*s);
+  ctx.save();ctx.translate(mp.x,mp.y-28*s);ctx.rotate(now*0.002);ctx.strokeStyle="#fff";ctx.lineWidth=2*s;
+  for(var i=0;i<4;i++){ctx.rotate(1.57);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-16*s);ctx.stroke();}
+  ctx.restore();
+
+  plots.forEach(function(p){
+    var gx=p.c-2, gy=p.r-2;
+    if(st.facs[0]>0 && p.cid!==null) p.w=true;
+    if(p.cid!==null && p.p<1){ p.p+=(dt/CROPS[p.cid].time)*(p.w?2:1); if(p.p>=1)p.p=1; }
+    if(st.facs[3]>0 && p.cid!==null && p.p>=1) harvest(p,false);
+    if(p.b>.1) p.b*=.82; else p.b=0;
+
+    if(p.ok){
+      box(gx+.08,gy+.08,.84,.84,p.w?"#78350f":"#b45309","#92400e","#78350f",6,p.b);
+      if(p.cid!==null){
+        var c=iso(gx+.5,gy+.5,0), cr=CROPS[p.cid], rdy=p.p>=1, by=c.y-p.b-(rdy?Math.abs(Math.sin(now*.006))*4*s:0);
+        ctx.fillStyle=rdy?cr.c:"#22c55e";
+        ctx.beginPath();ctx.arc(c.x-8*s,by-6*s,(rdy?6:4)*s,0,7);ctx.arc(c.x+8*s,by-6*s,(rdy?6:4)*s,0,7);ctx.fill();
+        if(rdy){ ctx.font=(14*s)+"px Arial";ctx.textAlign="center";ctx.fillText("✨",c.x,by-16*s); }
+      }
+    }else{
+      box(gx+.1,gy+.1,.8,.8,"#86efac","#4ade80","#22c55e",3,0);
+    }
+  });
+
+  ents.sort(function(a,b){return(a.gx+a.gy)-(b.gx+b.gy);});
+  ents.forEach(function(a){
+    var inf=ANIMALS.find(function(t){return t.id===a.type;});
+    if(st.facs[1]>0 && !a.fed && a.p===0) a.fed=true;
+    if(a.fed && a.p<1){ a.p+=dt/inf.time; if(a.p>=1){a.p=1;a.fed=false;} }
+    a.tm-=dt;
+    if(a.tm<=0){
+      var r=Math.random();
+      if(r<.5){ a.st='walk'; var np=randPos(); a.tx=np.x; a.ty=np.y; a.tm=3; }
+      else { a.st='eat'; a.tm=2; }
+    }
+    if(a.st==='walk'){
+      var dx=a.tx-a.gx, dy=a.ty-a.gy, d=Math.hypot(dx,dy);
+      if(d>.05){ a.gx+=(dx/d)*.45*dt; a.gy+=(dy/d)*.45*dt; a.wc+=dt; if(Math.abs(dx-dy)>.01)a.dir=(dx-dy)>0?1:-1; }
+      else a.st='eat';
+    }
+    if(a.b>.1) a.b*=.82; else a.b=0;
+    drawEnt(a,now);
+  });
+  requestAnimationFrame(loop);
+}
+
+cv.addEventListener('pointerdown',function(e){
+  var rc=cv.getBoundingClientRect(), cx=(e.clientX-rc.left)*devicePixelRatio, cy=(e.clientY-rc.top)*devicePixelRatio;
+  var hitA=null, md=1e9;
+  ents.forEach(function(a){ var p=iso(a.gx,a.gy,0), d=Math.hypot(cx-p.x,cy-p.y); if(d<md){md=d;hitA=a;} });
+  if(hitA && md<28*devicePixelRatio){ tapAnimal(hitA,e.clientX,e.clientY); return; }
+
+  var hitP=null, mp=1e9;
+  plots.forEach(function(p){ var c=iso(p.c-1.5,p.r-1.5,0), d=Math.hypot(cx-c.x,cy-c.y); if(d<mp){mp=d;hitP=p;} });
+  if(hitP && mp<Math.min(W,H)*.11) tapPlot(hitP,e.clientX,e.clientY);
+});
+
+function tapAnimal(a,sx,sy){
+  var inf=ANIMALS.find(function(t){return t.id===a.type;}); a.b=14*devicePixelRatio;
+  if(a.p>=1){ st.aBarn[a.type]++; a.p=0; a.fed=false; xp(15); floatTxt(sx,sy,"+1 "+inf.pem,"#16a34a"); ui(); }
+  else if(!a.fed && st.coins>=inf.feed){ st.coins-=inf.feed; a.fed=true; floatTxt(sx,sy,"🌾 Beslendi","#0284c7"); ui(); }
+  else floatTxt(sx,sy,"❤️","#e11d48");
+}
+function tapPlot(p,sx,sy){
+  if(!p.ok){ floatTxt(sx,sy,"Önce Tarla Aç","#f59e0b"); return; }
+  p.b=12*devicePixelRatio;
+  if(p.cid===null){
+    var cr=CROPS[st.seed];
+    if(st.lvl<cr.lvl){ floatTxt(sx,sy,"Lv."+cr.lvl+" Gerekli","#ef4444"); return; }
+    if(st.coins>=cr.cost){ st.coins-=cr.cost; p.cid=cr.id; p.p=.05; p.w=false; floatTxt(sx,sy,"-"+cr.cost+" 🪙","#ef4444"); ui(); }
+  }else if(p.p<1){ p.w=true; p.p=Math.min(1,p.p+.1); floatTxt(sx,sy,"💧","#0284c7"); }
+  else harvest(p,true,sx,sy);
+}
+function harvest(p,man,sx,sy){
+  var cr=CROPS[p.cid]; st.cBarn[cr.id]++; xp(10+cr.id*8); p.cid=null; p.p=0; p.w=false;
+  if(man) floatTxt(sx,sy,"+1 "+cr.em,"#16a34a");
+  ui();
+}
+function floatTxt(x,y,t,c){
+  var el=document.createElement('div'); el.className='float-txt'; el.textContent=t; el.style.color=c; el.style.left=(x-25)+'px'; el.style.top=(y-20)+'px';
+  document.body.appendChild(el); setTimeout(function(){el.remove();},900);
+}
+function setTab(id,btn){
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active');});
+  document.querySelectorAll('.content').forEach(function(c){c.classList.remove('active');});
+  btn.classList.add('active'); document.getElementById('t-'+id).classList.add('active'); ui();
+}
+function buyPlot(){
+  if(st.plots<16 && st.coins>=st.pCost){ st.coins-=st.pCost; plots[st.plots].ok=true; st.plots++; st.pCost=Math.floor(st.pCost*1.75); save(); ui(); }
+}
+function buyAnim(id){
+  var inf=ANIMALS.find(function(t){return t.id===id;}), cnt=ents.filter(function(e){return e.type===id;}).length;
+  if(cnt<inf.max && st.coins>=inf.cost){ st.coins-=inf.cost; addEnt(id); save(); ui(); }
+}
+function sellAll(){
+  var tot=0;
+  CROPS.forEach(function(c,i){ tot+=st.cBarn[i]*c.sell; st.cBarn[i]=0; });
+  ANIMALS.forEach(function(a){ tot+=st.aBarn[a.id]*a.sell; st.aBarn[a.id]=0; });
+  if(tot>0){ st.coins+=Math.floor(tot*mult()); save(); ui(); }
+}
+function buyFac(i){
+  var cost=Math.floor(FACS[i].cost*Math.pow(1.45,st.facs[i]));
+  if(st.coins>=cost){ st.coins-=cost; st.facs[i]++; save(); ui(); }
+}
+function doPrestige(){
+  var g=Math.floor(Math.sqrt(st.coins/100000)); if(g<1)return;
+  st.gSeeds+=g; st.coins=80; st.lvl=1; st.xp=0; st.plots=4; st.pCost=40; st.cBarn=[0,0,0,0,0,0]; st.aBarn={chicken:0,cow:0,sheep:0}; st.facs=[0,0,0,0];
+  plots.forEach(function(p,i){p.ok=i<4;p.cid=null;p.p=0;}); ents=[]; addEnt('chicken'); addEnt('cow'); save(); ui();
+}
+
+function ui(){
+  document.getElementById('u-coins').textContent=fmt(st.coins);
+  document.getElementById('u-lvl').textContent=st.lvl;
+  document.getElementById('u-pre').textContent=mult().toFixed(2);
+  document.getElementById('u-plots').textContent=st.plots;
+  var bp=document.getElementById('b-plot');
+  bp.textContent=st.plots>=16?"Tamam":"Aç ("+fmt(st.pCost)+" 🪙)"; bp.disabled=st.plots>=16||st.coins<st.pCost;
+
+  var sg=document.getElementById('l-seeds'); sg.innerHTML='';
+  CROPS.forEach(function(c){
+    var lk=st.lvl<c.lvl, d=document.createElement('div');
+    d.className='card'+(st.seed===c.id?' active':'')+(lk?' locked':'');
+    d.innerHTML='<span style="font-size:24px">'+(lk?'🔒':c.em)+'</span><div><h4 style="font-size:12px">'+c.name+'</h4><p style="font-size:10px;color:#64748b">'+(lk?'Lv.'+c.lvl:'Ek:'+c.cost+' Sat:'+fmt(c.sell*mult()))+'</p></div>';
+    if(!lk) d.onclick=function(){st.seed=c.id;ui();};
+    sg.appendChild(d);
+  });
+
+  var al=document.getElementById('l-animals'); al.innerHTML='';
+  ANIMALS.forEach(function(a){
+    var cnt=ents.filter(function(e){return e.type===a.id;}).length, mx=cnt>=a.max;
+    al.innerHTML+='<div class="row-card"><div><h4 style="font-size:12px">'+a.ic+' '+a.name+' ('+cnt+'/'+a.max+')</h4><p style="font-size:10px;color:#64748b">'+a.pem+' '+a.prod+': '+fmt(a.sell*mult())+' 🪙</p></div><button class="btn blue" '+(mx||st.coins<a.cost?'disabled':'')+' onclick="buyAnim(\''+a.id+'\')">'+(mx?'Dolu':fmt(a.cost)+' 🪙')+'</button></div>';
+  });
+
+  var bl=document.getElementById('l-barn'); bl.innerHTML='';
+  ANIMALS.forEach(function(a){
+    var cnt=st.aBarn[a.id]||0;
+    if(cnt>0) bl.innerHTML+='<div class="row-card"><span>'+a.pem+' '+a.prod+': <b>'+cnt+' Adet</b></span><span>'+fmt(cnt*a.sell*mult())+' 🪙</span></div>';
+  });
+  CROPS.forEach(function(c,i){
+    var cnt=st.cBarn[i];
+    if(cnt>0) bl.innerHTML+='<div class="row-card"><span>'+c.em+' '+c.name+': <b>'+cnt+' Adet</b></span><span>'+fmt(cnt*c.sell*mult())+' 🪙</span></div>';
+  });
+
+  var fl=document.getElementById('l-fac'); fl.innerHTML='';
+  FACS.forEach(function(f,i){
+    var lv=st.facs[i], cost=Math.floor(f.cost*Math.pow(1.45,lv));
+    fl.innerHTML+='<div class="row-card"><div><h4 style="font-size:12px">'+f.ic+' '+f.name+' Lv.'+lv+'</h4><p style="font-size:10px;color:#64748b">'+f.desc+'</p></div><button class="btn" '+(st.coins<cost?'disabled':'')+' onclick="buyFac('+i+')">'+fmt(cost)+' 🪙</button></div>';
+  });
+
+  var g=Math.floor(Math.sqrt(st.coins/100000)), bpr=document.getElementById('b-pre');
+  bpr.textContent=g>0?"Miras Bırak (+"+g+" Altın Tohum)":"100K 🪙 Gerekli"; bpr.disabled=g<1;
+}
+
+setInterval(function(){
+  var inc=0; FACS.forEach(function(f,i){inc+=f.inc*st.facs[i];});
+  if(inc>0){ st.coins+=(inc*mult())/5; document.getElementById('u-coins').textContent=fmt(st.coins); }
+},200);
+setInterval(save,5000);
+
+load(); ui(); loop();
+</script>
+</body>
+</html>
