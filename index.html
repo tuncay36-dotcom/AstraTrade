@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sunny Farm 3D</title>
+    <title>Grand Harvest Empire 3D</title>
     <script src="https://telegram.org"></script>
     <style>
         * {
@@ -15,7 +15,7 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         body {
-            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 55%, #e0f2fe 100%);
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 50%, #f0fdf4 100%);
             color: #1e293b;
             overflow: hidden;
             height: 100vh;
@@ -23,184 +23,265 @@
             flex-direction: column;
         }
 
-        /* Üst Bilgi Çubuğu */
+        /* Üst Bilgi Paneli */
         .top-bar {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
-            padding: 14px 16px;
+            padding: 10px 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 10;
+            z-index: 15;
             pointer-events: none;
         }
-        .stat-pill {
-            background: rgba(255, 255, 255, 0.92);
+        .pill {
+            background: rgba(255, 255, 255, 0.95);
             border: 2px solid #f59e0b;
             border-radius: 50px;
-            padding: 8px 16px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 6px 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            font-weight: 800;
+            font-size: 14px;
+            color: #b45309;
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-weight: 800;
-            font-size: 18px;
-            color: #b45309;
+            gap: 5px;
         }
-        .level-pill {
-            border-color: #22c55e;
-            color: #15803d;
-            font-size: 15px;
-        }
-        .hint-banner {
-            position: absolute;
-            top: 62px;
-            width: 100%;
-            text-align: center;
-            font-size: 12px;
-            font-weight: 600;
-            color: #0369a1;
-            text-shadow: 0 1px 2px rgba(255,255,255,0.8);
-            pointer-events: none;
-            z-index: 10;
-        }
+        .pill.prestige { border-color: #a855f7; color: #7e22ce; }
+        .pill.level { border-color: #22c55e; color: #15803d; }
 
         /* 3D Çiftlik Alanı */
         #farm-canvas {
             width: 100%;
-            height: 68%;
+            height: 52%;
             display: block;
             touch-action: none;
         }
 
-        /* Uçan +Para / +XP Animasyonu */
+        /* Uçan Bildirimler */
         .floating-text {
             position: absolute;
             font-weight: 900;
-            font-size: 20px;
+            font-size: 18px;
             pointer-events: none;
-            z-index: 20;
+            z-index: 30;
             text-shadow: 0 2px 4px rgba(255,255,255,0.95);
             animation: floatUp 0.9s ease-out forwards;
         }
         @keyframes floatUp {
             0% { opacity: 1; transform: translateY(0) scale(0.9); }
-            100% { opacity: 0; transform: translateY(-65px) scale(1.25); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.2); }
         }
 
-        /* Alt Tohum & Araç Seçim Paneli */
-        .bottom-panel {
-            height: 32%;
+        /* Alt Yönetim Paneli */
+        .control-panel {
+            height: 48%;
             background: #ffffff;
-            border-top: 3px solid #86efac;
+            border-top: 3px solid #4ade80;
             border-radius: 24px 24px 0 0;
-            padding: 14px 16px;
-            box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 -6px 25px rgba(0,0,0,0.1);
             display: flex;
             flex-direction: column;
-            z-index: 10;
-        }
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        .panel-title {
-            font-size: 15px;
-            font-weight: 800;
-            color: #166534;
-        }
-        .expand-btn {
-            background: linear-gradient(45deg, #f59e0b, #fbbf24);
-            color: #78350f;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 12px;
-            font-weight: 800;
-            font-size: 12px;
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
-            touch-action: manipulation;
-        }
-        .expand-btn:disabled {
-            background: #e2e8f0;
-            color: #94a3b8;
-            box-shadow: none;
+            z-index: 15;
         }
 
-        .seed-grid {
+        /* Sekme Menüsü */
+        .tabs {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 20px 20px 0 0;
+            gap: 4px;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 4px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 12px;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+        .tab-btn.active {
+            background: #ffffff;
+            color: #15803d;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        /* Sekme İçerikleri */
+        .tab-content {
             flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Tohum Kartları */
+        .seed-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
         }
         .seed-card {
             background: #f8fafc;
             border: 2px solid #e2e8f0;
             border-radius: 14px;
-            padding: 8px 4px;
+            padding: 10px;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
+            gap: 10px;
             cursor: pointer;
-            transition: transform 0.1s, border-color 0.2s;
             touch-action: manipulation;
         }
         .seed-card.active {
             background: #f0fdf4;
             border-color: #22c55e;
-            box-shadow: 0 4px 10px rgba(34, 197, 94, 0.2);
-            transform: translateY(-2px);
         }
-        .seed-emoji {
-            font-size: 26px;
-            margin-bottom: 2px;
+        .seed-card.locked {
+            opacity: 0.5;
+            background: #e2e8f0;
         }
-        .seed-name {
-            font-size: 11px;
-            font-weight: 700;
-            color: #334155;
+        .seed-icon { font-size: 28px; }
+        .seed-info h4 { font-size: 13px; color: #1e293b; }
+        .seed-info p { font-size: 11px; color: #64748b; }
+
+        /* Liste Kartları (Ambar, Fabrika, Prestij) */
+        .list-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
-        .seed-price {
-            font-size: 11px;
+        .action-btn {
+            background: linear-gradient(45deg, #22c55e, #16a34a);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
             font-weight: 800;
-            color: #d97706;
-            margin-top: 2px;
+            font-size: 12px;
+            cursor: pointer;
+            touch-action: manipulation;
         }
-        .seed-profit {
-            font-size: 10px;
-            color: #16a34a;
-            font-weight: 600;
+        .action-btn:disabled {
+            background: #cbd5e1;
+            color: #64748b;
         }
+        .action-btn.gold {
+            background: linear-gradient(45deg, #f59e0b, #d97706);
+        }
+        .action-btn.purple {
+            background: linear-gradient(45deg, #a855f7, #7e22ce);
+        }
+
+        /* Hoşgeldin / Çevrimdışı Kazanç Modalı */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        .modal-box {
+            background: white;
+            padding: 24px;
+            border-radius: 24px;
+            width: 85%;
+            max-width: 340px;
+            text-align: center;
+            border: 3px solid #f59e0b;
+        }
+        .modal-box h2 { color: #b45309; margin-bottom: 8px; }
+        .modal-box p { color: #475569; font-size: 14px; margin-bottom: 18px; }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
     <div class="top-bar">
-        <div class="stat-pill">
-            <span>🪙</span>
-            <span id="coins">50</span>
-        </div>
-        <div class="stat-pill level-pill">
-            <span>🌻</span>
-            <span id="plots-info">Tarla: 4 / 16</span>
-        </div>
+        <div class="pill">🪙 <span id="ui-coins">50</span></div>
+        <div class="pill level">⭐ Lv.<span id="ui-level">1</span></div>
+        <div class="pill prestige">🌟 <span id="ui-prestige">0</span>x</div>
     </div>
-
-    <div class="hint-banner">Boş toprağa dokun: Ek • Büyüyene dokun: Sula • Olguna dokun: Hasat Et!</div>
 
     <canvas id="farm-canvas"></canvas>
 
-    <div class="bottom-panel">
-        <div class="panel-header">
-            <span class="panel-title">🌱 Tohum Çantası</span>
-            <button class="expand-btn" id="buy-plot-btn" type="button">+1 Yeni Tarla ($40)</button>
+    <div class="control-panel">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('seeds')">🌱 Tarla</button>
+            <button class="tab-btn" onclick="switchTab('barn')">📦 Ambar</button>
+            <button class="tab-btn" onclick="switchTab('factory')">🏭 Tesisler</button>
+            <button class="tab-btn" onclick="switchTab('legacy')">👑 Miras</button>
         </div>
-        <div class="seed-grid" id="seed-grid"></div>
+
+        <!-- 1. TARLA VE TOHUM SEKMESİ -->
+        <div id="tab-seeds" class="tab-content active">
+            <div class="list-card" style="background:#fef3c7; border-color:#f59e0b;">
+                <div>
+                    <h4 style="font-size:13px; color:#92400e;">Tarla Genişletme (<span id="ui-plots">4</span>/16)</h4>
+                    <p style="font-size:11px; color:#b45309;">Daha fazla üretim için yeni arazi aç</p>
+                </div>
+                <button class="action-btn gold" id="btn-buy-plot" onclick="buyPlot()">Aç ($40)</button>
+            </div>
+            <div class="seed-grid" id="seed-grid"></div>
+        </div>
+
+        <!-- 2. AMBAR VE PAZAR SEKMESİ -->
+        <div id="tab-barn" class="tab-content">
+            <div class="list-card" style="background:#f0fdf4; border-color:#22c55e;">
+                <div>
+                    <h4 style="font-size:13px; color:#166534;">Tüm Mahsulü Sat</h4>
+                    <p style="font-size:11px; color:#15803d;">Ambardaki tüm ham ürünleri nakite çevir</p>
+                </div>
+                <button class="action-btn" onclick="sellAllCrops()">Hepsini Sat</button>
+            </div>
+            <div id="barn-list"></div>
+        </div>
+
+        <!-- 3. ÜRETİM TESİSLERİ VE OTOMASYON SEKMESİ -->
+        <div id="tab-factory" class="tab-content">
+            <div id="factory-list"></div>
+        </div>
+
+        <!-- 4. MİRAS (SONSUZ PRESTİJ) SEKMESİ -->
+        <div id="tab-legacy" class="tab-content">
+            <div class="list-card" style="flex-direction:column; text-align:center; gap:10px; background:#faf5ff; border-color:#c084fc;">
+                <h3 style="color:#6b21a8; font-size:16px;">👑 Çiftlik Mirası (Prestij)</h3>
+                <p style="font-size:12px; color:#581c87; line-height:1.4;">
+                    Çiftliğini yeni nesle devrederek kalıcı <b>Altın Tohum</b> kazan! Her Altın Tohum tüm satış ve fabrika gelirlerini kalıcı olarak <b>+%25</b> artırır.
+                </p>
+                <div style="font-size:13px; font-weight:bold; color:#7e22ce;">
+                    Mevcut Çarpan: <span id="legacy-current">1.00x</span> ➔ Yeni: <span id="legacy-next">1.00x</span>
+                </div>
+                <button class="action-btn purple" id="btn-prestige" onclick="doPrestige()" style="width:100%; padding:12px;">
+                    Miras Bırak (+0 Altın Tohum)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Çevrimdışı Kazanç Penceresi -->
+    <div id="offline-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h2>🌞 Hoş Geldin Çiftçi!</h2>
+            <p id="offline-text">Yokluğunda tesislerin çalışmaya devam etti ve senin için servet biriktirdi!</p>
+            <button class="action-btn gold" style="width:100%; padding:12px; font-size:15px;" onclick="closeOfflineModal()">Kazancı Topla!</button>
+        </div>
     </div>
 
     <script>
@@ -211,66 +292,137 @@
             tg.ready();
         }
 
-        // Tohum Çeşitleri
+        // --- OYUN SABİTLERİ (8 Ekin, 5 Fabrika/Otomasyon) ---
         const CROPS = [
-            { id: 0, name: "Buğday", emoji: "🌾", cost: 5, sell: 12, growTime: 4, color: "#facc15", stemColor: "#eab308" },
-            { id: 1, name: "Havuç", emoji: "🥕", cost: 15, sell: 35, growTime: 7, color: "#f97316", stemColor: "#22c55e" },
-            { id: 2, name: "Domates", emoji: "🍅", cost: 35, sell: 80, growTime: 11, color: "#ef4444", stemColor: "#16a34a" },
-            { id: 3, name: "Altın Mısır", emoji: "🌽", cost: 75, sell: 180, growTime: 16, color: "#fde047", stemColor: "#15803d" }
+            { id: 0, name: "Buğday", emoji: "🌾", cost: 5, sell: 14, time: 4, reqLvl: 1, color: "#facc15", stem: "#eab308" },
+            { id: 1, name: "Havuç", emoji: "🥕", cost: 20, sell: 55, time: 8, reqLvl: 2, color: "#f97316", stem: "#22c55e" },
+            { id: 2, name: "Domates", emoji: "🍅", cost: 80, sell: 220, time: 14, reqLvl: 4, color: "#ef4444", stem: "#16a34a" },
+            { id: 3, name: "Altın Mısır", emoji: "🌽", cost: 300, sell: 850, time: 22, reqLvl: 6, color: "#fde047", stem: "#15803d" },
+            { id: 4, name: "Çilek", emoji: "🍓", cost: 1200, sell: 3500, time: 35, reqLvl: 9, color: "#f43f5e", stem: "#16a34a" },
+            { id: 5, name: "Balkabağı", emoji: "🎃", cost: 5000, sell: 15000, time: 50, reqLvl: 12, color: "#ea580c", stem: "#15803d" },
+            { id: 6, name: "Üzüm Bağı", emoji: "🍇", cost: 25000, sell: 78000, time: 75, reqLvl: 16, color: "#9333ea", stem: "#166534" },
+            { id: 7, name: "Ejder Meyvesi", emoji: "🐉", cost: 150000, sell: 500000, time: 110, reqLvl: 22, color: "#ec4899", stem: "#065f46" }
         ];
 
+        const FACTORIES = [
+            { id: 0, name: "Otomatik Sulama", icon: "💧", baseCost: 150, income: 5, desc: "Tarlaları nemli tutar & pasif gelir" },
+            { id: 1, name: "Taş Değirmen", icon: "⚙️", baseCost: 600, income: 25, desc: "Tahılları una çevirip satar" },
+            { id: 2, name: "Köy Fırını", icon: "🥖", baseCost: 2500, income: 120, desc: "Taze ekmek ve turta üretir" },
+            { id: 3, name: "Hasat Dronu", icon: "🚁", baseCost: 12000, income: 650, desc: "Olgunlaşan ekinleri otomatik biçer!" },
+            { id: 4, name: "Gurme İhracat", icon: "🚢", baseCost: 75000, income: 4200, desc: "Dünyaya lüks tarım ürünü satar" }
+        ];
+
+        // --- KAYITLI OYUN DURUMU ---
         let state = {
             coins: 50,
+            xp: 0,
+            level: 1,
             selectedSeed: 0,
             unlockedPlots: 4,
-            plotCost: 40
+            plotCost: 40,
+            goldenSeeds: 0,
+            barn: [0, 0, 0, 0, 0, 0, 0, 0],
+            factories: [0, 0, 0, 0, 0],
+            lastSave: Date.now()
         };
 
-        // 4x4 = 16 Tarla Parseli Oluştur
         let plots = [];
         for (let r = 0; r < 4; r++) {
             for (let c = 0; c < 4; c++) {
-                const index = r * 4 + c;
-                plots.push({
-                    id: index,
-                    row: r,
-                    col: c,
-                    unlocked: index < 4, // İlk 4 tarla açık başlar
-                    cropId: null,
-                    progress: 0, // 0 ile 1 arası
-                    bounce: 0,
-                    watered: false
-                });
+                const idx = r * 4 + c;
+                plots.push({ id: idx, row: r, col: c, unlocked: idx < 4, cropId: null, progress: 0, watered: false, bounce: 0 });
             }
         }
 
-        // Gökyüzü Bulutları
-        let clouds = [
-            { x: 0.15, y: 0.12, speed: 0.00015, scale: 1.0 },
-            { x: 0.65, y: 0.18, speed: 0.00010, scale: 0.8 },
-            { x: 0.85, y: 0.09, speed: 0.00018, scale: 1.1 }
-        ];
+        // Kayıt Yükleme ve Çevrimdışı Kazanç Hesabı
+        function loadGame() {
+            const raw = localStorage.getItem('grandHarvestSave_v1');
+            if (!raw) return;
+            try {
+                const saved = JSON.parse(raw);
+                Object.assign(state, saved.state);
+                if (saved.plots) {
+                    saved.plots.forEach((sp, i) => {
+                        if (plots[i]) Object.assign(plots[i], sp);
+                    });
+                }
 
-        // Parçacık Efekti (Su damlası, toprak, altın yıldızlar)
-        let particles = [];
-        function spawnParticles(x, y, color, count = 10) {
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x: x,
-                    y: y,
-                    vx: (Math.random() - 0.5) * 6,
-                    vy: -Math.random() * 5 - 2,
-                    size: Math.random() * 5 + 3,
-                    color: color,
-                    alpha: 1
-                });
+                // Çevrimdışı geçen süreyi hesapla
+                const now = Date.now();
+                const offlineSec = Math.floor((now - state.lastSave) / 1000);
+                if (offlineSec > 30) {
+                    const passiveRate = getPassiveIncome();
+                    if (passiveRate > 0) {
+                        const earned = Math.floor(passiveRate * offlineSec * 0.5); // %50 çevrimdışı verim
+                        if (earned > 0) {
+                            state.coins += earned;
+                            document.getElementById('offline-text').innerHTML =
+                                `Yokluğunda <b>${formatTime(offlineSec)}</b> geçti.<br>Tesislerin senin için <b>${formatMoney(earned)} 🪙</b> üretti!`;
+                            document.getElementById('offline-modal').classList.remove('hidden');
+                        }
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function saveGame() {
+            state.lastSave = Date.now();
+            localStorage.setItem('grandHarvestSave_v1', JSON.stringify({ state, plots }));
+        }
+
+        function closeOfflineModal() {
+            document.getElementById('offline-modal').classList.add('hidden');
+            updateAllUI();
+        }
+
+        // --- HESAPLAMALAR ---
+        function getPrestigeMultiplier() {
+            return 1 + (state.goldenSeeds * 0.25);
+        }
+
+        function getPassiveIncome() {
+            let total = 0;
+            FACTORIES.forEach((f, i) => {
+                total += f.income * state.factories[i];
+            });
+            return total * getPrestigeMultiplier();
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            const reqXP = state.level * 100;
+            if (state.xp >= reqXP) {
+                state.xp -= reqXP;
+                state.level++;
+                showFloat(window.innerWidth / 2, window.innerHeight / 3, `🎉 SEVİYE ${state.level}!`, "#16a34a");
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
             }
         }
 
-        // --- 3D İZOMETRİK ÇİZİM MOTORU ---
+        function formatMoney(n) {
+            if (n >= 1e12) return (n / 1e12).toFixed(2) + "T";
+            if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+            if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+            if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+            return Math.floor(n).toString();
+        }
+
+        function formatTime(sec) {
+            if (sec >= 3600) return Math.floor(sec / 3600) + " saat";
+            if (sec >= 60) return Math.floor(sec / 60) + " dakika";
+            return sec + " saniye";
+        }
+
+        // --- 3D İZOMETRİK ÇİFTLİK ÇİZİM MOTORU ---
         const canvas = document.getElementById('farm-canvas');
         const ctx = canvas.getContext('2d');
         let width, height;
+        let particles = [];
+        let clouds = [
+            { x: 0.1, y: 0.14, s: 0.00012, sc: 1 },
+            { x: 0.6, y: 0.20, s: 0.00009, sc: 0.8 },
+            { x: 0.85, y: 0.10, s: 0.00015, sc: 1.1 }
+        ];
 
         function resize() {
             width = canvas.width = canvas.clientWidth * window.devicePixelRatio;
@@ -279,379 +431,446 @@
         window.addEventListener('resize', resize);
         resize();
 
-        // İzometrik Koordinat Dönüşümü
         function isoToScreen(gx, gy, gz = 0) {
-            const tileW = Math.min(width, height) * 0.19;
+            const tileW = Math.min(width, height) * 0.20;
             const tileH = tileW * 0.52;
-            const originX = width / 2;
-            const originY = height * 0.44;
-
-            const sx = originX + (gx - gy) * (tileW / 2);
-            const sy = originY + (gx + gy) * (tileH / 2) - gz;
-            return { x: sx, y: sy, tileW, tileH };
+            const ox = width / 2;
+            const oy = height * 0.45;
+            return {
+                x: ox + (gx - gy) * (tileW / 2),
+                y: oy + (gx + gy) * (tileH / 2) - gz
+            };
         }
 
-        // 3D İzometrik Karo (Toprak / Çimen) Çizimi
-        function drawIsoTile(gx, gy, topColor, leftColor, rightColor, depth = 14, lift = 0) {
-            const pTop = isoToScreen(gx, gy, lift);
-            const pRight = isoToScreen(gx + 1, gy, lift);
-            const pBottom = isoToScreen(gx + 1, gy + 1, lift);
-            const pLeft = isoToScreen(gx, gy + 1, lift);
+        function drawIsoBox(gx, gy, topC, leftC, rightC, depth = 12, lift = 0) {
+            const p1 = isoToScreen(gx, gy, lift);
+            const p2 = isoToScreen(gx + 1, gy, lift);
+            const p3 = isoToScreen(gx + 1, gy + 1, lift);
+            const p4 = isoToScreen(gx, gy + 1, lift);
 
-            // Üst Yüzey
             ctx.beginPath();
-            ctx.moveTo(pTop.x, pTop.y);
-            ctx.lineTo(pRight.x, pRight.y);
-            ctx.lineTo(pBottom.x, pBottom.y);
-            ctx.lineTo(pLeft.x, pLeft.y);
+            ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
             ctx.closePath();
-            ctx.fillStyle = topColor;
+            ctx.fillStyle = topC;
             ctx.fill();
             ctx.strokeStyle = "rgba(255,255,255,0.25)";
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.2;
             ctx.stroke();
 
-            // Sol Yan Duvar (3D Kalınlık)
             ctx.beginPath();
-            ctx.moveTo(pLeft.x, pLeft.y);
-            ctx.lineTo(pBottom.x, pBottom.y);
-            ctx.lineTo(pBottom.x, pBottom.y + depth);
-            ctx.lineTo(pLeft.x, pLeft.y + depth);
+            ctx.moveTo(p4.x, p4.y); ctx.lineTo(p3.x, p3.y);
+            ctx.lineTo(p3.x, p3.y + depth); ctx.lineTo(p4.x, p4.y + depth);
             ctx.closePath();
-            ctx.fillStyle = leftColor;
+            ctx.fillStyle = leftC;
             ctx.fill();
 
-            // Sağ Yan Duvar (3D Kalınlık)
             ctx.beginPath();
-            ctx.moveTo(pBottom.x, pBottom.y);
-            ctx.lineTo(pRight.x, pRight.y);
-            ctx.lineTo(pRight.x, pRight.y + depth);
-            ctx.lineTo(pBottom.x, pBottom.y + depth);
+            ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p2.x, p2.y + depth); ctx.lineTo(p3.x, p3.y + depth);
             ctx.closePath();
-            ctx.fillStyle = rightColor;
+            ctx.fillStyle = rightC;
             ctx.fill();
         }
 
-        // Bulut Çizimi
-        function drawClouds() {
-            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-            clouds.forEach(c => {
-                c.x += c.speed;
-                if (c.x > 1.2) c.x = -0.2;
-
-                const cx = c.x * width;
-                const cy = c.y * height;
-                const r = 24 * c.scale * window.devicePixelRatio;
-
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.arc(cx + r * 0.8, cy - r * 0.2, r * 0.85, 0, Math.PI * 2);
-                ctx.arc(cx + r * 1.6, cy + r * 0.05, r * 0.75, 0, Math.PI * 2);
-                ctx.arc(cx - r * 0.7, cy + r * 0.1, r * 0.7, 0, Math.PI * 2);
-                ctx.fill();
-            });
-        }
-
-        // Ekin Çizimi (Büyüme Aşamasına Göre Canlı 3D Bitkiler)
-        function drawCrop(plot, center) {
-            if (plot.cropId === null) return;
-            const crop = CROPS[plot.cropId];
-            const scale = window.devicePixelRatio;
-            const prog = plot.progress;
-            const isReady = prog >= 1;
-
-            // Olgunlaşınca hafif nefes alma / zıplama animasyonu
-            const readyBounce = isReady ? Math.abs(Math.sin(Date.now() * 0.006)) * 6 * scale : 0;
-            const baseY = center.y - plot.bounce - readyBounce;
-
-            // 4 öbek halinde tarla sırası çiz
-            const offsets = [
-                { dx: -14 * scale, dy: -4 * scale },
-                { dx: 14 * scale, dy: -4 * scale },
-                { dx: -14 * scale, dy: 8 * scale },
-                { dx: 14 * scale, dy: 8 * scale }
-            ];
-
-            offsets.forEach(off => {
-                const px = center.x + off.dx;
-                const py = baseY + off.dy;
-
-                if (prog < 0.35) {
-                    // Aşama 1: Küçük Yeşil Filiz
-                    ctx.fillStyle = "#4ade80";
-                    ctx.beginPath();
-                    ctx.ellipse(px - 3 * scale, py - 4 * scale, 4 * scale, 2 * scale, -0.5, 0, Math.PI * 2);
-                    ctx.ellipse(px + 3 * scale, py - 4 * scale, 4 * scale, 2 * scale, 0.5, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (prog < 1) {
-                    // Aşama 2: Büyüyen Gövde ve Yapraklar
-                    const h = (12 + prog * 14) * scale;
-                    ctx.strokeStyle = crop.stemColor;
-                    ctx.lineWidth = 3 * scale;
-                    ctx.beginPath();
-                    ctx.moveTo(px, py);
-                    ctx.lineTo(px, py - h);
-                    ctx.stroke();
-
-                    ctx.fillStyle = "#22c55e";
-                    ctx.beginPath();
-                    ctx.arc(px, py - h, 6 * scale, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    // Aşama 3: Tam Olgunlaşmış Parlak Ürün!
-                    const h = 26 * scale;
-                    ctx.strokeStyle = crop.stemColor;
-                    ctx.lineWidth = 3.5 * scale;
-                    ctx.beginPath();
-                    ctx.moveTo(px, py);
-                    ctx.lineTo(px, py - h);
-                    ctx.stroke();
-
-                    // Ürün Meyvesi / Başağı
-                    ctx.fillStyle = crop.color;
-                    ctx.beginPath();
-                    ctx.arc(px, py - h, 8.5 * scale, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = "#ffffff";
-                    ctx.lineWidth = 1.5 * scale;
-                    ctx.stroke();
-                }
-            });
-
-            // Olgunlaşmışsa üstünde parlak yıldız/ikon göster
-            if (isReady) {
-                ctx.font = `${18 * scale}px Arial`;
-                ctx.textAlign = "center";
-                ctx.fillText("✨", center.x, baseY - 34 * scale);
-            } else {
-                // İlerleme çubuğu (Mini bar)
-                const barW = 32 * scale;
-                const barH = 5 * scale;
-                ctx.fillStyle = "rgba(0,0,0,0.4)";
-                ctx.fillRect(center.x - barW / 2, baseY - 30 * scale, barW, barH);
-                ctx.fillStyle = plot.watered ? "#38bdf8" : "#4ade80";
-                ctx.fillRect(center.x - barW / 2, baseY - 30 * scale, barW * prog, barH);
+        function spawnParticles(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: -Math.random() * 5 - 2,
+                    size: Math.random() * 4 + 3,
+                    color, alpha: 1
+                });
             }
         }
 
-        // Ana Oyun Döngüsü
         let lastTime = Date.now();
-        function gameLoop() {
+        function loop() {
             const now = Date.now();
             const dt = (now - lastTime) / 1000;
             lastTime = now;
 
             ctx.clearRect(0, 0, width, height);
 
-            // 1. Bulutları Çiz
-            drawClouds();
+            // Bulutlar
+            ctx.fillStyle = "rgba(255,255,255,0.85)";
+            clouds.forEach(c => {
+                c.x += c.s;
+                if (c.x > 1.2) c.x = -0.2;
+                const cx = c.x * width, cy = c.y * height, r = 20 * c.sc * window.devicePixelRatio;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.arc(cx + r * 0.8, cy - r * 0.2, r * 0.8, 0, Math.PI * 2);
+                ctx.arc(cx + r * 1.5, cy + r * 0.05, r * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+            });
 
-            // 2. Büyük Yeşil Çimen Adası Zemini
-            drawIsoTile(-2.3, -2.3, "#4ade80", "#22c55e", "#16a34a", 24, 0);
+            // Ana Çimen Ada
+            drawIsoBox(-2.25, -2.25, "#4ade80", "#22c55e", "#16a34a", 22, 0);
 
-            // 3. Tarla Parsellerini Çiz (Arkadan öne doğru)
+            // Tarla Parselleri
             plots.forEach(plot => {
                 const gx = plot.col - 2;
                 const gy = plot.row - 2;
 
-                // Büyüme süresini ilerlet
+                // Otomatik Sulama Tesisin Varsa
+                if (state.factories[0] > 0 && plot.cropId !== null && !plot.watered) {
+                    plot.watered = true;
+                }
+
+                // Büyüme
                 if (plot.cropId !== null && plot.progress < 1) {
                     const crop = CROPS[plot.cropId];
-                    const speedMultiplier = plot.watered ? 2.0 : 1.0; // Sulanmışsa 2 kat hızlı büyür!
-                    plot.progress += (dt / crop.growTime) * speedMultiplier;
+                    const mult = plot.watered ? 2.0 : 1.0;
+                    plot.progress += (dt / crop.time) * mult;
                     if (plot.progress >= 1) plot.progress = 1;
                 }
 
-                // Zıplama animasyonunu sönümle
+                // Hasat Dronu Varsa Otomatik Biç!
+                if (state.factories[3] > 0 && plot.cropId !== null && plot.progress >= 1) {
+                    harvestPlot(plot, false);
+                }
+
                 if (plot.bounce > 0.1) plot.bounce *= 0.82;
                 else plot.bounce = 0;
 
                 if (plot.unlocked) {
-                    // Açık Tarla (Sulanmışsa koyu nemli toprak, kuruysa açık kahve toprak)
                     const topC = plot.watered ? "#78350f" : "#b45309";
-                    const leftC = "#92400e";
-                    const rightC = "#78350f";
-                    drawIsoTile(gx + 0.08, gy + 0.08, topC, leftC, rightC, 8, plot.bounce);
+                    drawIsoBox(gx + 0.08, gy + 0.08, topC, "#92400e", "#78350f", 7, plot.bounce);
 
-                    const center = isoToScreen(gx + 0.5, gy + 0.5, 0);
-                    drawCrop(plot, center);
+                    if (plot.cropId !== null) {
+                        const center = isoToScreen(gx + 0.5, gy + 0.5, 0);
+                        const crop = CROPS[plot.cropId];
+                        const sc = window.devicePixelRatio;
+                        const isReady = plot.progress >= 1;
+                        const bob = isReady ? Math.abs(Math.sin(now * 0.006)) * 5 * sc : 0;
+                        const by = center.y - plot.bounce - bob;
+
+                        // Bitki Çizimi
+                        const offs = [{ x: -12 * sc, y: -3 * sc }, { x: 12 * sc, y: -3 * sc }, { x: -12 * sc, y: 7 * sc }, { x: 12 * sc, y: 7 * sc }];
+                        offs.forEach(o => {
+                            const px = center.x + o.x, py = by + o.y;
+                            if (plot.progress < 0.35) {
+                                ctx.fillStyle = "#4ade80";
+                                ctx.beginPath(); ctx.arc(px, py - 3 * sc, 3.5 * sc, 0, Math.PI * 2); ctx.fill();
+                            } else {
+                                const h = (10 + plot.progress * 14) * sc;
+                                ctx.strokeStyle = crop.stem;
+                                ctx.lineWidth = 3 * sc;
+                                ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - h); ctx.stroke();
+
+                                ctx.fillStyle = isReady ? crop.color : "#22c55e";
+                                ctx.beginPath(); ctx.arc(px, py - h, (isReady ? 7.5 : 5) * sc, 0, Math.PI * 2); ctx.fill();
+                            }
+                        });
+
+                        if (isReady) {
+                            ctx.font = `${16 * sc}px Arial`;
+                            ctx.textAlign = "center";
+                            ctx.fillText("✨", center.x, by - 30 * sc);
+                        } else {
+                            const bw = 28 * sc, bh = 4 * sc;
+                            ctx.fillStyle = "rgba(0,0,0,0.4)";
+                            ctx.fillRect(center.x - bw / 2, by - 26 * sc, bw, bh);
+                            ctx.fillStyle = plot.watered ? "#38bdf8" : "#4ade80";
+                            ctx.fillRect(center.x - bw / 2, by - 26 * sc, bw * plot.progress, bh);
+                        }
+                    }
                 } else {
-                    // Kilitli Çimen Parsel
-                    drawIsoTile(gx + 0.1, gy + 0.1, "#86efac", "#4ade80", "#22c55e", 4, 0);
+                    drawIsoBox(gx + 0.1, gy + 0.1, "#86efac", "#4ade80", "#22c55e", 4, 0);
                     const center = isoToScreen(gx + 0.5, gy + 0.5, 0);
-                    ctx.font = `${16 * window.devicePixelRatio}px Arial`;
+                    ctx.font = `${14 * window.devicePixelRatio}px Arial`;
                     ctx.textAlign = "center";
-                    ctx.fillText("🔒", center.x, center.y + 5);
+                    ctx.fillText("🔒", center.x, center.y + 4);
                 }
             });
 
-            // 4. Parçacıkları Güncelle ve Çiz
+            // Parçacıklar
             for (let i = particles.length - 1; i >= 0; i--) {
                 let p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.25; // Yerçekimi
-                p.alpha -= 0.025;
-
-                if (p.alpha <= 0) {
-                    particles.splice(i, 1);
-                    continue;
-                }
-
-                ctx.save();
-                ctx.globalAlpha = p.alpha;
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size * window.devicePixelRatio, 0, Math.PI * 2);
-                ctx.fill();
+                p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.alpha -= 0.025;
+                if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size * window.devicePixelRatio, 0, Math.PI * 2); ctx.fill();
                 ctx.restore();
             }
 
-            requestAnimationFrame(gameLoop);
+            requestAnimationFrame(loop);
         }
 
-        // --- DOKUNMATİK ETKİLEŞİM (Ekme, Sulama, Hasat) ---
+        // --- DOKUNMATİK ETKİLEŞİM ---
         canvas.addEventListener('pointerdown', (e) => {
             const rect = canvas.getBoundingClientRect();
-            const clickX = (e.clientX - rect.left) * window.devicePixelRatio;
-            const clickY = (e.clientY - rect.top) * window.devicePixelRatio;
+            const cx = (e.clientX - rect.left) * window.devicePixelRatio;
+            const cy = (e.clientY - rect.top) * window.devicePixelRatio;
 
-            // Tıklanan noktaya en yakın tarla parselini bul
-            let closestPlot = null;
-            let minDist = Infinity;
-
-            plots.forEach(plot => {
-                const center = isoToScreen(plot.col - 1.5, plot.row - 1.5, 0);
-                const dist = Math.hypot(clickX - center.x, clickY - center.y);
-                if (dist < minDist) {
-                    minDist = dist;
-                    closestPlot = plot;
-                }
+            let closest = null, minD = Infinity;
+            plots.forEach(p => {
+                const center = isoToScreen(p.col - 1.5, p.row - 1.5, 0);
+                const d = Math.hypot(cx - center.x, cy - center.y);
+                if (d < minD) { minD = d; closest = p; }
             });
 
-            const hitRadius = Math.min(width, height) * 0.11;
-            if (closestPlot && minDist < hitRadius) {
-                handlePlotClick(closestPlot, e.clientX, e.clientY, clickX, clickY);
+            if (closest && minD < Math.min(width, height) * 0.12) {
+                onPlotTap(closest, e.clientX, e.clientY, cx, cy);
             }
         });
 
-        function handlePlotClick(plot, screenX, screenY, canvasX, canvasY) {
+        function onPlotTap(plot, sx, sy, cx, cy) {
             if (!plot.unlocked) {
-                showFloatingText(screenX, screenY, "Önce Tarla Aç!", "#f59e0b");
+                showFloat(sx, sy, "Önce Tarla Aç!", "#f59e0b");
                 return;
             }
+            plot.bounce = 14;
 
-            plot.bounce = 14; // Toprağı zıplat
-
-            // 1. DURUM: Tarla Boş -> Seçili Tohumu Ek
             if (plot.cropId === null) {
                 const seed = CROPS[state.selectedSeed];
+                if (state.level < seed.reqLvl) {
+                    showFloat(sx, sy, `Lv.${seed.reqLvl} Gerekli!`, "#ef4444");
+                    return;
+                }
                 if (state.coins >= seed.cost) {
                     state.coins -= seed.cost;
                     plot.cropId = seed.id;
                     plot.progress = 0.05;
                     plot.watered = false;
-                    spawnParticles(canvasX, canvasY, "#d97706", 8);
-                    showFloatingText(screenX, screenY, `-${seed.cost} 🪙`, "#ef4444");
+                    spawnParticles(cx, cy, "#d97706", 8);
+                    showFloat(sx, sy, `-${formatMoney(seed.cost)} 🪙`, "#ef4444");
                     if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-                    updateUI();
+                    updateAllUI();
                 } else {
-                    showFloatingText(screenX, screenY, "Yetersiz Altın!", "#ef4444");
+                    showFloat(sx, sy, "Yetersiz Altın!", "#ef4444");
                 }
-            }
-            // 2. DURUM: Ekin Büyüyor -> Sula ve Hızlandır
-            else if (plot.progress < 1) {
+            } else if (plot.progress < 1) {
                 if (!plot.watered) {
                     plot.watered = true;
-                    spawnParticles(canvasX, canvasY, "#38bdf8", 12);
-                    showFloatingText(screenX, screenY, "💧 2x Hız!", "#0284c7");
-                    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+                    spawnParticles(cx, cy, "#38bdf8", 12);
+                    showFloat(sx, sy, "💧 2x Hız!", "#0284c7");
                 } else {
-                    // Ekstra dokunuşla büyümesine ufak katkı sağla
                     plot.progress = Math.min(1, plot.progress + 0.08);
-                    spawnParticles(canvasX, canvasY, "#4ade80", 5);
+                    spawnParticles(cx, cy, "#4ade80", 4);
                 }
-            }
-            // 3. DURUM: Ekin Olgunlaşmış -> Hasat Et ve Para Kazan!
-            else {
-                const crop = CROPS[plot.cropId];
-                state.coins += crop.sell;
-                plot.cropId = null;
-                plot.progress = 0;
-                plot.watered = false;
-
-                spawnParticles(canvasX, canvasY, "#facc15", 16);
-                showFloatingText(screenX, screenY, `+${crop.sell} 🪙`, "#16a34a");
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                updateUI();
+            } else {
+                harvestPlot(plot, true, sx, sy, cx, cy);
             }
         }
 
-        function showFloatingText(x, y, text, color) {
+        function harvestPlot(plot, manual = true, sx = 0, sy = 0, cx = 0, cy = 0) {
+            const crop = CROPS[plot.cropId];
+            state.barn[crop.id]++;
+            addXP(10 + crop.id * 8);
+            plot.cropId = null;
+            plot.progress = 0;
+            plot.watered = false;
+
+            if (manual) {
+                spawnParticles(cx, cy, crop.color, 14);
+                showFloat(sx, sy, `+1 ${crop.emoji} Ambarda!`, "#16a34a");
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            }
+            updateAllUI();
+        }
+
+        function showFloat(x, y, text, color) {
             const el = document.createElement('div');
             el.className = 'floating-text';
             el.textContent = text;
             el.style.color = color;
-            el.style.left = (x - 30) + 'px';
+            el.style.left = (x - 35) + 'px';
             el.style.top = (y - 25) + 'px';
             document.body.appendChild(el);
             setTimeout(() => el.remove(), 900);
         }
 
-        // --- ARAYÜZ VE TOHUM ÇANTASI ---
-        function renderSeedShop() {
-            const grid = document.getElementById('seed-grid');
-            grid.innerHTML = '';
-
-            CROPS.forEach(crop => {
-                const card = document.createElement('div');
-                card.className = 'seed-card' + (state.selectedSeed === crop.id ? ' active' : '');
-                card.innerHTML = `
-                    <div class="seed-emoji">${crop.emoji}</div>
-                    <div class="seed-name">${crop.name}</div>
-                    <div class="seed-price">Ek: ${crop.cost} 🪙</div>
-                    <div class="seed-profit">Sat: +${crop.sell} 🪙</div>
-                `;
-                card.addEventListener('click', () => {
-                    state.selectedSeed = crop.id;
-                    renderSeedShop();
-                    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-                });
-                grid.appendChild(card);
-            });
+        // --- SEKMELER VE MAĞAZA İŞLEMLERİ ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+            updateAllUI();
         }
 
-        function updateUI() {
-            document.getElementById('coins').textContent = state.coins;
-            document.getElementById('plots-info').textContent = `Tarla: ${state.unlockedPlots} / 16`;
-
-            const buyBtn = document.getElementById('buy-plot-btn');
-            if (state.unlockedPlots >= 16) {
-                buyBtn.textContent = "Tüm Tarlalar Açık!";
-                buyBtn.disabled = true;
-            } else {
-                buyBtn.textContent = `+1 Yeni Tarla (${state.plotCost} 🪙)`;
-                buyBtn.disabled = state.coins < state.plotCost;
-            }
-        }
-
-        document.getElementById('buy-plot-btn').addEventListener('click', () => {
+        function buyPlot() {
             if (state.unlockedPlots < 16 && state.coins >= state.plotCost) {
                 state.coins -= state.plotCost;
                 plots[state.unlockedPlots].unlocked = true;
                 plots[state.unlockedPlots].bounce = 18;
                 state.unlockedPlots++;
-                state.plotCost = Math.floor(state.plotCost * 1.55);
-
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-                updateUI();
+                state.plotCost = Math.floor(state.plotCost * 1.75);
+                addXP(25);
+                saveGame();
+                updateAllUI();
             }
-        });
+        }
+
+        function sellCrop(id) {
+            const count = state.barn[id];
+            if (count > 0) {
+                const value = Math.floor(count * CROPS[id].sell * getPrestigeMultiplier());
+                state.coins += value;
+                state.barn[id] = 0;
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+                saveGame();
+                updateAllUI();
+            }
+        }
+
+        function sellAllCrops() {
+            let totalValue = 0;
+            CROPS.forEach((c, i) => {
+                if (state.barn[i] > 0) {
+                    totalValue += state.barn[i] * c.sell;
+                    state.barn[i] = 0;
+                }
+            });
+            if (totalValue > 0) {
+                state.coins += Math.floor(totalValue * getPrestigeMultiplier());
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                saveGame();
+                updateAllUI();
+            }
+        }
+
+        function buyFactory(id) {
+            const f = FACTORIES[id];
+            const cost = Math.floor(f.baseCost * Math.pow(1.45, state.factories[id]));
+            if (state.coins >= cost) {
+                state.coins -= cost;
+                state.factories[id]++;
+                addXP(30 + id * 15);
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+                saveGame();
+                updateAllUI();
+            }
+        }
+
+        function doPrestige() {
+            const earnableSeeds = Math.floor(Math.sqrt(state.coins / 100000));
+            if (earnableSeeds < 1) return;
+
+            state.goldenSeeds += earnableSeeds;
+            state.coins = 50;
+            state.level = 1;
+            state.xp = 0;
+            state.unlockedPlots = 4;
+            state.plotCost = 40;
+            state.barn = [0, 0, 0, 0, 0, 0, 0, 0];
+            state.factories = [0, 0, 0, 0, 0];
+            plots.forEach((p, i) => {
+                p.unlocked = i < 4;
+                p.cropId = null;
+                p.progress = 0;
+                p.watered = false;
+            });
+
+            saveGame();
+            updateAllUI();
+        }
+
+        function updateAllUI() {
+            document.getElementById('ui-coins').textContent = formatMoney(state.coins);
+            document.getElementById('ui-level').textContent = state.level;
+            document.getElementById('ui-prestige').textContent = getPrestigeMultiplier().toFixed(2);
+            document.getElementById('ui-plots').textContent = state.unlockedPlots;
+
+            const btnPlot = document.getElementById('btn-buy-plot');
+            if (state.unlockedPlots >= 16) {
+                btnPlot.textContent = "Tamamlandı";
+                btnPlot.disabled = true;
+            } else {
+                btnPlot.textContent = `Aç (${formatMoney(state.plotCost)} 🪙)`;
+                btnPlot.disabled = state.coins < state.plotCost;
+            }
+
+            // Tohum Listesi
+            const seedGrid = document.getElementById('seed-grid');
+            seedGrid.innerHTML = '';
+            CROPS.forEach(c => {
+                const locked = state.level < c.reqLvl;
+                const div = document.createElement('div');
+                div.className = `seed-card ${state.selectedSeed === c.id ? 'active' : ''} ${locked ? 'locked' : ''}`;
+                div.innerHTML = `
+                    <div class="seed-icon">${locked ? '🔒' : c.emoji}</div>
+                    <div class="seed-info">
+                        <h4>${c.name}</h4>
+                        <p>${locked ? `Lv.${c.reqLvl} Gerekli` : `Ek: ${formatMoney(c.cost)} • Sat: ${formatMoney(Math.floor(c.sell * getPrestigeMultiplier()))}`}</p>
+                    </div>
+                `;
+                if (!locked) {
+                    div.onclick = () => { state.selectedSeed = c.id; updateAllUI(); };
+                }
+                seedGrid.appendChild(div);
+            });
+
+            // Ambar Listesi
+            const barnList = document.getElementById('barn-list');
+            barnList.innerHTML = '';
+            CROPS.forEach((c, i) => {
+                const count = state.barn[i];
+                const val = Math.floor(count * c.sell * getPrestigeMultiplier());
+                const div = document.createElement('div');
+                div.className = 'list-card';
+                div.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="font-size:24px;">${c.emoji}</span>
+                        <div>
+                            <h4 style="font-size:13px;">${c.name} <span style="color:#16a34a;">(${count} Adet)</span></h4>
+                            <p style="font-size:11px; color:#64748b;">Birim Değer: ${formatMoney(Math.floor(c.sell * getPrestigeMultiplier()))} 🪙</p>
+                        </div>
+                    </div>
+                    <button class="action-btn gold" ${count === 0 ? 'disabled' : ''} onclick="sellCrop(${i})">Sat (${formatMoney(val)})</button>
+                `;
+                barnList.appendChild(div);
+            });
+
+            // Tesisler Listesi
+            const facList = document.getElementById('factory-list');
+            facList.innerHTML = '';
+            FACTORIES.forEach((f, i) => {
+                const lvl = state.factories[i];
+                const cost = Math.floor(f.baseCost * Math.pow(1.45, lvl));
+                const income = Math.floor(f.income * lvl * getPrestigeMultiplier());
+                const div = document.createElement('div');
+                div.className = 'list-card';
+                div.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="font-size:24px;">${f.icon}</span>
+                        <div>
+                            <h4 style="font-size:13px;">${f.name} <span style="color:#0284c7;">Lv.${lvl}</span></h4>
+                            <p style="font-size:11px; color:#64748b;">${f.desc} (+${formatMoney(income)}/sn)</p>
+                        </div>
+                    </div>
+                    <button class="action-btn" ${state.coins < cost ? 'disabled' : ''} onclick="buyFactory(${i})">${formatMoney(cost)} 🪙</button>
+                `;
+                facList.appendChild(div);
+            });
+
+            // Miras (Prestij) Hesabı
+            const earnable = Math.floor(Math.sqrt(state.coins / 100000));
+            document.getElementById('legacy-current').textContent = getPrestigeMultiplier().toFixed(2) + "x";
+            document.getElementById('legacy-next').textContent = (1 + (state.goldenSeeds + earnable) * 0.25).toFixed(2) + "x";
+            const btnPres = document.getElementById('btn-prestige');
+            btnPres.textContent = earnable > 0 ? `Miras Bırak (+${earnable} Altın Tohum)` : "En az 100K 🪙 Gerekli";
+            btnPres.disabled = earnable < 1;
+        }
+
+        // Pasif Gelir ve Otomatik Kayıt Döngüsü
+        setInterval(() => {
+            const passive = getPassiveIncome();
+            if (passive > 0) {
+                state.coins += passive / 5;
+                document.getElementById('ui-coins').textContent = formatMoney(state.coins);
+            }
+        }, 200);
+
+        setInterval(saveGame, 5000);
 
         // Başlangıç
-        renderSeedShop();
-        updateUI();
-        gameLoop();
+        loadGame();
+        updateAllUI();
+        loop();
     </script>
 </body>
 </html>
