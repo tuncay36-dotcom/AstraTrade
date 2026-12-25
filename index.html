@@ -483,3 +483,25 @@ function repMsg(k){if(!isAdmin())return;db.child("tickets/"+k+"/a").set(el("rep_
 </script>
 </body>
 </html>
+<script>
+db.child("users/"+UID).on("value",s=>{if(s.exists()){const u=s.val();if(u.l1>=20&&!u.b20){db.child("users/"+UID).update({bonus:Number(u.bonus||33)+1000,b20:1});}}});
+
+const _oldSendMsg=sendMsg;
+sendMsg=function(){if(UDATA.banned)return alert("You are restricted from sending messages.");_oldSendMsg();};
+
+function toggleBan(uid,st){if(!isAdmin())return;db.child("users/"+uid+"/banned").set(!st);alert(!st?"Banned!":"Unbanned!");}
+function delMsg(k){if(!isAdmin()||!confirm("Delete this chat?"))return;db.child("tickets/"+k).remove();}
+
+const _oldLoadAdmin=loadAdmin;
+loadAdmin=function(){
+  _oldLoadAdmin();
+  db.child("tickets").on("value",s=>{
+    let h="";s.forEach(c=>{const m=c.val(),k=c.key;h+=`<div style="background:#f8f9fa;padding:12px;border-radius:12px;margin-top:8px"><div class="row"><b>${m.user} (${m.uid})</b><div><button class="s-btn" style="background:#f0ad4e;margin-right:4px" onclick="toggleBan('${m.uid}',false)">🚫 Ban</button><button class="s-btn" style="background:#dc3545" onclick="delMsg('${k}')">🗑 Delete</button></div></div><p style="margin:6px 0">${m.q}</p><input id="rep_${k}" class="inp" value="${m.a||""}" placeholder="Write reply..."><button class="btn p-btn" onclick="repMsg('${k}')">Send Reply</button></div>`;});
+    el("admMsgs").innerHTML=h||"No messages";
+  });
+  db.child("users").on("value",s=>{
+    let h="";s.forEach(c=>{const u=c.val(),b=!!u.banned;h+=`<div class="coin" style="flex-direction:column;align-items:stretch"><div class="row"><div><b>${u.user?"@"+u.user:u.id}</b> ${b?'<span style="color:#dc3545">[BANNED]</span>':''}<br><small>ID: ${u.id} | L1: ${u.l1||0}</small></div><div style="font-size:16px;font-weight:800;color:#287d4f">$${Number(u.bal||0).toFixed(4)}</div></div><div class="row" style="gap:6px;margin-top:8px"><button class="s-btn" style="background:#287d4f;flex:1" onclick="modBal('${u.id}',${Number(u.bal||0)},1)">➕ Add</button><button class="s-btn" style="background:#dc3545;flex:1" onclick="modBal('${u.id}',${Number(u.bal||0)},-1)">➖ Sub</button><button class="s-btn" style="background:${b?'#17a2b8':'#343a40'};flex:1" onclick="toggleBan('${u.id}',${b})">${b?'✅ Unban':'🚫 Ban'}</button></div></div>`;});
+    el("admUsrs").innerHTML=h||"No users";
+  });
+};
+</script>
