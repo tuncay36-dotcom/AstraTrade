@@ -8,55 +8,61 @@
 </script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:#f1f3f6;color:#1e2329;padding-bottom:82px}
-.hdr{display:flex;align-items:center;justify-content:space-between;background:#fff;margin:10px 12px;padding:10px 14px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.05);position:sticky;top:8px;z-index:10}
-.logo{font-size:26px;font-weight:900;color:#eb5767;letter-spacing:-1px;display:inline-flex;align-items:flex-start;line-height:1}
-.logo b{color:#1c2b4b;font-weight:800}.logo sup{font-size:11px;color:#1c2b4b;margin-left:2px;font-weight:700}
-.dot{width:10px;height:10px;border-radius:50%;background:#28a745;box-shadow:0 0 0 3px rgba(40,167,69,.2)}
-.dot.off{background:#888;box-shadow:0 0 0 3px rgba(136,136,136,.2)}
-.card{background:#fff;border-radius:16px;padding:16px;margin:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+body{background:#f1f3f6;color:#1e2329;padding-bottom:88px;font-size:15px}
+.hdr{display:flex;align-items:center;justify-content:space-between;background:#fff;margin:10px 12px;padding:12px 16px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.05);position:sticky;top:8px;z-index:10}
+.dot{width:11px;height:11px;border-radius:50%;background:#28a745;box-shadow:0 0 0 4px rgba(40,167,69,.2)}
+.dot.off{background:#888;box-shadow:0 0 0 4px rgba(136,136,136,.2)}
+.card{background:#fff;border-radius:18px;padding:18px;margin:12px;box-shadow:0 2px 10px rgba(0,0,0,.04);position:relative}
+.w-grid{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:12px}
+.w-left{border-right:1px dashed #dce1e7;padding-right:10px}
+.w-lbl{font-size:16px;font-weight:600;color:#2c333a}
+.bal{font-size:26px;font-weight:800;color:#1c2b4b;margin-top:8px;letter-spacing:-0.5px}.bal span{color:#287d4f}
+.rate{font-size:22px;font-weight:800;color:#1c2b4b;margin-top:8px}
 .row{display:flex;justify-content:space-between;align-items:center}
-.bal{font-size:28px;font-weight:800;color:#1c2b4b;margin:8px 0}.bal span{color:#287d4f}
-.btn{border:none;border-radius:12px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;width:100%;transition:.15s}
+.btn{border:none;border-radius:14px;padding:14px;font-weight:700;font-size:16px;cursor:pointer;width:100%}
 .p-btn{background:#7b61ff;color:#fff}.g-btn{background:#6c757d;color:#fff}.gr-btn{background:#287d4f;color:#fff}.r-btn{background:#dc3545;color:#fff}
 .grad-btn{background:linear-gradient(135deg,#667eea,#38a169);color:#fff}
-.boost{background:linear-gradient(135deg,#fff8db,#eed269);padding:12px;border-radius:12px;font-size:12px;margin-top:12px;color:#3d3200;line-height:1.4}
-.info-box{background:#eaedf1;padding:12px;border-radius:12px;font-size:12px;color:#4a5568;margin-top:10px;line-height:1.4}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px}
-.mini-card{background:#fff;border-radius:16px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.g-card{border-radius:16px;padding:16px;color:#fff;text-align:center;background:linear-gradient(180deg,#64a889,#355c7d)}
+.boost{background:linear-gradient(135deg,#fff8db,#eed269);padding:14px;border-radius:14px;font-size:13px;margin-top:14px;color:#3d3200;line-height:1.45}
+.info-box{background:#eaedf1;padding:14px;border-radius:14px;font-size:13px;color:#4a5568;margin-top:12px;line-height:1.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px}
+.mini-card{background:#fff;border-radius:18px;padding:16px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.g-card{border-radius:18px;padding:18px;color:#fff;text-align:center;background:linear-gradient(180deg,#64a889,#355c7d)}
 .g-card.alt{background:linear-gradient(180deg,#9bb66b,#3d7a5b)}
-.coin{display:flex;align-items:center;gap:12px;padding:12px;background:#f8f9fb;border:1px solid #eceff3;border-radius:14px;margin-top:8px;cursor:pointer}
-.c-ico{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex-shrink:0}
-.inp{width:100%;padding:11px;border:1px solid #dce1e7;border-radius:10px;margin:6px 0;font-size:13px;background:#f9fafb}
-.lbl{font-size:11px;font-weight:700;color:#555;margin-top:6px;display:block}
+.coin{display:flex;align-items:center;gap:12px;padding:14px;background:#f8f9fb;border:1px solid #eceff3;border-radius:14px;margin-top:10px;cursor:pointer}
+.c-ico{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;flex-shrink:0}
+.inp{width:100%;padding:12px;border:1px solid #dce1e7;border-radius:12px;margin:6px 0;font-size:14px;background:#f9fafb}
+.lbl{font-size:12px;font-weight:700;color:#444;margin-top:8px;display:block}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center}
 .drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25;display:none}
-.menu{width:270px;background:#fff;height:100%;padding:20px 16px;overflow-y:auto}
-.m-item{padding:12px 4px;border-bottom:1px solid #f0f2f5;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.menu{width:280px;background:#fff;height:100%;padding:22px 18px;overflow-y:auto}
+.m-item{padding:14px 4px;border-bottom:1px solid #f0f2f5;font-weight:600;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:12px}
 .bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px;display:flex;gap:8px;box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:15}
 .sec{display:none}.sec.act{display:block}
-.badge{font-size:11px;padding:3px 8px;border-radius:6px;background:#e9ecef;font-weight:700}
-.tabs{display:flex;gap:5px;margin:10px 0}.tab{flex:1;padding:8px 4px;text-align:center;background:#eee;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}.tab.on{background:#1c2b4b;color:#fff}
-.lvl-row{display:flex;align-items:center;gap:14px;background:#f4f5f7;padding:12px 16px;border-radius:12px;margin-top:8px}
-.lvl-num{font-size:28px;font-weight:800;color:#8c95a2;width:28px;text-align:center;border-right:1px solid #dce1e7;padding-right:10px}
-.foot{display:flex;align-items:center;gap:10px;padding:16px;color:#7a828e;font-size:11px}
+.badge{font-size:12px;padding:4px 8px;border-radius:8px;background:#e9ecef;font-weight:700}
+.tabs{display:flex;gap:6px;margin:12px 0}.tab{flex:1;padding:10px 4px;text-align:center;background:#eee;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}.tab.on{background:#1c2b4b;color:#fff}
+.lvl-row{display:flex;align-items:center;gap:14px;background:#f4f5f7;padding:14px 16px;border-radius:14px;margin-top:10px}
+.lvl-num{font-size:30px;font-weight:800;color:#8c95a2;width:32px;text-align:center;border-right:1px solid #dce1e7;padding-right:10px}
+.foot{display:flex;align-items:center;gap:12px;padding:18px;color:#7a828e;font-size:12px}
+.s-btn{padding:8px 12px;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;color:#fff}
 </style>
 </head>
 <body>
 
 <div class="hdr">
-  <div onclick="toggleMenu(1)" style="font-size:18px;cursor:pointer;display:flex;align-items:center;gap:6px">☰ <span data-t="menu" style="font-size:14px;font-weight:600">Menu</span></div>
-  <div class="logo">T<b>ach</b><sup>core</sup></div>
-  <div id="langBtn" onclick="el('langModal').style.display='flex'" style="font-size:24px;cursor:pointer">🇺🇸</div>
+  <div onclick="toggleMenu(1)" style="font-size:20px;cursor:pointer;display:flex;align-items:center;gap:8px">☰ <span data-t="menu" style="font-size:16px;font-weight:600">Menu</span></div>
+  <svg width="118" height="34" viewBox="0 0 140 40"><path d="M12 10 L17 6 L22 10 L27 6 L32 10" stroke="#1c2b4b" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="10" y="34" font-size="28" font-weight="900" fill="#eb5767">T</text><text x="27" y="34" font-size="26" font-weight="800" fill="#1c2b4b">ach</text><text x="73" y="18" font-size="12" font-weight="700" fill="#1c2b4b">core</text></svg>
+  <div id="langBtn" onclick="el('langModal').style.display='flex'" style="font-size:26px;cursor:pointer">🇺🇸</div>
 </div>
 
 <!-- CABINET -->
 <div id="cab" class="sec act">
   <div class="card">
-    <div class="row"><span style="font-weight:600" data-t="wallet">Your wallet</span><div style="display:flex;align-items:center;gap:8px"><span style="color:#666;font-size:13px" data-t="day">Per day</span><span id="netDot" class="dot"></span></div></div>
-    <div class="row"><div class="bal"><span>$</span> <span id="wBal">0.00000000</span></div><div style="font-size:20px;font-weight:800">+<span id="wRate">5.10</span>%</div></div>
-    <div class="row" style="gap:10px;margin-top:4px">
+    <span id="netDot" class="dot" style="position:absolute;top:14px;right:14px"></span>
+    <div class="w-grid">
+      <div class="w-left"><div class="w-lbl" data-t="wallet">Your wallet</div><div class="bal"><span>$</span> <span id="wBal">0.00000000</span></div></div>
+      <div><div class="w-lbl" data-t="day">Per day</div><div class="rate">+<span id="wRate">5.10</span>%</div></div>
+    </div>
+    <div class="row" style="gap:10px;margin-top:16px">
       <button class="btn p-btn" onclick="go('topup')" data-t="topup">Top up</button>
       <button class="btn g-btn" onclick="go('withdraw')" data-t="transfer">Transfer</button>
     </div>
@@ -64,78 +70,86 @@ body{background:#f1f3f6;color:#1e2329;padding-bottom:82px}
   </div>
 
   <div class="card">
-    <div class="row"><span style="font-weight:600" data-t="bonuses">Your bonuses</span><div style="display:flex;align-items:center;gap:8px"><span style="color:#666;font-size:13px" data-t="day">Per day</span><span class="dot off"></span></div></div>
-    <div class="row"><div class="bal"><span>$</span> <span id="bBal">33.00</span></div><div style="font-size:20px;font-weight:800">+<span id="bRate">0.01</span>%</div></div>
+    <span class="dot off" style="position:absolute;top:14px;right:14px"></span>
+    <div class="w-grid">
+      <div class="w-left"><div class="w-lbl" data-t="bonuses">Your bonuses</div><div class="bal"><span>$</span> <span id="bBal">33.00</span></div></div>
+      <div><div class="w-lbl" data-t="day">Per day</div><div class="rate">+<span id="bRate">0.01</span>%</div></div>
+    </div>
     <div class="info-box" data-t="bInfo">Profits from your bonus account are credited to your wallet every second and become available for withdrawal.</div>
   </div>
 
-  <div class="card" style="text-align:center" onclick="claimCh()">
-    <h3 style="margin-bottom:10px" data-t="ch">Channel</h3>
-    <div style="width:44px;height:44px;border-radius:50%;background:#2aabee;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:8px">✈</div>
-    <p style="font-size:15px"><b>+3$</b> <span data-t="gift">gift bonus for subscription</span></p>
-    <p id="chSt" style="color:#287d4f;font-weight:700;margin-top:8px;cursor:pointer">Claim +$3</p>
+  <div class="card" style="text-align:center;cursor:pointer" onclick="claimCh()">
+    <h3 style="font-size:18px;margin-bottom:10px" data-t="ch">Channel</h3>
+    <div style="width:48px;height:48px;border-radius:50%;background:#2aabee;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:10px">✈</div>
+    <p style="font-size:16px"><b>+3$</b> <span data-t="gift">gift bonus for subscription</span></p>
+    <p id="chSt" style="color:#287d4f;font-weight:700;font-size:16px;margin-top:8px">Join & Claim +$3</p>
   </div>
 
   <div class="grid2">
-    <div class="mini-card"><div style="font-size:26px;margin-bottom:6px">🥧</div><p style="font-size:12px;color:#555" data-t="fRep">For the first replenishment your wallet</p><h3 style="margin-top:8px">+5%</h3></div>
-    <div class="mini-card"><div style="font-size:26px;margin-bottom:6px">👨‍💼</div><p style="font-size:12px;color:#555" data-t="fReg">For the first registration 20 partners</p><h3 style="margin-top:8px">+1000$</h3></div>
+    <div class="mini-card"><div style="font-size:30px;margin-bottom:8px">🥧</div><p style="font-size:13px;color:#555" data-t="fRep">For the first replenishment your wallet</p><h3 style="font-size:20px;margin-top:8px">+5%</h3></div>
+    <div class="mini-card"><div style="font-size:30px;margin-bottom:8px">👨‍💼</div><p style="font-size:13px;color:#555" data-t="fReg">For the first registration 20 partners</p><h3 style="font-size:20px;margin-top:8px">+1000$</h3></div>
   </div>
 
   <div class="grid2">
-    <button class="btn" style="background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.05)" onclick="go('topup')" data-t="incP">Increase profits</button>
+    <button class="btn" style="background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05)" onclick="go('topup')" data-t="incP">Increase profits</button>
     <button class="btn grad-btn" onclick="go('aff')" data-t="carL">Career ladder</button>
   </div>
 
   <div class="card">
-    <h3 data-t="affTitle">Affiliate program</h3>
-    <p style="font-size:12px;color:#666;margin:8px 0" data-t="affDesc">Copy your affiliate link and send it to your friends and acquaintances as a recommendation to register.</p>
-    <div style="background:#f1f3f6;padding:10px;border-radius:10px;margin:8px 0"><small style="color:#777" data-t="ylink">Your link</small><input id="refLink" style="width:100%;border:none;background:transparent;font-weight:600;font-size:13px;margin-top:2px" readonly></div>
+    <h3 style="font-size:19px" data-t="affTitle">Affiliate program</h3>
+    <p style="font-size:13px;color:#666;margin:8px 0" data-t="affDesc">Copy your affiliate link and send it to your friends and acquaintances as a recommendation to register.</p>
+    <div style="background:#f1f3f6;padding:12px;border-radius:12px;margin:10px 0"><small style="color:#777" data-t="ylink">Your link</small><input id="refLink" style="width:100%;border:none;background:transparent;font-weight:700;font-size:14px;margin-top:4px" readonly></div>
     <button class="btn p-btn" onclick="copyText(el('refLink').value)" data-t="copy">Copy</button>
   </div>
 
-  <div class="card"><div style="font-size:13px;color:#555" data-t="stat1">Replenishments</div><div class="row" style="margin-top:6px"><b>58 732 633 $</b><span style="color:#287d4f;font-size:12px;font-weight:700">+ 50 562 $ ▲</span></div></div>
-  <div class="card"><div style="font-size:13px;color:#555" data-t="stat2">Amount of payments</div><div class="row" style="margin-top:6px"><b>19 783 407 $</b><span style="color:#287d4f;font-size:12px;font-weight:700">+ 17 031 $ ▲</span></div></div>
-  <div class="card"><div style="font-size:13px;color:#555" data-t="stat3">Users</div><div class="row" style="margin-top:6px"><b>534 350 pll.</b><span style="color:#287d4f;font-size:12px;font-weight:700">+ 414 ▲</span></div></div>
+  <div class="card"><div style="font-size:14px;color:#555" data-t="stat1">Replenishments</div><div class="row" style="margin-top:6px"><b style="font-size:17px">58 732 633 $</b><span style="color:#287d4f;font-size:13px;font-weight:700">+ 50 562 $ ▲</span></div></div>
+  <div class="card"><div style="font-size:14px;color:#555" data-t="stat2">Amount of payments</div><div class="row" style="margin-top:6px"><b style="font-size:17px">19 783 407 $</b><span style="color:#287d4f;font-size:13px;font-weight:700">+ 17 031 $ ▲</span></div></div>
+  <div class="card"><div style="font-size:14px;color:#555" data-t="stat3">Users</div><div class="row" style="margin-top:6px"><b style="font-size:17px">534 350 pll.</b><span style="color:#287d4f;font-size:13px;font-weight:700">+ 414 ▲</span></div></div>
 </div>
 
 <!-- TOP UP -->
 <div id="topup" class="sec card">
-  <h3 data-t="topupTitle">Top up your wallet</h3>
-  <p style="font-size:12px;color:#666;margin:6px 0 12px" data-t="topupDesc">After payment, funds will be transferred to Your wallet and will immediately be put into operation, with profits credited every second.</p>
-  <div id="payBox" style="display:none;background:#f4f6f9;padding:12px;border-radius:12px;margin-bottom:12px">
-    <b id="selCoin">Tether</b>
-    <div class="inp" id="admWallet" style="background:#fff;word-break:break-all;font-size:12px"></div>
+  <h3 style="font-size:20px" data-t="topupTitle">Top up your wallet</h3>
+  <p style="font-size:13px;color:#666;margin:6px 0 12px" data-t="topupDesc">After payment, funds will be transferred to Your wallet and will immediately be put into operation, with profits credited every second.</p>
+  <div id="payBox" style="display:none;background:#f4f6f9;padding:14px;border-radius:14px;margin-bottom:14px">
+    <b id="selCoin" style="font-size:16px">Tether</b>
+    <div class="inp" id="admWallet" style="background:#fff;word-break:break-all;font-size:13px;font-weight:600"></div>
     <button class="btn g-btn" onclick="copyText(el('admWallet').innerText)" data-t="copyW">Copy Wallet</button>
     <input id="depAmt" type="number" class="inp" placeholder="Amount USD (min 10)">
     <button class="btn gr-btn" onclick="sendReq('deposit')" data-t="paid">I Completed Payment</button>
   </div>
-  <b style="font-size:13px">Stablecoins</b><div id="stableList"></div>
-  <b style="font-size:13px;display:block;margin-top:14px">Cryptocurrency</b><div id="coinList"></div>
+  <b style="font-size:15px">Stablecoins</b><div id="stableList"></div>
+  <b style="font-size:15px;display:block;margin-top:16px">Cryptocurrency</b><div id="coinList"></div>
 </div>
 
 <!-- WITHDRAW -->
 <div id="withdraw" class="sec card">
-  <h3 data-t="wdTitle">Transfer money</h3>
-  <p style="font-size:13px;margin:6px 0"><span data-t="avail">Available:</span> $<b id="wdAvail">0.00</b></p>
+  <h3 style="font-size:20px" data-t="wdTitle">Transfer money</h3>
+  <p style="font-size:15px;margin:8px 0"><span data-t="avail">Available:</span> $<b id="wdAvail">0.00</b></p>
+  <span class="lbl">Payment Network / Coin</span>
   <select id="wdNet" class="inp"><option>USDT TRC-20</option><option>USDT BEP-20</option><option>TON</option><option>SOL</option><option>BTC</option></select>
-  <input id="wdAddr" class="inp" placeholder="Your Wallet Address">
-  <input id="wdAmt" type="number" class="inp" placeholder="Amount USD">
-  <button class="btn p-btn" onclick="sendReq('withdraw')" data-t="transfer">Transfer</button>
+  <span class="lbl">Recipient Wallet Address</span>
+  <input id="wdAddr" class="inp" placeholder="Enter your wallet address">
+  <span class="lbl">Withdrawal Amount (USD)</span>
+  <input id="wdAmt" type="number" class="inp" placeholder="Amount USD (min 1)">
+  <span class="lbl">Memo / Tag / Note (Optional)</span>
+  <input id="wdMemo" class="inp" placeholder="Optional memo or note">
+  <button class="btn p-btn" style="margin-top:8px" onclick="sendReq('withdraw')" data-t="transfer">Transfer</button>
 </div>
 
 <!-- AFFILIATE -->
 <div id="aff" class="sec">
   <div class="grid2">
-    <div class="g-card"><b style="font-size:14px">For the partner</b><p style="font-size:11px;margin:6px 0;opacity:.9">For registering a new partner</p><h2 style="margin-top:8px">+12$</h2></div>
-    <div class="g-card alt"><b style="font-size:14px">Bonus</b><p style="font-size:11px;margin:6px 0;opacity:.9">For the first registration 20 Partners</p><h2 style="margin-top:8px">+1000$</h2></div>
+    <div class="g-card"><b style="font-size:16px">For the partner</b><p style="font-size:12px;margin:6px 0;opacity:.9">For registering a new partner</p><h2 style="margin-top:8px">+12$</h2></div>
+    <div class="g-card alt"><b style="font-size:16px">Bonus</b><p style="font-size:12px;margin:6px 0;opacity:.9">For the first registration 20 Partners</p><h2 style="margin-top:8px">+1000$</h2></div>
   </div>
   <div class="card">
-    <h3 data-t="affStat">Affiliate statistics</h3>
-    <p style="font-size:12px;color:#666;margin:6px 0">Telegram ID: <b id="uId">-</b> | Partner: <b id="uRef">-</b></p>
-    <div class="lvl-row"><div class="lvl-num">1</div><div><small style="color:#666">Partners</small><br><b id="l1">0</b> pll.</div></div>
-    <div class="lvl-row"><div class="lvl-num">2</div><div><small style="color:#666">Partners</small><br><b id="l2">0</b> pll.</div></div>
-    <div class="lvl-row"><div class="lvl-num">3</div><div><small style="color:#666">Partners</small><br><b>0</b> pll.</div></div>
-    <button class="btn p-btn" style="margin-top:12px" onclick="copyText(el('refLink').value)" data-t="copyL">Copy Link</button>
+    <h3 style="font-size:19px" data-t="affStat">Affiliate statistics</h3>
+    <p style="font-size:14px;color:#555;margin:8px 0">Telegram ID: <b id="uId">-</b> | Partner: <b id="uRef">-</b></p>
+    <div class="lvl-row"><div class="lvl-num">1</div><div><small style="color:#666">Partners</small><br><b style="font-size:17px" id="l1">0</b> pll.</div></div>
+    <div class="lvl-row"><div class="lvl-num">2</div><div><small style="color:#666">Partners</small><br><b style="font-size:17px" id="l2">0</b> pll.</div></div>
+    <div class="lvl-row"><div class="lvl-num">3</div><div><small style="color:#666">Partners</small><br><b style="font-size:17px">0</b> pll.</div></div>
+    <button class="btn p-btn" style="margin-top:14px" onclick="copyText(el('refLink').value)" data-t="copyL">Copy Link</button>
   </div>
 </div>
 
@@ -143,26 +157,26 @@ body{background:#f1f3f6;color:#1e2329;padding-bottom:82px}
 <div id="set" class="sec">
   <div class="card"><h4>Senior Partner</h4><div class="info-box"><b id="spName">Not involved</b><br><small id="spId">ID: -</small></div></div>
   <div class="card"><h4>Login</h4><div class="info-box" id="uLogin">@user</div></div>
-  <div class="card" style="text-align:center"><h4>Authorization type</h4><div style="width:42px;height:42px;border-radius:50%;background:#2aabee;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin:10px 0">✈</div><br><b>Telegram</b><p style="color:#287d4f;font-weight:700;margin-top:6px">Connected</p></div>
+  <div class="card" style="text-align:center"><h4>Authorization type</h4><div style="width:46px;height:46px;border-radius:50%;background:#2aabee;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin:10px 0;font-size:20px">✈</div><br><b>Telegram</b><p style="color:#287d4f;font-weight:700;margin-top:6px">Connected</p></div>
 </div>
 
 <!-- HELP DESK -->
 <div id="help" class="sec card">
-  <h3 data-t="helpTitle">Help Desk</h3>
+  <h3 style="font-size:20px" data-t="helpTitle">Help Desk</h3>
   <textarea id="msgInp" class="inp" rows="3" placeholder="Write your question..."></textarea>
   <button class="btn p-btn" onclick="sendMsg()" data-t="send">Send</button>
-  <div id="chatList" style="margin-top:12px"></div>
+  <div id="chatList" style="margin-top:14px"></div>
 </div>
 
 <!-- HISTORY -->
 <div id="hist" class="sec card">
-  <h3 data-t="histTitle">Transaction history</h3>
-  <div id="histList" style="margin-top:10px"></div>
+  <h3 style="font-size:20px" data-t="histTitle">Transaction history</h3>
+  <div id="histList" style="margin-top:12px"></div>
 </div>
 
 <!-- ABOUT & CONTACTS -->
-<div id="about" class="sec card"><h3>About the bot's work TachCore</h3><p style="font-size:13px;color:#555;margin-top:8px;line-height:1.5">TachCore is an automated infrastructure integrated into dozens of the world's largest crypto exchanges, conducting over 1000 transactions every second and generating income credited to your account every second.</p></div>
-<div id="cont" class="sec card"><h3>Company contacts "TachCore"</h3><p style="font-size:13px;color:#555;margin:8px 0">To contact our support team, please submit your request in Help Desk.</p><div class="info-box">📍 <b>Estonia, Tallin, A. H. Tammsaare tee 47, 11316</b></div></div>
+<div id="about" class="sec card"><h3>About the bot's work TachCore</h3><p style="font-size:14px;color:#555;margin-top:10px;line-height:1.5">TachCore is an automated infrastructure integrated into dozens of the world's largest crypto exchanges, conducting over 1000 transactions every second and generating income credited to your account every second.</p></div>
+<div id="cont" class="sec card"><h3>Company contacts "TachCore"</h3><p style="font-size:14px;color:#555;margin:10px 0">To contact our support team, please submit your request in Help Desk.</p><div class="info-box">📍 <b>Estonia, Tallin, A. H. Tammsaare tee 47, 11316</b></div></div>
 
 <!-- ADMIN PANEL -->
 <div id="admin" class="sec card">
@@ -174,12 +188,13 @@ body{background:#f1f3f6;color:#1e2329;padding-bottom:82px}
     <div class="tab" onclick="admTab('tUsr',this)">👥 Users</div>
   </div>
   <div id="tSet" class="atab">
+    <span class="lbl">Telegram Channel Link</span><input id="s_ch" class="inp">
+    <span class="lbl">Bot Username (without @)</span><input id="s_bot" class="inp">
     <span class="lbl">USDT TRC-20 Wallet</span><input id="w_trc" class="inp">
     <span class="lbl">USDT BEP-20 Wallet</span><input id="w_bep" class="inp">
     <span class="lbl">Bitcoin (BTC) Wallet</span><input id="w_btc" class="inp">
     <span class="lbl">Solana (SOL) Wallet</span><input id="w_sol" class="inp">
     <span class="lbl">TonCoin (TON) Wallet</span><input id="w_ton" class="inp">
-    <span class="lbl">Bot Username (without @)</span><input id="s_bot" class="inp">
     <span class="lbl">Wallet Daily % / Bonus Daily %</span>
     <div class="row" style="gap:8px"><input id="s_wr" type="number" step="0.01" class="inp"><input id="s_br" type="number" step="0.01" class="inp"></div>
     <span class="lbl">Welcome Bonus ($) / Referral Bonus ($)</span>
@@ -191,15 +206,15 @@ body{background:#f1f3f6;color:#1e2329;padding-bottom:82px}
   <div id="tUsr" class="atab" style="display:none"><div id="admUsrs">Loading...</div></div>
 </div>
 
-<div class="foot"><div class="logo" style="font-size:20px">T<b>ach</b><sup>core</sup></div><div>© 2015—2026 Estonia, Tallin, A. H. Tammsaare tee 47, 11316. All rights reserved.</div></div>
+<div class="foot"><div><b style="color:#eb5767;font-size:18px">T</b><b style="color:#1c2b4b;font-size:17px">ach</b><sup style="font-size:10px">core</sup></div><div>© 2015—2026 Estonia, Tallin, A. H. Tammsaare tee 47, 11316. All rights reserved.</div></div>
 
 <!-- LANGUAGE MODAL -->
 <div id="langModal" class="modal" onclick="if(event.target==this)this.style.display='none'">
-  <div class="card" style="width:88%;max-width:340px;text-align:center">
-    <h3>Language selection</h3><p style="font-size:12px;color:#666;margin:6px 0 14px">Click on the flag of your language layout</p>
+  <div class="card" style="width:88%;max-width:350px;text-align:center">
+    <h3>Language selection</h3><p style="font-size:13px;color:#666;margin:6px 0 14px">Click on the flag of your language layout</p>
     <div class="grid2">
-      <div class="mini-card" onclick="setLang('en','🇺🇸')" style="cursor:pointer"><div style="font-size:32px">🇺🇸</div><b>English</b></div>
-      <div class="mini-card" onclick="setLang('ru','🇷🇺')" style="cursor:pointer"><div style="font-size:32px">🇷🇺</div><b>Русский</b></div>
+      <div class="mini-card" onclick="setLang('en','🇺🇸')" style="cursor:pointer"><div style="font-size:36px">🇺🇸</div><b>English</b></div>
+      <div class="mini-card" onclick="setLang('ru','🇷🇺')" style="cursor:pointer"><div style="font-size:36px">🇷🇺</div><b>Русский</b></div>
     </div>
   </div>
 </div>
@@ -207,7 +222,7 @@ body{background:#f1f3f6;color:#1e2329;padding-bottom:82px}
 <!-- MENU DRAWER -->
 <div id="drawer" class="drawer" onclick="if(event.target==this)toggleMenu(0)">
   <div class="menu">
-    <div class="logo" style="margin-bottom:16px">T<b>ach</b><sup>core</sup></div>
+    <div style="margin-bottom:18px"><b style="color:#eb5767;font-size:26px">T</b><b style="color:#1c2b4b;font-size:24px">ach</b><sup style="font-size:12px">core</sup></div>
     <div class="m-item" onclick="go('cab')" data-t="cab">🏠 Cabinet</div>
     <div class="m-item" onclick="go('topup')" data-t="topupW">💳 Top up wallet</div>
     <div class="m-item" onclick="go('withdraw')" data-t="transM">💸 Transfer money</div>
@@ -224,16 +239,16 @@ body{background:#f1f3f6;color:#1e2329;padding-bottom:82px}
 <!-- BOTTOM BAR -->
 <div class="bar">
   <button class="btn gr-btn" style="flex:1" onclick="inviteTg()">✈ <span data-t="inv">Invite +$12</span></button>
-  <button class="btn" style="width:52px;background:#287d4f;color:#fff" onclick="copyText(el('refLink').value)">❐</button>
-  <button class="btn" style="width:52px;background:#5c7cfa;color:#fff" onclick="go('help')">((•))</button>
+  <button class="btn" style="width:54px;background:#287d4f;color:#fff" onclick="copyText(el('refLink').value)">❐</button>
+  <button class="btn" style="width:54px;background:#5c7cfa;color:#fff" onclick="go('help')">((•))</button>
 </div>
 
 <script>
 const el=id=>document.getElementById(id);
-let LANG="en";
-let CFG={trc:"TYourTronAddress",bep:"0xYourBep20Address",btc:"bc1YourBtcAddress",sol:"YourSolAddress",ton:"UQYourTonAddress",bot:"Cointbot",wr:5.10,br:0.01,wb:33,rb:12};
-let UDATA={bal:0,bonus:33,l1:0,l2:0,ref:"",chClaim:0,lastTick:Date.now()};
 const TG_BASE="https://t"+".me/";
+let LANG="en";
+let CFG={ch:TG_BASE+"coin_bot_public",trc:"TYourTronAddress",bep:"0xYourBep20Address",btc:"bc1YourBtcAddress",sol:"YourSolAddress",ton:"UQYourTonAddress",bot:"Cointbot",wr:5.10,br:0.01,wb:33,rb:12};
+let UDATA={bal:0,bonus:33,l1:0,l2:0,ref:"",chClaim:0,lastTick:Date.now()};
 
 const T={
   en:{menu:"Menu",wallet:"Your wallet",day:"Per day",topup:"Top up",transfer:"Transfer",boostB:"Boost the bot to the maximum",boost:"invite 1 person or top up your wallet, and after that it will start generating even more income.",bonuses:"Your bonuses",bInfo:"Profits from your bonus account are credited to your wallet every second and become available for withdrawal.",ch:"Channel",gift:"gift bonus for subscription",fRep:"For the first replenishment your wallet",fReg:"For the first registration 20 partners",incP:"Increase profits",carL:"Career ladder",affTitle:"Affiliate program",affDesc:"Copy your affiliate link and send it to your friends and acquaintances as a recommendation to register.",ylink:"Your link",copy:"Copy",stat1:"Replenishments",stat2:"Amount of payments",stat3:"Users",topupTitle:"Top up your wallet",topupDesc:"After payment, funds will be transferred to Your wallet and will immediately be put into operation, with profits credited every second.",copyW:"Copy Wallet",paid:"I Completed Payment",wdTitle:"Transfer money",avail:"Available:",affStat:"Affiliate statistics",copyL:"Copy Link",helpTitle:"Help Desk",send:"Send",histTitle:"Transaction history",cab:"🏠 Cabinet",topupW:"💳 Top up wallet",transM:"💸 Transfer money",setM:"⚙ Settings",abtM:"📖 About the bot",cntM:"📞 Contacts",inv:"Invite +$12",ok:"Done!"},
@@ -247,7 +262,7 @@ function copyText(t){if(!t)return;navigator.clipboard?.writeText(t);alert(T[LANG
 
 const stables=[{n:"Tether",k:"trc",c:"#26a17b",i:"₮"},{n:"USD Coin",k:"bep",c:"#2775ca",i:"$"}];
 const cryptos=[{n:"Bitcoin",k:"btc",c:"#f7931a",i:"₿"},{n:"DogeCoin",k:"bep",c:"#c2a633",i:"Ð"},{n:"TRON",k:"trc",c:"#ef0027",i:"◈"},{n:"Binance Coin",k:"bep",c:"#f3ba2f",i:"❖"},{n:"Polygon",k:"bep",c:"#8247e5",i:"∞"},{n:"Solana",k:"sol",c:"#14f195",i:"≡"},{n:"TonCoin",k:"ton",c:"#0098ea",i:"▼"},{n:"Ethereum",k:"bep",c:"#627eea",i:"♦"},{n:"LiteCoin",k:"btc",c:"#345d9d",i:"Ł"},{n:"Bitcoin Cash",k:"btc",c:"#8dc351",i:"₿"},{n:"Dash",k:"btc",c:"#008ce7",i:"Đ"},{n:"Ripple",k:"trc",c:"#23292f",i:"✕"},{n:"Stellar",k:"trc",c:"#14b6e7",i:"S"},{n:"Monero",k:"btc",c:"#ff6600",i:"M"},{n:"Zcash",k:"btc",c:"#ecb244",i:"ⓩ"},{n:"Shiba Inu",k:"bep",c:"#ffa409",i:"🐕"},{n:"Cardano",k:"bep",c:"#0033ad",i:"✺"},{n:"Avalanche",k:"bep",c:"#e84142",i:"▲"}];
-const renderCoin=x=>`<div class="coin" onclick="selPay('${x.n}','${x.k}')"><div class="c-ico" style="background:${x.c}">${x.i}</div><div><b>${x.n}</b><br><small style="color:#777">Top up via ${x.n}</small></div></div>`;
+const renderCoin=x=>`<div class="coin" onclick="selPay('${x.n}','${x.k}')"><div class="c-ico" style="background:${x.c}">${x.i}</div><div><b style="font-size:15px">${x.n}</b><br><small style="color:#777">Top up via ${x.n}</small></div></div>`;
 el("stableList").innerHTML=stables.map(renderCoin).join("");
 el("coinList").innerHTML=cryptos.map(renderCoin).join("");
 function selPay(name,key){el("selCoin").innerText=name;el("admWallet").innerText=CFG[key]||CFG.trc;el("payBox").style.display="block";window.scrollTo(0,0);}
@@ -291,6 +306,7 @@ db.child("settings").on("value",s=>{
   if(s.exists())CFG={...CFG,...s.val()};
   el("wRate").innerText=Number(CFG.wr).toFixed(2);
   el("bRate").innerText=Number(CFG.br).toFixed(2);
+  el("s_ch").value=CFG.ch||TG_BASE+"coin_bot_public";
   el("w_trc").value=CFG.trc||""; el("w_bep").value=CFG.bep||"";
   el("w_btc").value=CFG.btc||""; el("w_sol").value=CFG.sol||""; el("w_ton").value=CFG.ton||"";
   el("s_bot").value=CFG.bot||"Cointbot"; el("s_wr").value=CFG.wr; el("s_br").value=CFG.br;
@@ -326,7 +342,7 @@ function initUser(id,uname){
     el("l1").innerText=UDATA.l1||0; el("l2").innerText=UDATA.l2||0;
     el("bBal").innerText=Number(UDATA.bonus||33).toFixed(2);
     el("wdAvail").innerText=syncedBal.toFixed(4);
-    if(UDATA.chClaim)el("chSt").innerText="Received!";
+    el("chSt").innerText=UDATA.chClaim?"Received!":"Join & Claim +$3";
   });
 
   db.child("requests").orderByChild("uid").equalTo(UID).on("value",s=>{
@@ -336,14 +352,16 @@ function initUser(id,uname){
 
   db.child("tickets").orderByChild("uid").equalTo(UID).on("value",s=>{
     const list=[]; s.forEach(c=>list.push(c.val()));
-    el("chatList").innerHTML=list.reverse().map(m=>`<div style="background:#f8f9fa;padding:10px;border-radius:10px;margin-top:8px"><b>You:</b> ${m.q}${m.a?`<br><b style="color:#287d4f">Support:</b> ${m.a}`:""}</div>`).join("");
+    el("chatList").innerHTML=list.reverse().map(m=>`<div style="background:#f8f9fa;padding:12px;border-radius:12px;margin-top:8px"><b>You:</b> ${m.q}${m.a?`<br><b style="color:#287d4f">Support:</b> ${m.a}`:""}</div>`).join("");
   });
 }
 
 function claimCh(){
+  const chUrl=CFG.ch||TG_BASE+"coin_bot_public";
+  const tg=window.Telegram?.WebApp;
+  if(tg?.openTelegramLink)tg.openTelegramLink(chUrl); else window.open(chUrl,"_blank");
   if(!UID||UDATA.chClaim)return;
   db.child("users/"+UID).update({chClaim:1,bonus:Number(UDATA.bonus||33)+3});
-  alert("+$3 Bonus Received!");
 }
 
 if(UID) initUser(UID,tgU.username);
@@ -372,12 +390,16 @@ function sendReq(type){
   if(!UID)return alert("Wait...");
   const amt=Number(type==="deposit"?el("depAmt").value:el("wdAmt").value);
   if(amt<=0)return alert("Invalid amount");
+  let detail="";
   if(type==="withdraw"){
     if(amt>UDATA.bal)return alert("Insufficient balance");
-    if(!el("wdAddr").value)return alert("Enter wallet");
+    if(!el("wdAddr").value.trim())return alert("Enter wallet address");
+    const memo=el("wdMemo").value.trim();
+    detail=`Network: ${el("wdNet").value} | Wallet: ${el("wdAddr").value.trim()}${memo?" | Memo: "+memo:""}`;
     db.child("users/"+UID).update({bal:UDATA.bal-amt,lastTick:Date.now()});
+  }else{
+    detail=`Deposit via ${el("selCoin").innerText}`;
   }
-  const detail=type==="deposit"?el("selCoin").innerText:`${el("wdNet").value}: ${el("wdAddr").value}`;
   db.child("requests").push({uid:UID,user:tgU.username||UID,type,amt,detail,status:"pending",ts:Date.now()});
   alert(T[LANG].ok); go("hist");
 }
@@ -391,6 +413,7 @@ function sendMsg(){
 function saveAdmin(){
   if(!isAdmin())return;
   db.child("settings").set({
+    ch:el("s_ch").value.trim()||TG_BASE+"coin_bot_public",
     trc:el("w_trc").value,bep:el("w_bep").value,btc:el("w_btc").value,sol:el("w_sol").value,ton:el("w_ton").value,
     bot:el("s_bot").value,wr:Number(el("s_wr").value||5.1),br:Number(el("s_br").value||0.01),
     wb:Number(el("s_wb").value||33),rb:Number(el("s_rb").value||12)
@@ -398,18 +421,29 @@ function saveAdmin(){
   alert(T[LANG].ok);
 }
 
+function modBal(uid,curBal,sign){
+  if(!isAdmin())return;
+  const v=Number(prompt(sign>0?"Amount to ADD ($):":"Amount to SUBTRACT ($):"));
+  if(!v||v<=0)return;
+  if(!confirm(`Confirm ${sign>0?"+":"-"}$${v} for user ${uid}?`))return;
+  const next=Math.max(0,Number(curBal||0)+(sign*v));
+  db.child("users/"+uid).update({bal:next,lastTick:Date.now()});
+  db.child("requests").push({uid:uid,user:uid,type:sign>0?"admin_add":"admin_sub",amt:v,detail:"Admin balance adjustment",status:"approved",ts:Date.now()});
+  alert("Updated!");
+}
+
 function loadAdmin(){
   if(!isAdmin())return;
   db.child("requests").on("value",s=>{
-    let h=""; s.forEach(c=>{const r=c.val(),k=c.key;if(r.status==="pending")h+=`<div class="coin" style="flex-direction:column;align-items:flex-start"><div><b>${r.type.toUpperCase()}</b> $${r.amt} (${r.user})<br><small>${r.detail}</small></div><div class="row" style="gap:6px;width:100%;margin-top:6px"><button class="btn gr-btn" onclick="actReq('${k}','${r.uid}','${r.type}',${r.amt},1)">Approve</button><button class="btn r-btn" onclick="actReq('${k}','${r.uid}','${r.type}',${r.amt},0)">Reject</button></div></div>`;});
+    let h=""; s.forEach(c=>{const r=c.val(),k=c.key;if(r.status==="pending")h+=`<div class="coin" style="flex-direction:column;align-items:flex-start"><div><b>${r.type.toUpperCase()}</b> $${r.amt} (${r.user})<br><small style="color:#333">${r.detail}</small></div><div class="row" style="gap:8px;width:100%;margin-top:8px"><button class="btn gr-btn" onclick="actReq('${k}','${r.uid}','${r.type}',${r.amt},1)">Approve</button><button class="btn r-btn" onclick="actReq('${k}','${r.uid}','${r.type}',${r.amt},0)">Reject</button></div></div>`;});
     el("admReqs").innerHTML=h||"No pending requests";
   });
   db.child("tickets").on("value",s=>{
-    let h=""; s.forEach(c=>{const m=c.val(),k=c.key;h+=`<div style="background:#f8f9fa;padding:10px;border-radius:10px;margin-top:8px"><b>${m.user}:</b> ${m.q}<input id="rep_${k}" class="inp" value="${m.a||""}" placeholder="Write reply..."><button class="btn p-btn" onclick="repMsg('${k}')">Send Reply</button></div>`;});
+    let h=""; s.forEach(c=>{const m=c.val(),k=c.key;h+=`<div style="background:#f8f9fa;padding:12px;border-radius:12px;margin-top:8px"><b>${m.user}:</b> ${m.q}<input id="rep_${k}" class="inp" value="${m.a||""}" placeholder="Write reply..."><button class="btn p-btn" onclick="repMsg('${k}')">Send Reply</button></div>`;});
     el("admMsgs").innerHTML=h||"No messages";
   });
   db.child("users").on("value",s=>{
-    let h=""; s.forEach(c=>{const u=c.val();h+=`<div class="coin" style="justify-content:space-between"><div><b>${u.user||u.id}</b><br><small>ID: ${u.id} | L1: ${u.l1||0}</small></div><div>$${Number(u.bal||0).toFixed(4)}</div></div>`;});
+    let h=""; s.forEach(c=>{const u=c.val();h+=`<div class="coin" style="flex-direction:column;align-items:stretch"><div class="row"><div><b>${u.user?"@"+u.user:u.id}</b><br><small>ID: ${u.id} | L1: ${u.l1||0}</small></div><div style="font-size:16px;font-weight:800;color:#287d4f">$${Number(u.bal||0).toFixed(4)}</div></div><div class="row" style="gap:6px;margin-top:8px"><button class="s-btn" style="background:#287d4f;flex:1" onclick="modBal('${u.id}',${Number(u.bal||0)},1)">➕ Add ($)</button><button class="s-btn" style="background:#dc3545;flex:1" onclick="modBal('${u.id}',${Number(u.bal||0)},-1)">➖ Sub ($)</button></div></div>`;});
     el("admUsrs").innerHTML=h||"No users";
   });
 }
