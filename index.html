@@ -127,7 +127,7 @@ body{background:#f1f3f6;color:#1e2329;padding-bottom:88px;font-size:15px}
   <h3 style="font-size:20px" data-t="wdTitle">Transfer money</h3>
   <p style="font-size:15px;margin:8px 0"><span data-t="avail">Available:</span> $<b id="wdAvail">0.00</b></p>
   <span class="lbl">Payment Network / Coin</span>
-  <select id="wdNet" class="inp"><option>USDT TRC-20</option><option>USDT BEP-20</option><option>TON</option><option>SOL</option><option>BTC</option></select>
+  <select id="wdNet" class="inp"></select>
   <span class="lbl">Recipient Wallet Address</span>
   <input id="wdAddr" class="inp" placeholder="Enter your wallet address">
   <span class="lbl">Withdrawal Amount (USD)</span>
@@ -190,16 +190,13 @@ body{background:#f1f3f6;color:#1e2329;padding-bottom:88px;font-size:15px}
   <div id="tSet" class="atab">
     <span class="lbl">Telegram Channel Link</span><input id="s_ch" class="inp">
     <span class="lbl">Bot Username (without @)</span><input id="s_bot" class="inp">
-    <span class="lbl">USDT TRC-20 Wallet</span><input id="w_trc" class="inp">
-    <span class="lbl">USDT BEP-20 Wallet</span><input id="w_bep" class="inp">
-    <span class="lbl">Bitcoin (BTC) Wallet</span><input id="w_btc" class="inp">
-    <span class="lbl">Solana (SOL) Wallet</span><input id="w_sol" class="inp">
-    <span class="lbl">TonCoin (TON) Wallet</span><input id="w_ton" class="inp">
     <span class="lbl">Wallet Daily % / Bonus Daily %</span>
     <div class="row" style="gap:8px"><input id="s_wr" type="number" step="0.01" class="inp"><input id="s_br" type="number" step="0.01" class="inp"></div>
     <span class="lbl">Welcome Bonus ($) / Referral Bonus ($)</span>
     <div class="row" style="gap:8px"><input id="s_wb" type="number" class="inp"><input id="s_rb" type="number" class="inp"></div>
-    <button class="btn gr-btn" onclick="saveAdmin()">💾 Save All Settings</button>
+    <h4 style="margin:12px 0 4px">Coin Deposit Wallets (Leave empty to hide/disable)</h4>
+    <div id="admWalletsBox"></div>
+    <button class="btn gr-btn" style="margin-top:10px" onclick="saveAdmin()">💾 Save All Settings</button>
   </div>
   <div id="tReq" class="atab" style="display:none"><div id="admReqs">Loading...</div></div>
   <div id="tHlp" class="atab" style="display:none"><div id="admMsgs">Loading...</div></div>
@@ -247,7 +244,7 @@ body{background:#f1f3f6;color:#1e2329;padding-bottom:88px;font-size:15px}
 const el=id=>document.getElementById(id);
 const TG_BASE="https://t"+".me/";
 let LANG="en";
-let CFG={ch:TG_BASE+"coin_bot_public",trc:"TYourTronAddress",bep:"0xYourBep20Address",btc:"bc1YourBtcAddress",sol:"YourSolAddress",ton:"UQYourTonAddress",bot:"Cointbot",wr:5.10,br:0.01,wb:33,rb:12};
+let CFG={ch:TG_BASE+"coin_bot_public",bot:"Cointbot",wr:5.10,br:0.01,wb:33,rb:12,wallets:{}};
 let UDATA={bal:0,bonus:33,l1:0,l2:0,ref:"",chClaim:0,lastTick:Date.now()};
 
 const T={
@@ -258,14 +255,40 @@ function setLang(l,flag){LANG=l;el("langBtn").innerText=flag;el("langModal").sty
 function toggleMenu(s){el("drawer").style.display=s?"block":"none";}
 function go(id){if(id==="admin"&&!isAdmin())return;document.querySelectorAll(".sec").forEach(s=>s.classList.remove("act"));el(id).classList.add("act");toggleMenu(0);window.scrollTo(0,0);}
 function admTab(id,btn){document.querySelectorAll(".atab").forEach(t=>t.style.display="none");document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));el(id).style.display="block";btn.classList.add("on");}
-function copyText(t){if(!t)return;navigator.clipboard?.writeText(t);alert(T[LANG].ok);}
+function copyText(t){if(!t||t.startsWith("Not "))return;navigator.clipboard?.writeText(t);alert(T[LANG].ok);}
 
-const stables=[{n:"Tether",k:"trc",c:"#26a17b",i:"₮"},{n:"USD Coin",k:"bep",c:"#2775ca",i:"$"}];
-const cryptos=[{n:"Bitcoin",k:"btc",c:"#f7931a",i:"₿"},{n:"DogeCoin",k:"bep",c:"#c2a633",i:"Ð"},{n:"TRON",k:"trc",c:"#ef0027",i:"◈"},{n:"Binance Coin",k:"bep",c:"#f3ba2f",i:"❖"},{n:"Polygon",k:"bep",c:"#8247e5",i:"∞"},{n:"Solana",k:"sol",c:"#14f195",i:"≡"},{n:"TonCoin",k:"ton",c:"#0098ea",i:"▼"},{n:"Ethereum",k:"bep",c:"#627eea",i:"♦"},{n:"LiteCoin",k:"btc",c:"#345d9d",i:"Ł"},{n:"Bitcoin Cash",k:"btc",c:"#8dc351",i:"₿"},{n:"Dash",k:"btc",c:"#008ce7",i:"Đ"},{n:"Ripple",k:"trc",c:"#23292f",i:"✕"},{n:"Stellar",k:"trc",c:"#14b6e7",i:"S"},{n:"Monero",k:"btc",c:"#ff6600",i:"M"},{n:"Zcash",k:"btc",c:"#ecb244",i:"ⓩ"},{n:"Shiba Inu",k:"bep",c:"#ffa409",i:"🐕"},{n:"Cardano",k:"bep",c:"#0033ad",i:"✺"},{n:"Avalanche",k:"bep",c:"#e84142",i:"▲"}];
-const renderCoin=x=>`<div class="coin" onclick="selPay('${x.n}','${x.k}')"><div class="c-ico" style="background:${x.c}">${x.i}</div><div><b style="font-size:15px">${x.n}</b><br><small style="color:#777">Top up via ${x.n}</small></div></div>`;
-el("stableList").innerHTML=stables.map(renderCoin).join("");
-el("coinList").innerHTML=cryptos.map(renderCoin).join("");
-function selPay(name,key){el("selCoin").innerText=name;el("admWallet").innerText=CFG[key]||CFG.trc;el("payBox").style.display="block";window.scrollTo(0,0);}
+const stables=[{id:"usdt_trc",n:"Tether (USDT TRC-20)",leg:"trc",c:"#26a17b",i:"₮"},{id:"usdt_bep",n:"Tether (USDT BEP-20)",leg:"bep",c:"#26a17b",i:"₮"},{id:"usdc",n:"USD Coin (USDC)",leg:"bep",c:"#2775ca",i:"$"}];
+const cryptos=[{id:"btc",n:"Bitcoin (BTC)",leg:"btc",c:"#f7931a",i:"₿"},{id:"doge",n:"DogeCoin (DOGE)",c:"#c2a633",i:"Ð"},{id:"trx",n:"TRON (TRX)",leg:"trc",c:"#ef0027",i:"◈"},{id:"bnb",n:"Binance Coin (BNB)",leg:"bep",c:"#f3ba2f",i:"❖"},{id:"pol",n:"Polygon (POL)",c:"#8247e5",i:"∞"},{id:"sol",n:"Solana (SOL)",leg:"sol",c:"#14f195",i:"≡"},{id:"ton",n:"TonCoin (TON)",leg:"ton",c:"#0098ea",i:"▼"},{id:"eth",n:"Ethereum (ETH)",c:"#627eea",i:"♦"},{id:"ltc",n:"LiteCoin (LTC)",c:"#345d9d",i:"Ł"},{id:"bch",n:"Bitcoin Cash (BCH)",c:"#8dc351",i:"₿"},{id:"dash",n:"Dash (DASH)",c:"#008ce7",i:"Đ"},{id:"xrp",n:"Ripple (XRP)",c:"#23292f",i:"✕"},{id:"xlm",n:"Stellar (XLM)",c:"#14b6e7",i:"S"},{id:"xmr",n:"Monero (XMR)",c:"#ff6600",i:"M"},{id:"zec",n:"Zcash (ZEC)",c:"#ecb244",i:"ⓩ"},{id:"shib",n:"Shiba Inu (SHIB)",c:"#ffa409",i:"🐕"},{id:"ada",n:"Cardano (ADA)",c:"#0033ad",i:"✺"},{id:"avax",n:"Avalanche (AVAX)",c:"#e84142",i:"▲"}];
+const ALL_COINS=[...stables,...cryptos];
+
+el("admWalletsBox").innerHTML=ALL_COINS.map(x=>`<span class="lbl">${x.n}</span><input id="cw_${x.id}" class="inp" placeholder="Enter ${x.n} address">`).join("");
+el("wdNet").innerHTML=ALL_COINS.map(x=>`<option>${x.n}</option>`).join("");
+
+function getCoinAddr(x){
+  const w=CFG.wallets||{};
+  if(w[x.id])return w[x.id];
+  if(x.leg&&CFG[x.leg])return CFG[x.leg];
+  return "";
+}
+
+function renderCoinLists(){
+  const mk=x=>{
+    const addr=getCoinAddr(x);
+    return `<div class="coin" onclick="selPay('${x.id}')" style="${addr?'':'opacity:.55'}"><div class="c-ico" style="background:${x.c}">${x.i}</div><div style="flex:1"><b style="font-size:15px">${x.n}</b><br><small style="color:#777">${addr?'Top up via '+x.n:'Not active yet'}</small></div></div>`;
+  };
+  el("stableList").innerHTML=stables.map(mk).join("");
+  el("coinList").innerHTML=cryptos.map(mk).join("");
+}
+
+function selPay(cid){
+  const x=ALL_COINS.find(c=>c.id===cid);
+  const addr=getCoinAddr(x);
+  if(!addr)return alert("This payment method is currently disabled.");
+  el("selCoin").innerText=x.n;
+  el("admWallet").innerText=addr;
+  el("payBox").style.display="block";
+  window.scrollTo(0,0);
+}
 
 function getTgUser(){
   const tg=window.Telegram?.WebApp;
@@ -307,10 +330,10 @@ db.child("settings").on("value",s=>{
   el("wRate").innerText=Number(CFG.wr).toFixed(2);
   el("bRate").innerText=Number(CFG.br).toFixed(2);
   el("s_ch").value=CFG.ch||TG_BASE+"coin_bot_public";
-  el("w_trc").value=CFG.trc||""; el("w_bep").value=CFG.bep||"";
-  el("w_btc").value=CFG.btc||""; el("w_sol").value=CFG.sol||""; el("w_ton").value=CFG.ton||"";
   el("s_bot").value=CFG.bot||"Cointbot"; el("s_wr").value=CFG.wr; el("s_br").value=CFG.br;
   el("s_wb").value=CFG.wb; el("s_rb").value=CFG.rb;
+  ALL_COINS.forEach(x=>{if(el("cw_"+x.id))el("cw_"+x.id).value=getCoinAddr(x);});
+  renderCoinLists();
   if(UID)el("refLink").value=TG_BASE+CFG.bot+"?startapp="+UID;
 });
 
@@ -412,11 +435,13 @@ function sendMsg(){
 
 function saveAdmin(){
   if(!isAdmin())return;
+  const wallets={};
+  ALL_COINS.forEach(x=>{wallets[x.id]=el("cw_"+x.id).value.trim();});
   db.child("settings").set({
     ch:el("s_ch").value.trim()||TG_BASE+"coin_bot_public",
-    trc:el("w_trc").value,bep:el("w_bep").value,btc:el("w_btc").value,sol:el("w_sol").value,ton:el("w_ton").value,
-    bot:el("s_bot").value,wr:Number(el("s_wr").value||5.1),br:Number(el("s_br").value||0.01),
-    wb:Number(el("s_wb").value||33),rb:Number(el("s_rb").value||12)
+    bot:el("s_bot").value.trim(),wr:Number(el("s_wr").value||5.1),br:Number(el("s_br").value||0.01),
+    wb:Number(el("s_wb").value||33),rb:Number(el("s_rb").value||12),
+    wallets:wallets
   });
   alert(T[LANG].ok);
 }
